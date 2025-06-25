@@ -1,5 +1,15 @@
+
+<?php
+session_start();
+if (!isset($_SESSION['admin'])) {
+    header('location:login.php');
+    exit();
+}
+?>
 <?php include './includes/header.php'; ?>
 <?php include './includes/sidebar.php'; ?>
+<!-- باقي الكود -->
+<!-- باقي الكود -->
 <style>
     @media (max-width: 768px) {
         #recent-users{

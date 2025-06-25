@@ -3,7 +3,6 @@
     <h4 class="mb-4"><i class="fa fa-chart-line"></i> لوحة التحكم</h4>
    
     <ul class="nav nav-pills flex-column mb-auto">
-        <!-- صفحات الإدارة -->
         <li class="nav-item">
             <a href="dashboard.php" class="nav-link active"><i class="fa fa-home me-2"></i> الرئيسية</a>
         </li>
