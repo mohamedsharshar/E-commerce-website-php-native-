@@ -1,10 +1,14 @@
-
 <?php
 session_start();
 if (!isset($_SESSION['admin'])) {
     header('location:login.php');
     exit();
 }
+// إعداد متغيرات العنوان والمسار
+$page_title = 'لوحة التحكم';
+$breadcrumb = [
+    ['title' => 'الرئيسية', 'url' => 'dashboard.php'],
+];
 ?>
 <?php include './includes/header.php'; ?>
 <?php include './includes/sidebar.php'; ?>
@@ -20,8 +24,19 @@ if (!isset($_SESSION['admin'])) {
 <div class="content">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h5>Default</h5>
-            <small>Home > Dashboard > Default</small>
+            <h5><?php echo $page_title; ?></h5>
+            <small>
+                <?php
+                foreach ($breadcrumb as $i => $item) {
+                    if ($i > 0) echo ' &gt; ';
+                    if (!empty($item['url']) && $i < count($breadcrumb) - 1) {
+                        echo '<a href="' . $item['url'] . '" style="color: var(--primary-color); text-decoration: none;">' . $item['title'] . '</a>';
+                    } else {
+                        echo $item['title'];
+                    }
+                }
+                ?>
+            </small>
         </div>
     </div>
     <div class="row g-3 mb-3">

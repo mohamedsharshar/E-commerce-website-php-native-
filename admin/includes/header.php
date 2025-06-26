@@ -132,9 +132,7 @@
             right: 32px;
             z-index: 9999;
             min-width: 200px;
-            background: rgba(30,34,44,0.97);
             border-radius: 18px;
-            box-shadow: 0 8px 32px 0 rgba(0,0,0,0.18);
             padding: 0.5rem 0;
             transition: box-shadow 0.2s;
         }
@@ -148,7 +146,7 @@
             align-items: center;
             gap: 0.8rem;
             padding: 0.9rem 1.5rem 0.9rem 1.2rem;
-            color: #e5e7ef;
+            color: #000;
             background: transparent;
             border: none;
             font-size: 1.08rem;
@@ -165,12 +163,12 @@
             flex-shrink: 0;
         }
         .theme-dropdown .dropdown-item.selected, .theme-dropdown .dropdown-item:hover, .theme-dropdown .dropdown-item:focus {
-            background: #353a45;
-            color: #fff;
+            background-color: rgb(178 188 197 / 0.2);
+            color: #000;
         }
         .theme-dropdown .dropdown-item.selected {
-            background: #444952;
-            color: #fff;
+            background-color: rgb(178 188 197 / 0.2);
+            color: #000;
         }
         .theme-dropdown .dropdown-header {
             display: none;
