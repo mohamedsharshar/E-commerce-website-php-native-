@@ -144,12 +144,18 @@ require_once '../config.php'; // الاتصال بالداتا بيز بـ mysql
                                 echo '<td>' . htmlspecialchars($user['created_at']) . '</td>';
                                 echo '<td>' . htmlspecialchars($user['updated_at']) . '</td>';
                                 echo '<td>' .
-                                '<div style="display:flex; justify-content:center;">'.
-                                    '<button title="إضافة" style="background:transparent;border:none;cursor:pointer;color:var(--primary-color);margin:0 2px;"><i class="fa fa-plus"></i></button>' .
-                                    '<button title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>' .
-                                    '<button title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>' .
-                                '</div>'.
-                                    '</td>';
+                                    '<div style="display:flex; justify-content:center;">'.
+                                        '<form method="post" action="toggle_user.php" style="display:inline;">'
+                                        .'<input type="hidden" name="user_id" value="'.(int)$user['id'].'">'
+                                        .'<button type="submit" name="toggle_active" title="'.($user['is_active'] ? 'إلغاء التفعيل' : 'تفعيل').'" style="background:transparent;border:none;cursor:pointer;color:'.($user['is_active'] ? '#38A169' : '#E53E3E').';margin:0 2px;">'
+                                        .'<i class="fa '.($user['is_active'] ? 'fa-toggle-on' : 'fa-toggle-off').'"></i>'
+                                        .'</button>'
+                                        .'</form>'
+                                        .'<button title="إضافة" style="background:transparent;border:none;cursor:pointer;color:var(--primary-color);margin:0 2px;"><i class="fa fa-plus"></i></button>' .
+                                        '<button title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>' .
+                                        '<button title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>' .
+                                    '</div>' .
+                                '</td>';
                                 echo '</tr>';
                             }
                         } else {
