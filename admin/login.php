@@ -362,6 +362,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <input class="form-input" type="password" name="password" id="password" required>
             </div>
             <button class="submit-btn" type="submit">تسجيل الدخول</button>
+            <a href="register.php" class="register_link">تسجيل حساب جديد</a>
         </form>
         <div class="form-footer">
             &copy; <?php echo date('Y'); ?> لوحة تحكم الأدمن

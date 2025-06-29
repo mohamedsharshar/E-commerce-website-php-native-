@@ -74,3 +74,11 @@
 -- bootstrap
 -- php native
 -- mysql database
+
+-- checkout method with Paymob
+API Key => ZXlKaGJHY2lPaUpJVXpVeE1pSXNJblI1Y0NJNklrcFhWQ0o5LmV5SmpiR0Z6Y3lJNklrMWxjbU5vWVc1MElpd2ljSEp2Wm1sc1pWOXdheUk2TVRBMU5UZzJOaXdpYm1GdFpTSTZJbWx1YVhScFlXd2lmUS5LVXFra2FmdTBrWU5VRDhWTFJVZ2s2TWlLNWp6QzU4bWxhcnFtdmcwd2xKTnp5Y3dCeXg2UU44NjJGZWtUZWlIczk4TWRDUE5GNVpGZ1hVY3Z0SG5jZw==
+Secret Key => egy_sk_test_64eda18746816855d95855ff6aa406896fb32b9da5568b8d8c4a6c68afcb1e6f	
+Piblic Key => egy_pk_test_iY6sCzrnH7brSFkvuO2ct8a0dUmDbdwn
+HMAC => BEDD0556C23582A91C030FB97F451DDF
+
+integration_id:5166408
