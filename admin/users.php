@@ -345,6 +345,53 @@ require_once '../config.php';
             </div>
         </div>
 
+        <!-- Delete User Modal -->
+        <div class="modal fade" id="deleteUserModal" tabindex="-1" aria-labelledby="deleteUserModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                    <div class="modal-header" style="background: linear-gradient(135deg, var(--error-color), #C53030); color: white; border-bottom: none; border-radius: 12px 12px 0 0;">
+                        <h5 class="modal-title" id="deleteUserModalLabel" style="font-weight: 600;">
+                            <i class="fa fa-exclamation-triangle me-2"></i>تأكيد الحذف
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body" style="padding: 30px; text-align: center;">
+                        <div style="margin-bottom: 20px;">
+                            <i class="fa fa-user-times" style="font-size: 48px; color: var(--error-color); margin-bottom: 15px;"></i>
+                        </div>
+                        <h6 style="color: var(--text-primary); margin-bottom: 15px;">هل أنت متأكد من حذف هذا المستخدم؟</h6>
+                        <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                            سيتم حذف المستخدم: <strong id="delete_user_name" style="color: var(--text-primary);"></strong><br>
+                            البريد الإلكتروني: <strong id="delete_user_email" style="color: var(--text-primary);"></strong>
+                        </p>
+                        <p style="color: var(--warning-color); font-size: 14px; font-weight: 500;">
+                            <i class="fa fa-warning me-2"></i>هذا الإجراء لا يمكن التراجع عنه!
+                        </p>
+                    </div>
+                    <div class="modal-footer" style="border-top: none; padding: 20px 30px 30px; justify-content: center;">
+                        <form method="POST" action="delete_user.php" style="display: inline;">
+                            <input type="hidden" id="delete_user_id" name="user_id">
+                            <button type="button" 
+                                    class="btn btn-secondary" 
+                                    data-bs-dismiss="modal"
+                                    style="background: var(--text-secondary); color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; margin-right: 10px; font-weight: 500; transition: background 0.3s;"
+                                    onmouseover="this.style.background='#5a6c7d'"
+                                    onmouseout="this.style.background='var(--text-secondary)'">
+                                <i class="fa fa-times me-2"></i>إلغاء
+                            </button>
+                            <button type="submit" 
+                                    name="delete" 
+                                    style="background: linear-gradient(135deg, var(--error-color), #C53030); color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 16px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(229, 62, 62, 0.3);"
+                                    onmouseover="this.style.transform='translateY(-2px)'"
+                                    onmouseout="this.style.transform='translateY(0)'">
+                                <i class="fa fa-trash me-2"></i>حذف المستخدم
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <h1>المستخدمين</h1>
         <div class="users-table">
             <div class="container">
@@ -382,8 +429,8 @@ require_once '../config.php';
                                     . '<i class="fa ' . ($user['is_active'] ? 'fa-toggle-on' : 'fa-toggle-off') . '"></i>'
                                     . '</button>'
                                     . '</form>'
-                                    . '<button type="button" data-bs-toggle="modal" data-bs-target="#editUserModal" onclick="openEditModal(' . $user['id'] . ', \'' . htmlspecialchars($user['name'], ENT_QUOTES) . '\', \'' . htmlspecialchars($user['email'], ENT_QUOTES) . '\')" title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>' .
-                                        '<button name="delete" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>' .
+                                    . '<button type="button" data-bs-toggle="modal" data-bs-target="#editUserModal" onclick="openEditModal(' . $user['id'] . ', \'' . htmlspecialchars($user['name'], ENT_QUOTES) . '\', \'' . htmlspecialchars($user['email'], ENT_QUOTES) . '\')" title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>'
+                                    . '<button type="button" data-bs-toggle="modal" data-bs-target="#deleteUserModal" onclick="openDeleteModal(' . $user['id'] . ', \'' . htmlspecialchars($user['name'], ENT_QUOTES) . '\', \'' . htmlspecialchars($user['email'], ENT_QUOTES) . '\')" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>' .
                                     '</div>' .
                                 '</td>';
                                 echo '</tr>';
@@ -429,6 +476,13 @@ require_once '../config.php';
         document.querySelectorAll('#editUserModal input').forEach(input => {
             input.style.borderColor = 'var(--border-color)';
         });
+    }
+    
+    function openDeleteModal(userId, userName, userEmail) {
+        // Populate the delete confirmation modal with user data
+        document.getElementById('delete_user_id').value = userId;
+        document.getElementById('delete_user_name').textContent = userName;
+        document.getElementById('delete_user_email').textContent = userEmail;
     }
     
     // Password confirmation validation for add modal
