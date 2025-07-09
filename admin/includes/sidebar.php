@@ -16,7 +16,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
         <li><a href="users.php" class="nav-link<?php if($current_page=='users.php') echo ' active';?>"><i class="fa fa-user me-2"></i> المستخدمين</a></li>
         <li><a href="admins.php" class="nav-link<?php if($current_page=='admins.php') echo ' active';?>"><i class="fa fa-user-shield me-2"></i> الأدمن</a></li>
         <li><a href="reviews.php" class="nav-link<?php if($current_page=='reviews.php') echo ' active';?>"><i class="fa fa-star me-2"></i> التقييمات</a></li>
-        <li><a href="wishlist.php" class="nav-link<?php if($current_page=='wishlist.php') echo ' active';?>"><i class="fa fa-heart me-2"></i> الأمنيات</a></li>
         <li><a href="coupons.php" class="nav-link<?php if($current_page=='coupons.php') echo ' active';?>"><i class="fa fa-ticket-alt me-2"></i> الكوبونات</a></li>
         <li><a href="reports.php" class="nav-link<?php if($current_page=='reports.php') echo ' active';?>"><i class="fa fa-chart-bar me-2"></i> تقارير المبيعات</a></li>
         <li><a href="notifications.php" class="nav-link<?php if($current_page=='notifications.php') echo ' active';?>"><i class="fa fa-bell me-2"></i> الإشعارات</a></li>
