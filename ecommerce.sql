@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Jul 09, 2025 at 08:01 AM
+-- Generation Time: Jul 09, 2025 at 09:21 AM
 -- Server version: 8.4.3
 -- PHP Version: 8.3.16
 
@@ -43,9 +43,29 @@ CREATE TABLE `admins` (
 --
 
 INSERT INTO `admins` (`id`, `name`, `email`, `password`, `role`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Admin One', 'admin1@email.com', '$2b$12$1O4sEW9ZTk4.2sTQHCV9RO2j2q2exHKjKPuSZVOcYh2.9RgPECuA6', 'admin', 1, '2025-06-25 17:49:53', '2025-06-25 17:49:53'),
-(2, 'Super Admin1', 'superadmin@email.com', '$2b$12$1O4sEW9ZTk4.2sTQHCV9RO2j2q2exHKjKPuSZVOcYh2.9RgPECuA6', 'superadmin', 1, '2025-06-25 17:49:53', '2025-07-07 14:40:40'),
-(5, 'Mohamed Waleed sharshar', 'admin3@email.com', '$2y$10$UrtYf8IVAOUA8VRKRZD.x.CZD4C6ZbhATWD7Q6eJyjPypJ/dRIZp6', 'admin', 1, '2025-07-09 04:52:17', '2025-07-09 04:52:17');
+(1, 'Admin two', 'admin1@email.com', '$2b$12$1O4sEW9ZTk4.2sTQHCV9RO2j2q2exHKjKPuSZVOcYh2.9RgPECuA6', 'admin', 1, '2025-06-25 17:49:53', '2025-07-09 08:38:53'),
+(2, 'Super Admin1', 'superadmin@email.com', '$2b$12$1O4sEW9ZTk4.2sTQHCV9RO2j2q2exHKjKPuSZVOcYh2.9RgPECuA6', 'superadmin', 1, '2025-06-25 17:49:53', '2025-07-07 14:40:40');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `categories`
+--
+
+CREATE TABLE `categories` (
+  `id` int NOT NULL,
+  `name` varchar(100) NOT NULL,
+  `description` text,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `categories`
+--
+
+INSERT INTO `categories` (`id`, `name`, `description`, `created_at`, `updated_at`) VALUES
+(6, 'سشي', 'سشي', '2025-07-09 09:20:15', '2025-07-09 09:20:15');
 
 -- --------------------------------------------------------
 
@@ -69,7 +89,8 @@ CREATE TABLE `products` (
 --
 
 INSERT INTO `products` (`id`, `name`, `description`, `price`, `quantity`, `images`, `category_id`, `created_at`) VALUES
-(2, 'كينج فون', 'كينج فون', 213.00, 123, '/prod_686c1c4d652d54.09957840.jpg', NULL, '2025-07-07 19:13:17');
+(9, 'von', 'von', 1111.00, 213123, 'prod_686e2b2fc73c4.jpg', NULL, '2025-07-09 05:41:19'),
+(11, 'asdsad', 'kaarate\r\n', 213.00, 213, 'prod_686e3346b2e1d.png', NULL, '2025-07-09 06:15:50');
 
 -- --------------------------------------------------------
 
@@ -92,7 +113,7 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `is_active`, `created_at`, `updated_at`) VALUES
-(2, 'Mohamed Waleed sharshar', 'ali@example.com', '$2y$10$McyW.QrELDj3E2tJ/pjDFO6S6uZW/lqZrEAF9WuvrWk5Ea4ls07Pq', 1, '2025-06-29 09:59:15', '2025-06-29 09:59:15');
+(6, 'Mohamed Waleed sharshar', 'shsh@gmail.com', '$2y$10$hPnbYV9mZ1aNXSxk3ohsMOvatfRSbw2gl4cNuJvsw9l65W.Bx1NDa', 1, '2025-07-09 05:09:12', '2025-07-09 08:39:42');
 
 --
 -- Indexes for dumped tables
@@ -104,6 +125,12 @@ INSERT INTO `users` (`id`, `name`, `email`, `password`, `is_active`, `created_at
 ALTER TABLE `admins`
   ADD PRIMARY KEY (`id`),
   ADD UNIQUE KEY `email` (`email`);
+
+--
+-- Indexes for table `categories`
+--
+ALTER TABLE `categories`
+  ADD PRIMARY KEY (`id`);
 
 --
 -- Indexes for table `products`
@@ -126,19 +153,25 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `admins`
 --
 ALTER TABLE `admins`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+
+--
+-- AUTO_INCREMENT for table `categories`
+--
+ALTER TABLE `categories`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `products`
 --
 ALTER TABLE `products`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

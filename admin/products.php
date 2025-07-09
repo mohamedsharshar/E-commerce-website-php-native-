@@ -247,10 +247,18 @@ if (isset($_POST['delete'])) {
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="product_quantity" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">
+                                    <label for="product_quantity" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block; width: 100%;">
                                         <i class="fa fa-cubes me-2"></i>الكمية
                                     </label>
                                     <input type="number" id="product_quantity" name="quantity" placeholder="أدخل الكمية" required style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none;">
+                                </div>
+                            </div>
+                              <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="product_image" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">
+                                        <i class="fa fa-image me-2"></i>صورة المنتج
+                                    </label>
+                                    <input type="file" id="product_image" name="image" accept="image/*" required style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none;">
                                 </div>
                             </div>
                             <div class="col-md-12">
@@ -261,14 +269,7 @@ if (isset($_POST['delete'])) {
                                     <textarea id="product_desc" name="description" placeholder="أدخل وصف المنتج" required style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none; min-height: 80px;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'"></textarea>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="product_image" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">
-                                        <i class="fa fa-image me-2"></i>صورة المنتج
-                                    </label>
-                                    <input type="file" id="product_image" name="image" accept="image/*" required style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none;">
-                                </div>
-                            </div>
+                          
                             <div class="col-12">
                                 <div class="d-flex justify-content-end" style="margin-top: 20px;">
                                     <button type="button" onclick="resetProductModalForm()" style="background: var(--text-secondary); color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; margin-right: 10px; font-weight: 500; transition: background 0.3s;" onmouseover="this.style.background='#5a6c7d'" onmouseout="this.style.background='var(--text-secondary)'">
@@ -322,6 +323,14 @@ if (isset($_POST['delete'])) {
                                     <input type="number" id="edit_product_quantity" name="quantity" placeholder="أدخل الكمية" required style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none;">
                                 </div>
                             </div>
+                              <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="edit_product_image" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">
+                                        <i class="fa fa-image me-2"></i>تغيير صورة المنتج (اختياري)
+                                    </label>
+                                    <input type="file" id="edit_product_image" name="image" accept="image/*" style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none;">
+                                </div>
+                            </div>
                             <div class="col-md-12">
                                 <div class="form-group">
                                     <label for="edit_product_desc" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">
@@ -330,14 +339,7 @@ if (isset($_POST['delete'])) {
                                     <textarea id="edit_product_desc" name="description" placeholder="أدخل وصف المنتج" required style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none; min-height: 80px;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'"></textarea>
                                 </div>
                             </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="edit_product_image" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">
-                                        <i class="fa fa-image me-2"></i>تغيير صورة المنتج (اختياري)
-                                    </label>
-                                    <input type="file" id="edit_product_image" name="image" accept="image/*" style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none;">
-                                </div>
-                            </div>
+                          
                             <div class="col-12">
                                 <div class="d-flex justify-content-end" style="margin-top: 20px;">
                                     <button type="button" onclick="resetEditProductModalForm()" style="background: var(--text-secondary); color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; margin-right: 10px; font-weight: 500; transition: background 0.3s;" onmouseover="this.style.background='#5a6c7d'" onmouseout="this.style.background='var(--text-secondary)'">
