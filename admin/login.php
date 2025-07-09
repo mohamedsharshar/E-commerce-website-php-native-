@@ -17,6 +17,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if (password_verify($password, $admin['password'])) {
             $_SESSION['admin'] = $admin['email'];
             $_SESSION['role'] = $admin['role'];
+            $_SESSION['admin_id'] = $admin['id']; // إضافة تعيين admin_id للجلسة
             header("Location: dashboard.php");
             exit();
         } else {
