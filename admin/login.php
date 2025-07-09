@@ -17,7 +17,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if (password_verify($password, $admin['password'])) {
             $_SESSION['admin'] = $admin['email'];
             $_SESSION['role'] = $admin['role'];
-            $_SESSION['admin_id'] = $admin['id']; // إضافة تعيين admin_id للجلسة
+            $_SESSION['admin_id'] = $admin['id']; 
             header("Location: dashboard.php");
             exit();
         } else {
@@ -386,7 +386,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     canvas.width = width;
     canvas.height = height;
 
-    // النقاط
     let points = [];
     for (let i = 0; i < DOTS; i++) {
       points.push({
@@ -397,7 +396,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
       });
     }
 
-    // الماوس
     let mouse = { x: null, y: null };
 
     window.addEventListener('mousemove', e => {
@@ -418,32 +416,26 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     function draw() {
       ctx.clearRect(0, 0, width, height);
 
-      // تحديث النقاط
       for (let i = 0; i < DOTS; i++) {
         let p = points[i];
 
-        // تفاعل مع الماوس
         if (mouse.x !== null && mouse.y !== null) {
           let dx = mouse.x - p.x;
           let dy = mouse.y - p.y;
           let dist = Math.sqrt(dx * dx + dy * dy);
           if (dist < MOUSE_RADIUS) {
-            // تنافر أو جذب حسب MOUSE_FORCE
             let force = (MOUSE_RADIUS - dist) / MOUSE_RADIUS * MOUSE_FORCE;
             p.vx += force * dx / dist;
             p.vy += force * dy / dist;
           }
         }
 
-        // حركة النقطة
         p.x += p.vx;
         p.y += p.vy;
 
-        // ارتداد من الحواف
         if (p.x < 0 || p.x > width) p.vx *= -1;
         if (p.y < 0 || p.y > height) p.vy *= -1;
 
-        // رسم النقطة
         ctx.beginPath();
         ctx.arc(p.x, p.y, DOT_RADIUS, 0, Math.PI * 2);
         ctx.fillStyle = DOT_COLOR;
@@ -453,7 +445,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         ctx.shadowBlur = 0;
       }
 
-      // رسم الخطوط بين النقاط القريبة
       for (let i = 0; i < DOTS; i++) {
         for (let j = i + 1; j < DOTS; j++) {
           let p1 = points[i], p2 = points[j];

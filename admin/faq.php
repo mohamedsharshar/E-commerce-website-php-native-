@@ -101,32 +101,34 @@ if (!isset($_SESSION['admin'])) {
 <?php include './includes/sidebar.php'; ?>
 
 <div class="content">
-    <div class="faq-container">
-        <h1>الأسئلة الشائعة</h1>
+    <div class="container" style="max-width: 800px;">
+        <div class="card shadow p-4 mt-5 faq-container">
+            <h1 style="color: var(--primary-color); text-align: right; margin-bottom: 32px; font-size: 28px;">الأسئلة الشائعة</h1>
 
-        <div class="faq-item">
-            <div class="faq-q">كيف يمكنني إضافة منتج جديد؟</div>
-            <div class="faq-a">يمكنك إضافة منتج جديد من خلال صفحة المنتجات ثم الضغط على زر "إضافة منتج جديد" وملء البيانات المطلوبة.</div>
-        </div>
+            <div class="faq-item">
+                <div class="faq-q">كيف يمكنني إضافة منتج جديد؟</div>
+                <div class="faq-a">يمكنك إضافة منتج جديد من خلال صفحة المنتجات ثم الضغط على زر "إضافة منتج جديد" وملء البيانات المطلوبة.</div>
+            </div>
 
-        <div class="faq-item">
-            <div class="faq-q">كيف أعدل أو أحذف تصنيف؟</div>
-            <div class="faq-a">من صفحة التصنيفات يمكنك الضغط على زر التعديل أو الحذف بجانب كل تصنيف.</div>
-        </div>
+            <div class="faq-item">
+                <div class="faq-q">كيف أعدل أو أحذف تصنيف؟</div>
+                <div class="faq-a">من صفحة التصنيفات يمكنك الضغط على زر التعديل أو الحذف بجانب كل تصنيف.</div>
+            </div>
 
-        <div class="faq-item">
-            <div class="faq-q">كيف أغير كلمة مرور الأدمن؟</div>
-            <div class="faq-a">من صفحة الأدمن يمكنك تعديل بيانات الأدمن وتغيير كلمة المرور.</div>
-        </div>
+            <div class="faq-item">
+                <div class="faq-q">كيف أغير كلمة مرور الأدمن؟</div>
+                <div class="faq-a">من صفحة الأدمن يمكنك تعديل بيانات الأدمن وتغيير كلمة المرور.</div>
+            </div>
 
-        <div class="faq-item">
-            <div class="faq-q">كيف أتابع الطلبات الجديدة؟</div>
-            <div class="faq-a">من خلال صفحة الطلبات يمكنك مشاهدة جميع الطلبات الجديدة وحالتها.</div>
-        </div>
+            <div class="faq-item">
+                <div class="faq-q">كيف أتابع الطلبات الجديدة؟</div>
+                <div class="faq-a">من خلال صفحة الطلبات يمكنك مشاهدة جميع الطلبات الجديدة وحالتها.</div>
+            </div>
 
-        <div class="faq-item">
-            <div class="faq-q">كيف أتواصل مع الدعم الفني؟</div>
-            <div class="faq-a">يمكنك التواصل مع الدعم الفني من خلال صفحة "تواصل معنا" في القائمة الجانبية.</div>
+            <div class="faq-item">
+                <div class="faq-q">كيف أتواصل مع الدعم الفني؟</div>
+                <div class="faq-a">يمكنك التواصل مع الدعم الفني من خلال صفحة "تواصل معنا" في القائمة الجانبية.</div>
+            </div>
         </div>
     </div>
 </div>

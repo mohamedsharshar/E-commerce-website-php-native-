@@ -12,7 +12,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
         <li><a href="products.php" class="nav-link<?php if($current_page=='products.php') echo ' active';?>"><i class="fa fa-box-open me-2"></i> المنتجات</a></li>
         <li><a href="categories.php" class="nav-link<?php if($current_page=='categories.php') echo ' active';?>"><i class="fa fa-th-list me-2"></i> التصنيفات</a></li>
         <li><a href="orders.php" class="nav-link<?php if($current_page=='orders.php') echo ' active';?>"><i class="fa fa-shopping-cart me-2"></i> الطلبات</a></li>
-        <li><a href="customers.php" class="nav-link<?php if($current_page=='customers.php') echo ' active';?>"><i class="fa fa-users me-2"></i> العملاء</a></li>
         <li><a href="brands.php" class="nav-link<?php if($current_page=='brands.php') echo ' active';?>"><i class="fa fa-tags me-2"></i> الماركات</a></li>
         <li><a href="users.php" class="nav-link<?php if($current_page=='users.php') echo ' active';?>"><i class="fa fa-user me-2"></i> المستخدمين</a></li>
         <li><a href="admins.php" class="nav-link<?php if($current_page=='admins.php') echo ' active';?>"><i class="fa fa-user-shield me-2"></i> الأدمن</a></li>

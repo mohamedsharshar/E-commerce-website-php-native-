@@ -15,7 +15,6 @@ if (isset($_SESSION['admin']) && !is_array($_SESSION['admin'])) {
             'email' => $row['email']
         ];
     } else {
-        // لم يتم العثور على الأدمن
         unset($_SESSION['admin']);
         header('location:login.php');
         exit();
@@ -26,14 +25,11 @@ if (!isset($_SESSION['admin']) || !is_array($_SESSION['admin']) || !isset($_SESS
     exit();
 }
 
-// جلب بيانات الأدمن الحالي
 $current_admin_id = $_SESSION['admin']['id'];
 $current_admin_role = $_SESSION['admin']['role'];
 
-// معالجة عمليات الإضافة والتعديل والحذف في نفس الصفحة
 $success = $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // إضافة أدمن جديد
     if (isset($_POST['add_admin'])) {
         $name = trim($_POST['name']);
         $email = trim($_POST['email']);
