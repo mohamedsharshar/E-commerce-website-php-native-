@@ -23,7 +23,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
         <li><a href="notifications.php" class="nav-link<?php if($current_page=='notifications.php') echo ' active';?>"><i class="fa fa-bell me-2"></i> الإشعارات</a></li>
         <li><a href="settings.php" class="nav-link<?php if($current_page=='settings.php') echo ' active';?>"><i class="fa fa-cog me-2"></i> الإعدادات</a></li>
         <li><a href="faq.php" class="nav-link<?php if($current_page=='faq.php') echo ' active';?>"><i class="fa fa-question-circle me-2"></i> الأسئلة الشائعة</a></li>
-        <li><a href="contact.php" class="nav-link<?php if($current_page=='contact.php') echo ' active';?>"><i class="fa fa-envelope me-2"></i> تواصل معنا</a></li>
         <li><a href="logout.php" class="nav-link"><i class="fa fa-sign-out-alt me-2"></i> تسجيل الخروج</a></li>
     </ul>
 </div>
