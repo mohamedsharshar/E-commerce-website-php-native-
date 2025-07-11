@@ -136,7 +136,7 @@ if (isset($_POST['delete'])) {
             </div>
         <?php endif; ?>
         <h1>الماركات</h1>
-        <table>
+        <table class="custom-table">
             <thead>
                 <tr>
                     <th>#</th>
@@ -164,11 +164,11 @@ if (isset($_POST['delete'])) {
                         $brand_id = (int)$brand['id'];
                         $brand_name = htmlspecialchars(addslashes($brand['name']), ENT_QUOTES);
                         $brand_image = htmlspecialchars(addslashes($brand['image']), ENT_QUOTES);
-                        echo '<td>' .
-                            '<button type="button" data-bs-toggle="modal" data-bs-target="#editBrandModal" onclick="openEditBrandModal(' . $brand_id . ', \'' . $brand_name . '\', \'' . $brand_image . '\')" title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>' .
-                            '<button type="button" data-bs-toggle="modal" data-bs-target="#deleteBrandModal" onclick="openDeleteBrandModal(' . $brand_id . ', \'' . $brand_name . '\')" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>' .
-                            '</td>';
-                        echo '</tr>';
+                            echo '<td>' .
+                                '<button type="button" data-bs-toggle="modal" data-bs-target="#editBrandModal" onclick="openEditBrandModal(' . $brand_id . ', \'' . $brand_name . '\', \'' . $brand_image . '\')" title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>' .
+                                '<button type="button" data-bs-toggle="modal" data-bs-target="#deleteBrandModal" onclick="openDeleteBrandModal(' . $brand_id . ', \'' . $brand_name . '\')" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>' .
+                                '</td>';
+                            echo '</tr>';
                     }
                 } else {
                     echo '<tr><td colspan="4">لا يوجد ماركات</td></tr>';
@@ -305,6 +305,53 @@ function openDeleteBrandModal(id, name) {
     document.getElementById('delete_brand_id').value = id;
     document.getElementById('delete_brand_name').textContent = name;
 }
+</script>
+<script>
+$(document).ready(function(){
+    function applyCustomTableDark(){
+        $('.custom-table').css({
+            'background':'#23272f',
+            'color':'#e2e8f0',
+            'border-color':'#444'
+        });
+        $('.custom-table th').css({
+            'background':'#1DD1A1',
+            'color':'#fff',
+            'border-color':'#444'
+        });
+        $('.custom-table td').css({
+            'color':'#e2e8f0',
+            'border-color':'#444'
+        });
+        $('.custom-table tbody tr:nth-child(even)').css('background','#23272f');
+        $('.custom-table tbody tr:hover').css('background','#333');
+    }
+    function removeCustomTableDark(){
+        $('.custom-table').css({
+            'background':'',
+            'color':'',
+            'border-color':''
+        });
+        $('.custom-table th').css({
+            'background':'',
+            'color':'',
+            'border-color':''
+        });
+        $('.custom-table td').css({
+            'color':'',
+            'border-color':''
+        });
+        $('.custom-table tbody tr:nth-child(even)').css('background','');
+        $('.custom-table tbody tr:hover').css('background','');
+    }
+    if(localStorage.getItem('darkmode')==='on') applyCustomTableDark();
+    window.enableDark = (function(orig){
+        return function(){ orig && orig(); applyCustomTableDark(); };
+    })(window.enableDark);
+    window.disableDark = (function(orig){
+        return function(){ orig && orig(); removeCustomTableDark(); };
+    })(window.disableDark);
+});
 </script>
 <?php include './includes/footer.php'; ?>
 </body>

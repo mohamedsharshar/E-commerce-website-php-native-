@@ -2,7 +2,7 @@
 $current_page = basename($_SERVER['PHP_SELF']);
 ?>
 <!-- Sidebar -->
-<div class="sidebar d-flex flex-column p-3 position-fixed" id="sidebar">
+<div class="sidebar d-flex flex-column p-3 position-fixed" id="sidebar" style="margin-top:50px;">
     <h4 class="mb-4"><i class="fa fa-chart-line"></i> لوحة التحكم</h4>
    
     <ul class="nav nav-pills flex-column mb-auto">

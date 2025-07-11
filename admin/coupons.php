@@ -1,7 +1,6 @@
 <?php
+session_start();
 include '../config.php';
-include 'includes/header.php';
-include 'includes/sidebar.php';
 
 // إضافة كوبون جديد
 if (isset($_POST['add_coupon'])) {
@@ -14,7 +13,7 @@ if (isset($_POST['add_coupon'])) {
     $sql = "INSERT INTO coupons (code, discount_type, discount_value, max_uses, expiry_date, status) VALUES ('$code', '$discount_type', $discount_value, ".($max_uses === 'NULL' ? 'NULL' : $max_uses).", '$expiry_date', $status)";
     mysqli_query($conn, $sql);
     $_SESSION['success'] = 'تمت إضافة الكوبون بنجاح';
-    header('Location: coupons.php');
+    echo "<script>location='coupons.php';</script>";
     exit();
 }
 // تعديل كوبون
@@ -29,7 +28,7 @@ if (isset($_POST['edit_coupon'])) {
     $sql = "UPDATE coupons SET code='$code', discount_type='$discount_type', discount_value=$discount_value, max_uses=".($max_uses === 'NULL' ? 'NULL' : $max_uses).", expiry_date='$expiry_date', status=$status WHERE id=$id";
     mysqli_query($conn, $sql);
     $_SESSION['success'] = 'تم تعديل الكوبون بنجاح';
-    header('Location: coupons.php');
+    echo "<script>location='coupons.php';</script>";
     exit();
 }
 // حذف كوبون
@@ -37,11 +36,13 @@ if (isset($_POST['delete_coupon'])) {
     $id = intval($_POST['id']);
     mysqli_query($conn, "DELETE FROM coupons WHERE id=$id");
     $_SESSION['success'] = 'تم حذف الكوبون بنجاح';
-    header('Location: coupons.php');
+    echo "<script>location='coupons.php';</script>";
     exit();
 }
 // جلب الكوبونات
 $coupons = mysqli_query($conn, "SELECT * FROM coupons ORDER BY id DESC");
+include 'includes/header.php';
+include 'includes/sidebar.php';
 ?>
 <style>
     .container { margin: auto; width: 1200px; }
@@ -73,7 +74,7 @@ $coupons = mysqli_query($conn, "SELECT * FROM coupons ORDER BY id DESC");
             </div>
         <?php endif; ?>
         <div class="users-table">
-            <table>
+            <table class="custom-table">
                 <thead>
                     <tr>
                         <th>#</th>
@@ -278,5 +279,52 @@ function openDeleteCouponModal(id, code) {
     document.getElementById('delete_coupon_id').value = id;
     document.getElementById('delete_coupon_code').textContent = code;
 }
+</script>
+<script>
+$(document).ready(function(){
+    function applyCustomTableDark(){
+        $('.custom-table').css({
+            'background':'#23272f',
+            'color':'#e2e8f0',
+            'border-color':'#444'
+        });
+        $('.custom-table th').css({
+            'background':'#1DD1A1',
+            'color':'#fff',
+            'border-color':'#444'
+        });
+        $('.custom-table td').css({
+            'color':'#e2e8f0',
+            'border-color':'#444'
+        });
+        $('.custom-table tbody tr:nth-child(even)').css('background','#23272f');
+        $('.custom-table tbody tr:hover').css('background','#333');
+    }
+    function removeCustomTableDark(){
+        $('.custom-table').css({
+            'background':'',
+            'color':'',
+            'border-color':''
+        });
+        $('.custom-table th').css({
+            'background':'',
+            'color':'',
+            'border-color':''
+        });
+        $('.custom-table td').css({
+            'color':'',
+            'border-color':''
+        });
+        $('.custom-table tbody tr:nth-child(even)').css('background','');
+        $('.custom-table tbody tr:hover').css('background','');
+    }
+    if(localStorage.getItem('darkmode')==='on') applyCustomTableDark();
+    window.enableDark = (function(orig){
+        return function(){ orig && orig(); applyCustomTableDark(); };
+    })(window.enableDark);
+    window.disableDark = (function(orig){
+        return function(){ orig && orig(); removeCustomTableDark(); };
+    })(window.disableDark);
+});
 </script>
 <?php include 'includes/footer.php'; ?>

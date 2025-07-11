@@ -49,7 +49,7 @@ if (isset($_POST['update'])) {
     } else {
         $_SESSION['error'] = 'حدث خطأ أثناء تعديل المنتج';
     }
-    header('Location: products.php');
+    echo "<script>location='products.php';</script>";
     exit();
 }
 
@@ -70,7 +70,7 @@ if (isset($_POST['delete'])) {
     } else {
         $_SESSION['error'] = 'حدث خطأ أثناء حذف المنتج';
     }
-    header('Location: products.php');
+    echo "<script>location='products.php';</script>";
     exit();
 }
 ?>
@@ -97,6 +97,69 @@ if (isset($_POST['delete'])) {
             --warning-color: #DD6B20;
             --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
             --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        body.dark-mode {
+            --primary-color: #1DD1A1;
+            --secondary-color: #8B5CF6;
+            --accent-color: #3B82F6;
+            --main-bg: #181A1B;
+            --card-bg: #23272A;
+            --text-primary: #F1F5F9;
+            --text-secondary: #A0AEC0;
+            --border-color: #2D3748;
+            --error-color: #F87171;
+            --success-color: #34D399;
+            --warning-color: #FBBF24;
+        }
+        body.dark-mode {
+            background: var(--main-bg);
+        }
+        body.dark-mode table {
+            background-color: var(--card-bg);
+            color: var(--text-primary);
+        }
+        body.dark-mode th {
+            background-color: var(--primary-color);
+            color: #fff;
+        }
+        body.dark-mode td {
+            color: var(--text-primary);
+        }
+        body.dark-mode tbody tr:nth-child(even) {
+            background-color: #23272A;
+        }
+        body.dark-mode tbody tr:hover {
+            background-color: #2D3748;
+            color: #fff;
+        }
+        body.dark-mode .alert-success {
+            background: var(--success-color) !important;
+            color: #fff !important;
+        }
+        body.dark-mode .alert-danger {
+            background: var(--error-color) !important;
+            color: #fff !important;
+        }
+        body.dark-mode .modal-content {
+            background: var(--card-bg) !important;
+            color: var(--text-primary) !important;
+        }
+        body.dark-mode .product-img {
+            border: 1px solid var(--border-color);
+        }
+        body.dark-mode input,
+        body.dark-mode textarea {
+            background: #23272A;
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+        body.dark-mode input:focus,
+        body.dark-mode textarea:focus {
+            border-color: var(--primary-color);
+        }
+        body.dark-mode .btn,
+        body.dark-mode button {
+            color: #fff;
         }
 
         .container {
@@ -397,7 +460,7 @@ if (isset($_POST['delete'])) {
         <h1>المنتجات</h1>
         <div class="products-table">
             <div class="container">
-                <table>
+                <table class="custom-table">
                     <thead>
                         <tr>
                             <th>id</th>
@@ -419,27 +482,21 @@ if (isset($_POST['delete'])) {
                             while ($product = mysqli_fetch_assoc($result)) {
                                 echo '<tr>';
                                 echo '<td>' . $index++ . '</td>';
-                                echo '<td>' . htmlspecialchars($product['name']) . '</td>';
+                                $name_js = addslashes(htmlspecialchars($product['name'], ENT_QUOTES));
+                                $desc_js = addslashes(htmlspecialchars($product['description'], ENT_QUOTES));
+                                $image_js = addslashes(htmlspecialchars($product['images'], ENT_QUOTES));
+                                echo '<td>' . $name_js . '</td>';
                                 echo '<td>' . htmlspecialchars($product['price']) . '</td>';
                                 echo '<td>' . htmlspecialchars($product['quantity']) . '</td>';
-                                echo '<td>' . htmlspecialchars($product['description']) . '</td>';
+                                echo '<td>' . $desc_js . '</td>';
                                 echo '<td><img src="uploads/' . htmlspecialchars($product['images'] ?? '', ENT_QUOTES) . '" class="product-img" alt="صورة المنتج"></td>';
                                 echo '<td>' . htmlspecialchars($product['created_at']) . '</td>';
                                 echo '<td>' .
                                     '<div style="display:flex; justify-content:center;">' .
                                         '<button type="button" data-bs-toggle="modal" data-bs-target="#editProductModal" onclick="openEditProductModal(' .
-                                            $product['id'] . ', ' .
-                                            '\'' . htmlspecialchars(addslashes($product['name'] ?? ''), ENT_QUOTES) . '\', ' .
-                                            '\'' . htmlspecialchars(addslashes($product['price'] ?? ''), ENT_QUOTES) . '\', ' .
-                                            '\'' . htmlspecialchars(addslashes($product['quantity'] ?? ''), ENT_QUOTES) . '\', ' .
-                                            '\'' . htmlspecialchars(addslashes($product['description'] ?? ''), ENT_QUOTES) . '\', ' .
-                                            '\'' . htmlspecialchars(addslashes($product['images'] ?? ''), ENT_QUOTES) . '\'' .
-                                        ')" title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>' .
+                                            $product['id'] . ', \'' . $name_js . '\', ' . $product['price'] . ', ' . $product['quantity'] . ', \'' . $desc_js . '\', \'' . $image_js . '\')" title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>' .
                                         '<button type="button" data-bs-toggle="modal" data-bs-target="#deleteProductModal" onclick="openDeleteProductModal(' .
-                                            $product['id'] . ', ' .
-                                            '\'' . htmlspecialchars(addslashes($product['name'] ?? ''), ENT_QUOTES) . '\', ' .
-                                            '\'' . htmlspecialchars(addslashes($product['price'] ?? ''), ENT_QUOTES) . '\'' .
-                                        ')" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>' .
+                                            $product['id'] . ', \'' . $name_js . '\', ' . $product['price'] . ')" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>' .
                                     '</div>' .
                                 '</td>';
                                 echo '</tr>';
@@ -473,9 +530,8 @@ if (isset($_POST['delete'])) {
         document.getElementById('edit_product_price').value = price;
         document.getElementById('edit_product_quantity').value = quantity;
         document.getElementById('edit_product_desc').value = description;
-        document.getElementById('edit_product_status').value = is_active;
         // صورة المنتج لا يتم تعبئتها تلقائياً
-        document.getElementById('edit_product_image').value = '';
+        if(document.getElementById('edit_product_image')) document.getElementById('edit_product_image').value = '';
         document.querySelectorAll('#editProductModal input, #editProductModal textarea, #editProductModal select').forEach(input => {
             input.style.borderColor = 'var(--border-color)';
         });

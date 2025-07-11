@@ -10,6 +10,7 @@
     <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
     <style>
         :root {
@@ -176,22 +177,20 @@
         @media (max-width: 600px) {
             .theme-dropdown { top: 12px; right: 12px; min-width: 160px; }
         }
+        #darkmode{
+            cursor: pointer;
+        }
     </style>
 </head>
 
 <body>
     <!-- Navbar -->
-    <nav class="navbar navbar-light bg-white px-4 shadow-sm sticky-top">
+    <nav class="navbar px-4 shadow-sm sticky-top">
         <div class="container-fluid">
             <button class="btn d-lg-none" id="sidebarToggle"><i class="fa fa-bars"></i></button>
             <span class="navbar-brand mb-0 h1">سوق تفاهم</span>
             <div>
-                <i class="fa fa-sun me-3" id="darkmode"></i>
-                <i class="fa fa-cog me-3"></i>
-                <i class="fa fa-bell me-3 position-relative">
-                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success">3</span>
-                </i>
-                <i class="fa fa-user"></i>
+                <i class="fa fa-sun me-3" id="darkmode"></i>               
             </div>
         </div>
     </nav>
@@ -228,6 +227,27 @@
     </div>
 
     <script>
+    // تعريف الدوال في النطاق العام
+    function enableDark(){
+        $('body').addClass('dark-mode').css({'background':'#23272f','color':'#e2e8f0'});
+        $('.sidebar').css({'background':'#23272f','color':'#fff'});
+        $('.card').css({'background':'#23272f','color':'#fff','box-shadow':'0 2px 8px rgba(44,62,80,0.15)'});
+        $('.navbar').css({'background':'#23272F','color':'#fff'});
+        $('.navbar-brand').css({'color':'#fff'});
+        $('.table').addClass('table-dark');
+        $('.form-control, .form-select').css({'background':'#23272f','color':'#fff','border-color':'#444'});
+        $('.modal-content').css({'background':'#23272f','color':'#fff'});
+    }
+    function disableDark(){
+        $('body').removeClass('dark-mode').css({'background':'#f6f7fb','color':''});
+        $('.sidebar').css({'background':'#3F4D67','color':'#fff'});
+        $('.card').css({'background':'#fff','color':'','box-shadow':'0 2px 8px rgba(44,62,80,0.05)'});
+        $('.navbar').css({'background':'#fff','color':'#000'});
+        $('.table').removeClass('table-dark');
+        $('.navbar-brand').css({'color':'#000'});
+        $('.form-control, .form-select').css({'background':'#fff','color':'#000','border-color':'#ced4da'});
+        $('.modal-content').css({'background':'#fff','color':'#000'});
+    }
     $(document).ready(function(){
         // إظهار/إخفاء القائمة عند الضغط على زر الشمس
         $('#darkmode').on('click', function(e){
@@ -245,8 +265,18 @@
             $('#themeDropdownMenu .dropdown-item').removeClass('selected');
             $(this).addClass('selected');
             $('#themeDropdownMenu').fadeOut(120);
-            // هنا يمكنك إضافة كود تغيير الثيم فعليًا حسب الاختيار
+            var theme = $(this).data('theme');
+            if(theme==='dark'){
+                enableDark();
+                localStorage.setItem('darkmode','on');
+            }else if(theme==='light'||theme==='default'){
+                disableDark();
+                localStorage.setItem('darkmode','off');
+            }
         });
+        // تفعيل الدارك مود إذا كان محفوظ
+        if(localStorage.getItem('darkmode')==='on') enableDark();
+        $('#darkmode').css('cursor','pointer');
     });
     </script>
 </body>

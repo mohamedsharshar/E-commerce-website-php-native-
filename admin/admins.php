@@ -351,7 +351,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <h1>الأدمنز</h1>
     <div class="users-table">
         <div class="container">
-            <table>
+            <table class="custom-table">
                 <thead>
                     <tr>
                         <th>#</th>
@@ -443,6 +443,53 @@ document.getElementById('edit_confirm_password').addEventListener('input', funct
     } else {
         this.style.borderColor = 'var(--border-color)';
     }
+});
+</script>
+<script>
+$(document).ready(function(){
+    function applyCustomTableDark(){
+        $('.custom-table').css({
+            'background':'#23272f',
+            'color':'#e2e8f0',
+            'border-color':'#444'
+        });
+        $('.custom-table th').css({
+            'background':'#1DD1A1',
+            'color':'#fff',
+            'border-color':'#444'
+        });
+        $('.custom-table td').css({
+            'color':'#e2e8f0',
+            'border-color':'#444'
+        });
+        $('.custom-table tbody tr:nth-child(even)').css('background','#23272f');
+        $('.custom-table tbody tr:hover').css('background','#333');
+    }
+    function removeCustomTableDark(){
+        $('.custom-table').css({
+            'background':'',
+            'color':'',
+            'border-color':''
+        });
+        $('.custom-table th').css({
+            'background':'',
+            'color':'',
+            'border-color':''
+        });
+        $('.custom-table td').css({
+            'color':'',
+            'border-color':''
+        });
+        $('.custom-table tbody tr:nth-child(even)').css('background','');
+        $('.custom-table tbody tr:hover').css('background','');
+    }
+    if(localStorage.getItem('darkmode')==='on') applyCustomTableDark();
+    window.enableDark = (function(orig){
+        return function(){ orig && orig(); applyCustomTableDark(); };
+    })(window.enableDark);
+    window.disableDark = (function(orig){
+        return function(){ orig && orig(); removeCustomTableDark(); };
+    })(window.disableDark);
 });
 </script>
 <?php include './includes/footer.php'; ?>

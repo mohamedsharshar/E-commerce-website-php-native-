@@ -36,6 +36,52 @@ if (isset($_POST['mark_all_read'])) {
             --warning-color: #DD6B20;
             --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
         }
+        body.dark-mode {
+            --primary-color: #1DD1A1;
+            --secondary-color: #8B5CF6;
+            --accent-color: #3B82F6;
+            --main-bg: #181A1B;
+            --card-bg: #23272A;
+            --text-primary: #F1F5F9;
+            --text-secondary: #A0AEC0;
+            --border-color: #2D3748;
+            --error-color: #F87171;
+            --success-color: #34D399;
+            --warning-color: #FBBF24;
+        }
+        body.dark-mode {
+            background: var(--main-bg);
+        }
+       
+        body.dark-mode .notification-item {
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border-right: 6px solid var(--primary-color);
+        }
+        body.dark-mode .notification-item.unread {
+            background: #23272A;
+            border-right: 6px solid var(--accent-color);
+        }
+        body.dark-mode .notification-message {
+            color: var(--text-primary);
+        }
+        body.dark-mode .notification-date {
+            color: var(--text-secondary);
+        }
+        body.dark-mode .alert-success {
+            background: var(--success-color) !important;
+            color: #fff !important;
+        }
+        body.dark-mode .mark-all-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: #fff;
+        }
+        body.dark-mode h5, body.dark-mode small, body.dark-mode a {
+            color: var(--text-primary) !important;
+        }
+        body.dark-mode {
+            scrollbar-color: #444 #23272A;
+        }
         .container { margin: auto; width: 900px; }
         .notification-list { margin-top: 30px; }
         .notification-item {
@@ -124,5 +170,73 @@ if (isset($_POST['mark_all_read'])) {
     </div>
 </div>
 <?php include './includes/footer.php'; ?>
+<script>
+$(document).ready(function(){
+    function applyCustomTableDark(){
+        $('.custom-table').css({
+            'background':'#23272f',
+            'color':'#e2e8f0',
+            'border-color':'#444'
+        });
+        $('.custom-table th').css({
+            'background':'#1DD1A1',
+            'color':'#fff',
+            'border-color':'#444'
+        });
+        $('.custom-table td').css({
+            'color':'#e2e8f0',
+            'border-color':'#444'
+        });
+        $('.custom-table tbody tr:nth-child(even)').css('background','#23272f');
+        $('.custom-table tbody tr:hover').css('background','#333');
+    }
+    function removeCustomTableDark(){
+        $('.custom-table').css({
+            'background':'',
+            'color':'',
+            'border-color':''
+        });
+        $('.custom-table th').css({
+            'background':'',
+            'color':'',
+            'border-color':''
+        });
+        $('.custom-table td').css({
+            'color':'',
+            'border-color':''
+        });
+        $('.custom-table tbody tr:nth-child(even)').css('background','');
+        $('.custom-table tbody tr:hover').css('background','');
+    }
+    if(localStorage.getItem('darkmode')==='on') applyCustomTableDark();
+    window.enableDark = (function(orig){
+        return function(){ orig && orig(); applyCustomTableDark(); };
+    })(window.enableDark);
+    window.disableDark = (function(orig){
+        return function(){ orig && orig(); removeCustomTableDark(); };
+    })(window.disableDark);
+});
+
+// Dark mode toggle logic
+document.addEventListener('DOMContentLoaded', function() {
+    const toggleBtn = document.getElementById('toggleDarkMode');
+    const icon = document.getElementById('darkModeIcon');
+    // Load preference
+    if (localStorage.getItem('darkMode') === 'enabled') {
+        document.body.classList.add('dark-mode');
+        icon.textContent = '☀️';
+    }
+    toggleBtn.addEventListener('click', function() {
+        document.body.classList.toggle('dark-mode');
+        if (document.body.classList.contains('dark-mode')) {
+            localStorage.setItem('darkMode', 'enabled');
+            icon.textContent = '☀️';
+        } else {
+            localStorage.setItem('darkMode', 'disabled');
+            icon.textContent = '🌙';
+        }
+    });
+});
+</script>
 </body>
 </html> 
