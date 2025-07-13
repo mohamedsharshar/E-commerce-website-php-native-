@@ -16,7 +16,7 @@ $order_count = ($row = mysqli_fetch_assoc($res)) ? $row['order_count'] : 0;
 $res = mysqli_query($conn, "SELECT SUM(quantity) as total_products FROM order_items");
 $total_products = ($row = mysqli_fetch_assoc($res)) ? $row['total_products'] : 0;
 // أحدث 10 طلبات
-$recent_orders = mysqli_query($conn, "SELECT * FROM orders ORDER BY id DESC LIMIT 10");
+$recent_orders = mysqli_query($conn, "SELECT o.*, u.name AS customer_name FROM orders o LEFT JOIN users u ON o.user_id = u.id ORDER BY o.id DESC LIMIT 10");
 ?>
 <div class="content">
     <div class="container-fluid">

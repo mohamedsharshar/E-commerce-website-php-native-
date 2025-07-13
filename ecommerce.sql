@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Jul 09, 2025 at 12:56 PM
+-- Generation Time: Jul 13, 2025 at 12:23 PM
 -- Server version: 8.4.3
 -- PHP Version: 8.3.16
 
@@ -29,22 +29,22 @@ SET time_zone = "+00:00";
 
 CREATE TABLE `admins` (
   `id` int NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `email` varchar(100) NOT NULL,
-  `password` varchar(255) NOT NULL,
-  `role` enum('superadmin','admin','moderator') DEFAULT 'admin',
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `role` enum('superadmin','admin','moderator') COLLATE utf8mb4_unicode_ci DEFAULT 'admin',
   `is_active` tinyint(1) DEFAULT '1',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `admins`
 --
 
 INSERT INTO `admins` (`id`, `name`, `email`, `password`, `role`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Admin two', 'admin1@email.com', '$2b$12$1O4sEW9ZTk4.2sTQHCV9RO2j2q2exHKjKPuSZVOcYh2.9RgPECuA6', 'admin', 1, '2025-06-25 17:49:53', '2025-07-09 08:38:53'),
-(2, 'Super Admin2', 'superadmin@email.com', '$2y$10$X3pjcnwGeueBKr.UGDZ1cOLL7/HbMc7X9YOAuA4ghE/8cUabUpA/q', 'superadmin', 1, '2025-06-25 17:49:53', '2025-07-09 10:06:58');
+(1, 'Admin two', 'admin2@email.com', '$2b$12$1O4sEW9ZTk4.2sTQHCV9RO2j2q2exHKjKPuSZVOcYh2.9RgPECuA6', 'admin', 1, '2025-06-25 14:49:53', '2025-07-13 11:35:32'),
+(2, 'Super Admin2', 'superadmin@email.com', '$2y$10$X3pjcnwGeueBKr.UGDZ1cOLL7/HbMc7X9YOAuA4ghE/8cUabUpA/q', 'superadmin', 1, '2025-06-25 14:49:53', '2025-07-09 07:06:58');
 
 -- --------------------------------------------------------
 
@@ -54,17 +54,17 @@ INSERT INTO `admins` (`id`, `name`, `email`, `password`, `role`, `is_active`, `c
 
 CREATE TABLE `brands` (
   `id` int NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `image` varchar(150) DEFAULT NULL,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `image` varchar(150) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `brands`
 --
 
 INSERT INTO `brands` (`id`, `name`, `image`, `created_at`) VALUES
-(2, 'gucci', 'brand_686e53ba85347.jpeg', '2025-07-09 11:34:18');
+(1, 'von1', 'brand_6873a3f2f1ffc.jpg', '2025-07-13 12:17:54');
 
 -- --------------------------------------------------------
 
@@ -74,18 +74,18 @@ INSERT INTO `brands` (`id`, `name`, `image`, `created_at`) VALUES
 
 CREATE TABLE `categories` (
   `id` int NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `description` text,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `categories`
 --
 
 INSERT INTO `categories` (`id`, `name`, `description`, `created_at`, `updated_at`) VALUES
-(7, 'mobile', 'this is mobile phone', '2025-07-09 09:35:05', '2025-07-09 09:35:20');
+(1, 'Mohamed Waleed sharshar', 'sadsadsa', '2025-07-13 12:18:16', '2025-07-13 12:21:57');
 
 -- --------------------------------------------------------
 
@@ -95,22 +95,15 @@ INSERT INTO `categories` (`id`, `name`, `description`, `created_at`, `updated_at
 
 CREATE TABLE `coupons` (
   `id` int NOT NULL,
-  `code` varchar(50) NOT NULL,
-  `discount_type` enum('percentage','fixed') NOT NULL,
+  `code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `discount_type` enum('percentage','fixed') COLLATE utf8mb4_unicode_ci NOT NULL,
   `discount_value` decimal(10,2) NOT NULL,
   `max_uses` int DEFAULT NULL,
   `uses` int DEFAULT '0',
   `expiry_date` date DEFAULT NULL,
   `status` tinyint(1) DEFAULT '1',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
---
--- Dumping data for table `coupons`
---
-
-INSERT INTO `coupons` (`id`, `code`, `discount_type`, `discount_value`, `max_uses`, `uses`, `expiry_date`, `status`, `created_at`) VALUES
-(1, 'good403', 'percentage', 20.00, 2, 1, '2025-07-11', 1, '2025-07-09 12:38:53');
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -120,18 +113,11 @@ INSERT INTO `coupons` (`id`, `code`, `discount_type`, `discount_value`, `max_use
 
 CREATE TABLE `notifications` (
   `id` int NOT NULL,
-  `type` enum('order','review','user','general') NOT NULL DEFAULT 'general',
-  `message` text NOT NULL,
-  `is_read` tinyint(1) NOT NULL DEFAULT '0',
-  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
-
---
--- Dumping data for table `notifications`
---
-
-INSERT INTO `notifications` (`id`, `type`, `message`, `is_read`, `created_at`) VALUES
-(1, 'order', 'تم استلام طلب جديد من العميل أحمد علي', 1, '2025-07-09 14:58:21');
+  `type` enum('order','review','user','general') COLLATE utf8mb4_unicode_ci DEFAULT 'general',
+  `message` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `is_read` tinyint(1) DEFAULT '0',
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -141,22 +127,22 @@ INSERT INTO `notifications` (`id`, `type`, `message`, `is_read`, `created_at`) V
 
 CREATE TABLE `orders` (
   `id` int NOT NULL,
-  `customer_name` varchar(255) NOT NULL,
-  `product_name` varchar(255) NOT NULL,
+  `user_id` int DEFAULT NULL,
+  `product_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `quantity` int NOT NULL DEFAULT '1',
-  `price` decimal(10,2) NOT NULL,
-  `total` decimal(10,2) NOT NULL DEFAULT '0.00',
-  `status` enum('جديد','قيد التنفيذ','تم الشحن','مكتمل','ملغي') DEFAULT 'جديد',
+  `price` decimal(10,2) NOT NULL DEFAULT '0.00',
+  `status` enum('new','processing','shipped','completed','canceled') COLLATE utf8mb4_unicode_ci DEFAULT 'new',
+  `total` decimal(10,2) DEFAULT '0.00',
   `order_date` datetime DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `orders`
 --
 
-INSERT INTO `orders` (`id`, `customer_name`, `product_name`, `quantity`, `price`, `total`, `status`, `order_date`) VALUES
-(2, 'عميل تجريبي', 'منتج تجريبي', 2, 150.00, 0.00, 'تم الشحن', '2025-07-09 14:02:42'),
-(5, 'عميل تجريبي', 'منتج تجريبي', 2, 150.00, 0.00, 'مكتمل', '2025-07-09 14:14:35');
+INSERT INTO `orders` (`id`, `user_id`, `product_name`, `quantity`, `price`, `status`, `total`, `order_date`) VALUES
+(5, 1, 'منتج تجريبي', 2, 250.00, 'new', 500.00, '2025-07-13 15:12:00'),
+(6, 1, 'منتج آخر', 3, 250.00, 'processing', 750.00, '2025-07-13 15:12:00');
 
 -- --------------------------------------------------------
 
@@ -168,9 +154,9 @@ CREATE TABLE `order_items` (
   `id` int NOT NULL,
   `order_id` int NOT NULL,
   `product_id` int NOT NULL,
-  `quantity` int NOT NULL DEFAULT '1',
+  `quantity` int DEFAULT '1',
   `price` decimal(10,2) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -180,22 +166,22 @@ CREATE TABLE `order_items` (
 
 CREATE TABLE `products` (
   `id` int NOT NULL,
-  `name` varchar(255) NOT NULL,
-  `description` text,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `description` text COLLATE utf8mb4_unicode_ci,
   `price` decimal(10,2) NOT NULL,
   `quantity` int NOT NULL,
-  `images` varchar(150) DEFAULT NULL,
+  `images` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `category_id` int DEFAULT NULL,
+  `brand_id` int DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `products`
 --
 
-INSERT INTO `products` (`id`, `name`, `description`, `price`, `quantity`, `images`, `category_id`, `created_at`) VALUES
-(9, 'von', 'von', 1111.00, 213123, 'prod_686e2b2fc73c4.jpg', NULL, '2025-07-09 05:41:19'),
-(11, 'asdsad', 'kaarate\r\n', 213.00, 213, 'prod_686e3346b2e1d.png', NULL, '2025-07-09 06:15:50');
+INSERT INTO `products` (`id`, `name`, `description`, `price`, `quantity`, `images`, `category_id`, `brand_id`, `created_at`) VALUES
+(1, 'mohamed sharshar', 'سشيسشيسشي', 213212.00, 2, 'prod_6873a42309265.jpeg', 1, 1, '2025-07-13 09:18:43');
 
 -- --------------------------------------------------------
 
@@ -208,7 +194,7 @@ CREATE TABLE `reviews` (
   `user_id` int NOT NULL,
   `product_id` int NOT NULL,
   `rating` tinyint NOT NULL,
-  `comment` text,
+  `comment` text COLLATE utf8mb4_unicode_ci,
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP
 ) ;
 
@@ -220,20 +206,20 @@ CREATE TABLE `reviews` (
 
 CREATE TABLE `users` (
   `id` int NOT NULL,
-  `name` varchar(100) NOT NULL,
-  `email` varchar(100) NOT NULL,
-  `password` varchar(255) NOT NULL,
+  `name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `is_active` tinyint(1) DEFAULT '1',
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Dumping data for table `users`
 --
 
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `is_active`, `created_at`, `updated_at`) VALUES
-(6, 'Mohamed Waleed sharshar', 'shsh@gmail.com', '$2y$10$hPnbYV9mZ1aNXSxk3ohsMOvatfRSbw2gl4cNuJvsw9l65W.Bx1NDa', 1, '2025-07-09 05:09:12', '2025-07-09 08:39:42');
+(1, 'Mohamed Test', 'test1@example.com', '$2y$10$Zt5l8fKJqNg8QbBGQzPa3ewHpSgVG0iSmVGUo2Fb3YOunH.XtbqzO', 1, '2025-07-13 11:45:33', '2025-07-13 11:47:02');
 
 --
 -- Indexes for dumped tables
@@ -275,21 +261,24 @@ ALTER TABLE `notifications`
 -- Indexes for table `orders`
 --
 ALTER TABLE `orders`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `fk_orders_user` (`user_id`);
 
 --
 -- Indexes for table `order_items`
 --
 ALTER TABLE `order_items`
   ADD PRIMARY KEY (`id`),
-  ADD KEY `order_id` (`order_id`),
-  ADD KEY `product_id` (`product_id`);
+  ADD KEY `fk_order_items_order` (`order_id`),
+  ADD KEY `fk_order_items_product` (`product_id`);
 
 --
 -- Indexes for table `products`
 --
 ALTER TABLE `products`
-  ADD PRIMARY KEY (`id`);
+  ADD PRIMARY KEY (`id`),
+  ADD KEY `category_id` (`category_id`),
+  ADD KEY `brand_id` (`brand_id`);
 
 --
 -- Indexes for table `reviews`
@@ -314,49 +303,49 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `admins`
 --
 ALTER TABLE `admins`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `brands`
 --
 ALTER TABLE `brands`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `categories`
 --
 ALTER TABLE `categories`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=9;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `coupons`
 --
 ALTER TABLE `coupons`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `notifications`
 --
 ALTER TABLE `notifications`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT;
 
 --
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `products`
 --
 ALTER TABLE `products`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `reviews`
@@ -368,18 +357,34 @@ ALTER TABLE `reviews`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- Constraints for dumped tables
 --
 
 --
+-- Constraints for table `orders`
+--
+ALTER TABLE `orders`
+  ADD CONSTRAINT `fk_orders_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `orders_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+--
 -- Constraints for table `order_items`
 --
 ALTER TABLE `order_items`
+  ADD CONSTRAINT `fk_order_items_order` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `fk_order_items_product` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `order_items_ibfk_1` FOREIGN KEY (`order_id`) REFERENCES `orders` (`id`) ON DELETE CASCADE,
   ADD CONSTRAINT `order_items_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `products`
+--
+ALTER TABLE `products`
+  ADD CONSTRAINT `products_ibfk_1` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON DELETE SET NULL,
+  ADD CONSTRAINT `products_ibfk_2` FOREIGN KEY (`brand_id`) REFERENCES `brands` (`id`) ON DELETE SET NULL;
 
 --
 -- Constraints for table `reviews`

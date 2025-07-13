@@ -37,7 +37,7 @@ $res = mysqli_query($conn, "SELECT COUNT(*) as c FROM brands");
 $total_brands = ($row = mysqli_fetch_assoc($res)) ? $row['c'] : 0;
 $res = mysqli_query($conn, "SELECT COUNT(*) as c FROM categories");
 $total_categories = ($row = mysqli_fetch_assoc($res)) ? $row['c'] : 0;
-$recent_orders = mysqli_query($conn, "SELECT * FROM orders ORDER BY id DESC LIMIT 7");
+$recent_orders = mysqli_query($conn, "SELECT o.*, u.name AS customer_name FROM orders o LEFT JOIN users u ON o.user_id = u.id ORDER BY o.id DESC LIMIT 7");
 $sales_months = [];
 $sales_values = [];
 for($i=5;$i>=0;$i--){
@@ -168,7 +168,7 @@ for($i=5;$i>=0;$i--){
                         <?php $i=1; while($row = mysqli_fetch_assoc($recent_orders)): ?>
                         <tr>
                             <td><?= $i++ ?></td>
-                            <td><?= htmlspecialchars($row['customer_name']) ?></td>
+                            <td><?= htmlspecialchars($row['customer_name'] ?? '-') ?></td>
                             <td><?= number_format($row['total'],2) ?> ج.م</td>
                             <td><?= htmlspecialchars($row['status']) ?></td>
                             <td><?= $row['order_date'] ?></td>

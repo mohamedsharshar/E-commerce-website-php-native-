@@ -322,36 +322,27 @@ if (isset($_POST['delete'])) {
                             <th>id</th>
                             <th>اسم التصنيف</th>
                             <th>الوصف</th>
-                            <th>تاريخ الإضافة</th>
-                            <th>آخر تعديل</th>
                             <th>الإجراءات</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php
-                        $query = "SELECT * FROM categories ORDER BY id DESC";
-                        $result = mysqli_query($conn, $query);
+                        $result = mysqli_query($conn, "SELECT * FROM categories ORDER BY id DESC");
                         $index = 1;
                         if (mysqli_num_rows($result) > 0) {
-                            while ($cat = mysqli_fetch_assoc($result)) {
-                                $cat_name_js = htmlspecialchars(json_encode($cat['name']), ENT_QUOTES, 'UTF-8');
-                                $cat_desc_js = htmlspecialchars(json_encode($cat['description']), ENT_QUOTES, 'UTF-8');
+                            while ($category = mysqli_fetch_assoc($result)) {
                                 echo '<tr>';
                                 echo '<td>' . $index++ . '</td>';
-                                echo '<td>' . htmlspecialchars($cat['name']) . '</td>';
-                                echo '<td>' . htmlspecialchars($cat['description']) . '</td>';
-                                echo '<td>' . htmlspecialchars($cat['created_at']) . '</td>';
-                                echo '<td>' . htmlspecialchars($cat['updated_at']) . '</td>';
+                                echo '<td>' . htmlspecialchars($category['name']) . '</td>';
+                                echo '<td>' . htmlspecialchars($category['description']) . '</td>';
                                 echo '<td>' .
-                                    '<div style="display:flex; justify-content:center;">' .
-                                        '<button type="button" data-bs-toggle="modal" data-bs-target="#editCategoryModal" onclick="openEditCategoryModal(' . $cat['id'] . ', ' . $cat_name_js . ', ' . $cat_desc_js . ')" title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>' .
-                                        '<button type="button" data-bs-toggle="modal" data-bs-target="#deleteCategoryModal" onclick="openDeleteCategoryModal(' . $cat['id'] . ', ' . $cat_name_js . ')" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>' .
-                                    '</div>' .
+                                    '<button type="button" data-bs-toggle="modal" data-bs-target="#editCategoryModal" onclick="openEditCategoryModal(' . $category['id'] . ', \'' . htmlspecialchars(addslashes($category['name']), ENT_QUOTES) . '\', \'' . htmlspecialchars(addslashes($category['description']), ENT_QUOTES) . '\')" title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>' .
+                                    '<button type="button" data-bs-toggle="modal" data-bs-target="#deleteCategoryModal" onclick="openDeleteCategoryModal(' . $category['id'] . ', \'' . htmlspecialchars(addslashes($category['name']), ENT_QUOTES) . '\')" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>' .
                                 '</td>';
                                 echo '</tr>';
                             }
                         } else {
-                            echo '<tr><td colspan="6">لا يوجد تصنيفات</td></tr>';
+                            echo '<tr><td colspan="4">لا يوجد تصنيفات</td></tr>';
                         }
                         ?>
                     </tbody>
