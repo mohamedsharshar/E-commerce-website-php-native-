@@ -181,19 +181,48 @@ if (isset($_POST['delete']) && isset($_POST['product_id'])) {
                             <div class="modal-body" style="padding:30px;">
                                 <form method="POST" action="products.php" enctype="multipart/form-data" class="row g-3">
                                     <input type="hidden" name="product_id" value="<?php echo $prod['id']; ?>">
-                                    <div class="col-md-6"><input type="text" name="name" value="<?php echo htmlspecialchars($prod['name']); ?>" required class="form-control" placeholder="اسم المنتج"></div>
-                                    <div class="col-md-6"><input type="number" step="0.01" name="price" value="<?php echo $prod['price']; ?>" required class="form-control" placeholder="السعر"></div>
-                                    <div class="col-md-6"><input type="number" name="quantity" value="<?php echo $prod['quantity']; ?>" required class="form-control" placeholder="الكمية"></div>
-                                    <div class="col-md-6"><input type="file" name="image" class="form-control"></div>
-                                    <div class="col-md-6"><select name="category_id" class="form-control"><option value="">اختر التصنيف</option><?php foreach($categories as $c): ?><option value="<?php echo $c['id']; ?>" <?php if($c['id']==$prod['category_id']) echo 'selected'; ?>><?php echo htmlspecialchars($c['name']); ?></option><?php endforeach;?></select></div>
-                                    <div class="col-md=6"><select name="brand_id" class="form-control"><option value="">اختر الماركة</option><?php foreach($brands as $b): ?><option value="<?php echo $b['id']; ?>" <?php if($b['id']==$prod['brand_id']) echo 'selected'; ?>><?php echo htmlspecialchars($b['name']); ?></option><?php endforeach;?></select></div>
-                                    <div class="col-md-12"><textarea name="description" required class="form-control" placeholder="وصف المنتج" style="min-height:80px;"><?php echo htmlspecialchars($prod['description']); ?></textarea></div>
-                                    <div class="col-12 d-flex justify-content-end mt-3"><button type="submit" name="update" class="btn btn-success me-2">حفظ</button><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button></div>
+                                    <div class="col-md-6 ">
+                                        <input type="text" name="name" value="<?php echo htmlspecialchars($prod['name']); ?>" required class="form-control" placeholder="اسم المنتج" style="padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px;">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="number" step="0.01" name="price" value="<?php echo $prod['price']; ?>" required class="form-control" placeholder="السعر" style="padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px;">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="number" name="quantity" value="<?php echo $prod['quantity']; ?>" required class="form-control" placeholder="الكمية" style="padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px;">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="file" name="image" class="form-control" style="padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px;" accept="image/*">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <select name="category_id" class="form-control" style="padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px;">
+                                            <option value="">اختر التصنيف</option>
+                                            <?php foreach($categories as $c): ?>
+                                                <option value="<?php echo $c['id']; ?>" <?php if($c['id']==$prod['category_id']) echo 'selected'; ?>><?php echo htmlspecialchars($c['name']); ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <select name="brand_id" class="form-control" style="padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px;">
+                                            <option value="">اختر الماركة</option>
+                                            <?php foreach($brands as $b): ?>
+                                                <option value="<?php echo $b['id']; ?>" <?php if($b['id']==$prod['brand_id']) echo 'selected'; ?>><?php echo htmlspecialchars($b['name']); ?></option>
+                                            <?php endforeach; ?>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <textarea name="description" required class="form-control" placeholder="وصف المنتج" style="min-height:80px; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px;"><?php echo htmlspecialchars($prod['description']); ?></textarea>
+                                    </div>
+                                    <div class="col-12 d-flex justify-content-end mt-3 gap-2">
+                                        <button type="reset" class="btn btn-secondary" style="background: var(--text-secondary); color: white; padding: 12px 24px; border: none; border-radius: 8px; font-weight: 500; transition: background 0.3s;">إعادة تعيين</button>
+                                        <button type="submit" name="update" class="btn btn-success" style="background: linear-gradient(135deg, var(--accent-color), var(--secondary-color)); color: white; padding: 12px 30px; border: none; border-radius: 8px; font-weight: 600; font-size: 16px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);">حفظ</button>
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="margin-right: 10px;">إلغاء</button>
+                                    </div>
                                 </form>
                             </div>
                         </div>
                     </div>
                 </div>
+
                 <!-- Delete Modal -->
                 <div class="modal fade" id="deleteModal<?php echo $prod['id']; ?>" tabindex="-1">
                     <div class="modal-dialog">
@@ -234,7 +263,7 @@ if (isset($_POST['delete']) && isset($_POST['product_id'])) {
                     <div class="col-md-6"><input type="text" name="name" required class="form-control" placeholder="اسم المنتج"></div>
                     <div class="col-md-6"><input type="number" step="0.01" name="price" required class="form-control" placeholder="السعر"></div>
                     <div class="col-md-6"><input type="number" name="quantity" required class="form-control" placeholder="الكمية"></div>
-                    <div class="col-md-6"><input type="file" name="image" required class="form-control"></div>
+                    <div class="col-md-6"><input type="file" name="image" required class="form-control" accept="image/*"></div>
                     <div class="col-md-6"><select name="category_id" required class="form-control"><option value="">اختر التصنيف</option><?php foreach ($categories as $cat): ?><option value="<?php echo $cat['id']; ?>"><?php echo htmlspecialchars($cat['name']); ?></option><?php endforeach; ?></select></div>
                     <div class="col-md-6"><select name="brand_id" required class="form-control"><option value="">اختر الماركة</option><?php foreach ($brands as $brand): ?><option value="<?php echo $brand['id']; ?>"><?php echo htmlspecialchars($brand['name']); ?></option><?php endforeach; ?></select></div>
                     <div class="col-md-12"><textarea name="description" required class="form-control" placeholder="وصف المنتج" style="min-height:80px;"></textarea></div>
