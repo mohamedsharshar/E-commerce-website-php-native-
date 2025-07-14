@@ -166,8 +166,8 @@ if (isset($_POST['delete']) && isset($_POST['product_id'])) {
                     <td><?php echo htmlspecialchars($prod['brand_name'] ?: '-'); ?></td>
                     <td><img src="uploads/<?php echo htmlspecialchars($prod['images']); ?>" width="60"></td>
                     <td>
-                        <button class="btn btn-warning btn-sm me-2" data-bs-toggle="modal" data-bs-target="#editModal<?php echo $prod['id']; ?>">تعديل</button>
-                        <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal<?php echo $prod['id']; ?>">حذف</button>
+                        <button class="btn btn-warning btn-sm me-2" data-bs-toggle="modal" data-bs-target="#editModal<?php echo $prod['id']; ?>" title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>
+                        <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal<?php echo $prod['id']; ?>" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>
                     </td>
                 </tr>
                 <!-- Edit Modal -->
