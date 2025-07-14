@@ -1,19 +1,16 @@
 <?php
+// إعداد الاتصال بقاعدة البيانات
+$host = 'localhost';
+$user = 'root';
+$password = '';
+$dbname = 'ecommerce';
 
-$host='localhost';
-$db='ecommerce';
-$username='root';
-$password='';
-$charset = 'utf8mb4';
-
-try{
-    $conn= mysqli_connect($host,$username,$password,$db);
-    if(!$conn){
-        die("connection failed:".mysqli_connect_error());
-    }
-}catch(Exception $e){
-    echo "connection failed:".$e->getMessage();
+$conn = new mysqli($host, $user, $password, $dbname);
+if ($conn->connect_error) {
+    die('فشل الاتصال بقاعدة البيانات: ' . $conn->connect_error);
 }
+$conn->set_charset('utf8mb4');
+?>
 
 
 

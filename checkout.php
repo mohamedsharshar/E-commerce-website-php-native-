@@ -1,4 +1,5 @@
 <?php
+session_start();
 include 'config.php';
 
 // بيانات الطلب الافتراضية (مثال)
@@ -24,46 +25,67 @@ $discount_type = '';
 $coupon_id = null;
 $final_total = $total;
 
+// تحقق من تسجيل الدخول
+if (!isset($_SESSION['user_id'])) {
+    die('يجب تسجيل الدخول أولاً لاستخدام الكوبون.');
+}
+$user_id = intval($_SESSION['user_id']);
+
 if (isset($_POST['apply_coupon'])) {
     $coupon_code = trim($_POST['coupon_code']);
     $today = date('Y-m-d');
     $sql = "SELECT * FROM coupons WHERE code='$coupon_code' AND status=1 AND (expiry_date IS NULL OR expiry_date >= '$today') AND (max_uses IS NULL OR uses < max_uses) LIMIT 1";
     $res = mysqli_query($conn, $sql);
     if ($row = mysqli_fetch_assoc($res)) {
-        $discount_type = $row['discount_type'];
-        $discount_value = $row['discount_value'];
         $coupon_id = $row['id'];
-        if ($discount_type === 'percentage') {
-            $discount = ($total * $discount_value) / 100;
+        // تحقق من الاستخدام السابق
+        $check = mysqli_query($conn, "SELECT id FROM coupon_user WHERE coupon_id=$coupon_id AND user_id=$user_id");
+        if (mysqli_num_rows($check) > 0) {
+            $coupon_error = "لقد استخدمت هذا الكوبون من قبل!";
+            $final_total = $total;
         } else {
-            $discount = $discount_value;
+            $discount_type = $row['discount_type'];
+            $discount_value = $row['discount_value'];
+            if ($discount_type === 'percentage') {
+                $discount = ($total * $discount_value) / 100;
+            } else {
+                $discount = $discount_value;
+            }
+            if ($discount > $total) $discount = $total;
+            $final_total = $total - $discount;
+            $coupon_success = "تم تطبيق الكوبون بنجاح!";
         }
-        if ($discount > $total) $discount = $total;
-        $final_total = $total - $discount;
-        $coupon_success = "تم تطبيق الكوبون بنجاح!";
     } else {
         $coupon_error = "الكوبون غير صالح أو انتهى أو تم استخدامه بالكامل.";
         $final_total = $total;
     }
 } elseif (isset($_POST['pay_now'])) {
-    // عند الدفع، تحقق من الكوبون مرة أخرى (لمنع التلاعب)
     $coupon_code = trim($_POST['coupon_code']);
     $today = date('Y-m-d');
     $sql = "SELECT * FROM coupons WHERE code='$coupon_code' AND status=1 AND (expiry_date IS NULL OR expiry_date >= '$today') AND (max_uses IS NULL OR uses < max_uses) LIMIT 1";
     $res = mysqli_query($conn, $sql);
     if ($row = mysqli_fetch_assoc($res)) {
-        $discount_type = $row['discount_type'];
-        $discount_value = $row['discount_value'];
         $coupon_id = $row['id'];
-        if ($discount_type === 'percentage') {
-            $discount = ($total * $discount_value) / 100;
+        // تحقق من الاستخدام السابق
+        $check = mysqli_query($conn, "SELECT id FROM coupon_user WHERE coupon_id=$coupon_id AND user_id=$user_id");
+        if (mysqli_num_rows($check) > 0) {
+            $final_total = $total;
+            $coupon_error = "لقد استخدمت هذا الكوبون من قبل!";
         } else {
-            $discount = $discount_value;
+            $discount_type = $row['discount_type'];
+            $discount_value = $row['discount_value'];
+            if ($discount_type === 'percentage') {
+                $discount = ($total * $discount_value) / 100;
+            } else {
+                $discount = $discount_value;
+            }
+            if ($discount > $total) $discount = $total;
+            $final_total = $total - $discount;
+            // زيادة عدد الاستخدامات
+            mysqli_query($conn, "UPDATE coupons SET uses = uses + 1 WHERE id=$coupon_id");
+            // تسجيل الاستخدام في جدول coupon_user
+            mysqli_query($conn, "INSERT INTO coupon_user (coupon_id, user_id) VALUES ($coupon_id, $user_id)");
         }
-        if ($discount > $total) $discount = $total;
-        $final_total = $total - $discount;
-        // زيادة عدد الاستخدامات
-        mysqli_query($conn, "UPDATE coupons SET uses = uses + 1 WHERE id=$coupon_id");
     } else {
         $final_total = $total;
     }

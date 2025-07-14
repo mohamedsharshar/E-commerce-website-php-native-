@@ -1,0 +1,123 @@
+<?php session_start(); ?>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استرجاع كلمة المرور</title>
+    <style>
+        :root {
+            --primary-color: #1DD1A1;
+            --secondary-color: #8B5CF6;
+            --accent-color: #3B82F6;
+            --main-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card-bg: #FFFFFF;
+            --text-primary: #2D3748;
+            --text-secondary: #718096;
+            --border-color: #E2E8F0;
+            --border-focus: #1DD1A1;
+            --error-color: #E53E3E;
+            --success-color: #38A169;
+            --warning-color: #DD6B20;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-hover: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        body {
+            min-height: 100vh;
+            background: var(--main-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cairo', Arial, sans-serif;
+        }
+        .forgot-card {
+            background: var(--card-bg);
+            box-shadow: var(--shadow-lg);
+            border-radius: 16px;
+            padding: 2.5rem 2rem;
+            width: 100%;
+            max-width: 370px;
+            text-align: center;
+        }
+        .forgot-card h2 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+        }
+        .forgot-card form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .forgot-card input[type="email"] {
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            color: var(--text-primary);
+            background: #f9f9f9;
+            transition: border 0.2s;
+        }
+        .forgot-card input:focus {
+            border-color: var(--border-focus);
+            outline: none;
+        }
+        .forgot-card button {
+            background: var(--primary-color);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: background 0.2s;
+        }
+        .forgot-card button:hover {
+            background: var(--secondary-color);
+        }
+        .forgot-card .links {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+        }
+        .forgot-card .links a {
+            color: var(--accent-color);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        .forgot-card .links a:hover {
+            color: var(--secondary-color);
+        }
+        .error {
+            color: var(--error-color);
+            margin-bottom: 1rem;
+        }
+        .success {
+            color: var(--success-color);
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="forgot-card">
+        <h2>استرجاع كلمة المرور</h2>
+        <?php if (isset($_SESSION['forgot_error'])): ?>
+            <div class="error"><?php echo $_SESSION['forgot_error']; unset($_SESSION['forgot_error']); ?></div>
+        <?php endif; ?>
+        <?php if (isset($_SESSION['forgot_success'])): ?>
+            <div class="success"><?php echo $_SESSION['forgot_success']; unset($_SESSION['forgot_success']); ?></div>
+        <?php endif; ?>
+        <form action="forgot_password_process.php" method="POST">
+            <input type="email" name="email" placeholder="البريد الإلكتروني" required autofocus>
+            <button type="submit">إرسال رابط الاسترجاع</button>
+        </form>
+        <div class="links">
+            <a href="login.php">تسجيل الدخول</a>
+            <a href="register.php">إنشاء حساب جديد</a>
+        </div>
+    </div>
+</body>
+</html> 

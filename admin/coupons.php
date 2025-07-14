@@ -2,6 +2,15 @@
 session_start();
 include '../config.php';
 
+// دالة لجلب المستخدمين الذين استخدموا الكوبون
+function getCouponUsers($coupon_id, $conn) {
+    $users = [];
+    $res = mysqli_query($conn, "SELECT u.name, u.email FROM coupon_user cu JOIN users u ON cu.user_id = u.id WHERE cu.coupon_id = $coupon_id");
+    while($row = mysqli_fetch_assoc($res)) {
+        $users[] = $row;
+    }
+    return $users;
+}
 // إضافة كوبون جديد
 if (isset($_POST['add_coupon'])) {
     $code = mysqli_real_escape_string($conn, $_POST['code']);
@@ -85,6 +94,7 @@ include 'includes/sidebar.php';
                         <th>عدد الاستخدامات</th>
                         <th>تاريخ الانتهاء</th>
                         <th>الحالة</th>
+                        <th>المستخدمون الذين استخدموا الكوبون</th>
                         <th>الإجراءات</th>
                     </tr>
                 </thead>
@@ -101,6 +111,17 @@ include 'includes/sidebar.php';
                     echo '<td>' . $row['uses'] . '</td>';
                     echo '<td>' . $row['expiry_date'] . '</td>';
                     echo '<td>' . ($row['status'] ? 'فعال' : 'غير فعال') . '</td>';
+                    // عرض المستخدمين الذين استخدموا الكوبون
+                    $users = getCouponUsers($row['id'], $conn);
+                    echo '<td>';
+                    if (count($users)) {
+                        foreach ($users as $user) {
+                            echo htmlspecialchars($user['name']) . ' (' . htmlspecialchars($user['email']) . ')<br>';
+                        }
+                    } else {
+                        echo 'لم يُستخدم بعد';
+                    }
+                    echo '</td>';
                     echo '<td>';
                     echo '<button type="button" data-bs-toggle="modal" data-bs-target="#editCouponModal" onclick="openEditCouponModal(' .
                         $row['id'] . ', ' .
