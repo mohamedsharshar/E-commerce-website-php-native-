@@ -464,6 +464,54 @@ if (isset($_POST['ajax_delete']) && isset($_POST['order_id'])) {
         });
     </script>
 
+    <script>
+$(document).ready(function(){
+    function applyTableDark(){
+        $('table').css({
+            'background':'#23272f',
+            'color':'#e2e8f0',
+            'border-color':'#444'
+        });
+        $('th').css({
+            'background':'#1DD1A1',
+            'color':'#fff',
+            'border-color':'#444'
+        });
+        $('td').css({
+            'color':'#e2e8f0',
+            'border-color':'#444'
+        });
+        $('tbody tr:nth-child(even)').css('background','#23272f');
+        $('tbody tr:hover').css('background','#333');
+    }
+    function removeTableDark(){
+        $('table').css({
+            'background':'',
+            'color':'',
+            'border-color':''
+        });
+        $('th').css({
+            'background':'',
+            'color':'',
+            'border-color':''
+        });
+        $('td').css({
+            'color':'',
+            'border-color':''
+        });
+        $('tbody tr:nth-child(even)').css('background','');
+        $('tbody tr:hover').css('background','');
+    }
+    if(localStorage.getItem('darkmode')==='on') applyTableDark();
+    window.enableDark = (function(orig){
+        return function(){ orig && orig(); applyTableDark(); };
+    })(window.enableDark);
+    window.disableDark = (function(orig){
+        return function(){ orig && orig(); removeTableDark(); };
+    })(window.disableDark);
+});
+</script>
+
     <?php include './includes/footer.php'; ?>
 </body>
 
