@@ -2,11 +2,19 @@
 session_start();
 require_once 'config.php';
 
-if (!isset($_SESSION['user_id'])) {
-    header('Location: login.php');
-    exit;
-}
+$is_logged_in = isset($_SESSION['user_id']);
 $name = $_SESSION['user_name'] ?? '';
+$avatar_url = '';
+if ($is_logged_in) {
+    $user_id = $_SESSION['user_id'];
+    $stmt = $conn->prepare('SELECT avatar, name FROM users WHERE id = ?');
+    $stmt->bind_param('i', $user_id);
+    $stmt->execute();
+    $stmt->bind_result($avatar, $db_name);
+    $stmt->fetch();
+    $stmt->close();
+    $avatar_url = $avatar ? 'uploads/avatars/' . $avatar : 'https://ui-avatars.com/api/?name=' . urlencode($db_name) . '&background=1DD1A1&color=fff&size=64&rounded=true';
+}
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -45,6 +53,8 @@ $name = $_SESSION['user_name'] ?? '';
             display: flex;
             justify-content: space-between;
             align-items: center;
+            position: relative;
+            z-index: 10;
         }
         .nav-logo {
             color: var(--primary-color);
@@ -55,16 +65,63 @@ $name = $_SESSION['user_name'] ?? '';
         .nav-links {
             display: flex;
             gap: 1.2rem;
+            align-items: center;
         }
-        .nav-links a {
+        .nav-links a, .nav-links button {
             color: var(--accent-color);
             text-decoration: none;
             font-size: 1.05rem;
             font-weight: 500;
+            background: none;
+            border: none;
+            cursor: pointer;
             transition: color 0.2s;
+            font-family: inherit;
         }
-        .nav-links a:hover {
+        .nav-links a:hover, .nav-links button:hover {
             color: var(--secondary-color);
+        }
+        .avatar-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            position: relative;
+        }
+        .avatar-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-color);
+            box-shadow: var(--shadow);
+        }
+        .dropdown {
+            display: none;
+            position: absolute;
+            top: 60px;
+            left: 0;
+            background: var(--card-bg);
+            box-shadow: var(--shadow-lg);
+            border-radius: 10px;
+            min-width: 160px;
+            padding: 0.5rem 0;
+            z-index: 100;
+        }
+        .dropdown a {
+            display: block;
+            padding: 0.7rem 1.2rem;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 1rem;
+            transition: background 0.2s, color 0.2s;
+        }
+        .dropdown a:hover {
+            background: var(--primary-color);
+            color: #fff;
+        }
+        .avatar-btn.active .dropdown {
+            display: block;
         }
         .container {
             max-width: 600px;
@@ -84,18 +141,41 @@ $name = $_SESSION['user_name'] ?? '';
             font-size: 1.1rem;
         }
     </style>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var avatarBtn = document.querySelector('.avatar-btn');
+        if (avatarBtn) {
+            avatarBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                avatarBtn.classList.toggle('active');
+            });
+            document.addEventListener('click', function() {
+                avatarBtn.classList.remove('active');
+            });
+        }
+    });
+    </script>
 </head>
 <body>
     <nav>
         <div class="nav-logo">سوق تفاهم</div>
         <div class="nav-links">
-            <a href="index.php">الرئيسية</a>
-            <a href="profile.php">الملف الشخصي</a>
-            <a href="logout.php">تسجيل الخروج</a>
+            <?php if (!$is_logged_in): ?>
+                <a href="login.php">تسجيل الدخول</a>
+                <a href="register.php">تسجيل حساب جديد</a>
+            <?php else: ?>
+                <button class="avatar-btn" type="button">
+                    <img src="<?php echo htmlspecialchars($avatar_url); ?>" alt="Avatar" class="avatar-img">
+                    <div class="dropdown">
+                        <a href="profile.php">الملف الشخصي</a>
+                        <a href="logout.php">تسجيل الخروج</a>
+                    </div>
+                </button>
+            <?php endif; ?>
         </div>
     </nav>
     <div class="container">
-        <h1>مرحبًا بك، <?php echo htmlspecialchars($name); ?> 👋</h1>
+        <h1>مرحبًا بك<?php if ($is_logged_in) echo '، ' . htmlspecialchars($name); ?> 👋</h1>
         <p>هذه هي الصفحة الرئيسية لسوق تفاهم.<br>يمكنك تصفح المنتجات، إدارة حسابك، أو تسجيل الخروج من خلال الروابط بالأعلى.</p>
     </div>
 </body>
