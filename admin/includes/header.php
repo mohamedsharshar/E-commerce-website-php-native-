@@ -11,7 +11,6 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 
     <style>
@@ -310,27 +309,45 @@
 
         /* Responsive Design */
         @media (max-width: 991.98px) {
+            .navbar {
+                padding: 0 0.5rem;
+            }
+            .navbar-brand {
+                font-size: 1.1rem;
+            }
+            .navbar-controls {
+                gap: 0.5rem;
+            }
             .sidebar {
                 right: -280px;
                 top: 70px;
+                height: calc(100vh - 70px);
+                width: 280px;
+                z-index: 1040;
+                transition: right 0.3s;
             }
-
             .sidebar.show {
                 right: 0;
             }
-
-            .content {
-                margin-right: 0;
-            }
-
             .sidebar-backdrop {
                 display: block;
             }
-
-            .theme-dropdown {
-                left: 1rem;
-                right: 1rem;
-                min-width: auto;
+            .content {
+                margin-right: 0 !important;
+                padding: 0.5rem;
+            }
+        }
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 0 0.25rem;
+            }
+            .navbar-brand {
+                font-size: 1rem;
+            }
+            .sidebar {
+                width: 90vw;
+                min-width: 180px;
+                max-width: 320px;
             }
         }
 
@@ -494,8 +511,8 @@
         $(document).ready(function() {
             // Sidebar toggle functionality
             $('#sidebarToggle').on('click', function() {
-                $('#sidebar').toggleClass('show');
-                $('#sidebarBackdrop').toggle();
+                $('#sidebar').addClass('show');
+                $('#sidebarBackdrop').show();
             });
 
             $('#sidebarBackdrop').on('click', function() {
