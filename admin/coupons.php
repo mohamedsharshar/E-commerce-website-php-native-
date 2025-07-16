@@ -48,8 +48,29 @@ if (isset($_POST['delete_coupon'])) {
     echo "<script>location='coupons.php';</script>";
     exit();
 }
-// جلب الكوبونات
-$coupons = mysqli_query($conn, "SELECT * FROM coupons ORDER BY id DESC");
+
+// إذا كان المستخدم العادي هو من سجل الدخول
+if (isset($_SESSION['user_id'])) {
+    $user_id = intval($_SESSION['user_id']);
+    $today = date('Y-m-d');
+    // جلب الكوبونات المتاحة للمستخدم الحالي فقط
+    $coupons = mysqli_query($conn, "
+        SELECT c.*
+        FROM coupons c
+        WHERE c.status = 1
+          AND (c.expiry_date IS NULL OR c.expiry_date >= '$today')
+          AND (c.max_uses IS NULL OR c.uses < c.max_uses)
+          AND NOT EXISTS (
+              SELECT 1 FROM coupon_user cu
+              WHERE cu.coupon_id = c.id AND cu.user_id = $user_id
+          )
+        ORDER BY c.id DESC
+    ");
+} else {
+    // الأدمن أو إذا لم يكن هناك مستخدم عادي، اعرض كل الكوبونات
+    $coupons = mysqli_query($conn, "SELECT * FROM coupons ORDER BY id DESC");
+}
+
 include 'includes/header.php';
 include 'includes/sidebar.php';
 ?>

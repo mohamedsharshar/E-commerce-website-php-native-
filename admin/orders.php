@@ -224,6 +224,7 @@ if (isset($_POST['ajax_delete']) && isset($_POST['order_id'])) {
                             <th>رقم الطلب</th>
                             <th>اسم العميل</th>
                             <th>المنتجات</th>
+                            <th>عدد المنتجات</th>
                             <th>الإجمالي</th>
                             <th>الحالة</th>
                             <th>تاريخ الطلب</th>
@@ -255,6 +256,7 @@ if (isset($_POST['ajax_delete']) && isset($_POST['order_id'])) {
                                     echo '-';
                                 }
                                 echo '</td>';
+                                echo '<td>' . (int)$order['quantity'] . '</td>';
                                 // الإجمالي
                                 echo '<td>' . number_format($order['total'], 2) . 'ج</td>';
                                 echo '<td class="order-status">' . htmlspecialchars($order['status']) . '</td>';

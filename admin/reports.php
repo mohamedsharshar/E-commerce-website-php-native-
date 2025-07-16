@@ -5,7 +5,7 @@ include 'includes/sidebar.php';
 
 // إجمالي المبيعات
 $total_sales = 0;
-$res = mysqli_query($conn, "SELECT SUM(total) as total_sales FROM orders WHERE status='تم التوصيل'");
+$res = mysqli_query($conn, "SELECT SUM(total) as total_sales FROM orders WHERE status='تم التسليم'");
 if ($row = mysqli_fetch_assoc($res)) {
     $total_sales = $row['total_sales'] ?? 0;
 }

@@ -17,7 +17,7 @@ include 'includes/sidebar.php';
 
 $res = mysqli_query($conn, "SELECT COUNT(*) as c FROM orders");
 $total_orders = ($row = mysqli_fetch_assoc($res)) ? $row['c'] : 0;
-$statuses = ['جديد','قيد التنفيذ','تم الشحن','مكتمل','ملغي'];
+$statuses = ['جديد','قيد المعالجة','تم الشحن','تم التسليم','ملغي'];
 $status_counts = [];
 foreach ($statuses as $status) {
     $res = mysqli_query($conn, "SELECT COUNT(*) as c FROM orders WHERE status='$status'");

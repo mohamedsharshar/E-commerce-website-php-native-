@@ -2,14 +2,21 @@
 session_start();
 include 'config.php';
 
-// بيانات الطلب الافتراضية (مثال)
-$cart = [
-    ['product_id' => 11, 'name' => 'asdsad', 'quantity' => 2, 'price' => 213.00],
-    ['product_id' => 9,  'name' => 'von',    'quantity' => 1, 'price' => 1111.00]
-];
-$customer_name = 'Mohamed SharShar'; // يمكنك جلبها من جلسة المستخدم أو نموذج
-$email = 'test@example.com';
-$phone = '01000000000';
+// تحقق من تسجيل الدخول
+if (!isset($_SESSION['user_id'])) {
+    die('يجب تسجيل الدخول أولاً لاستخدام الكوبون.');
+}
+$user_id = intval($_SESSION['user_id']);
+
+// جلب بيانات المستخدم من قاعدة البيانات
+$user_res = mysqli_query($conn, "SELECT name, email, phone FROM users WHERE id = $user_id");
+$user = mysqli_fetch_assoc($user_res);
+$customer_name = $user['name'];
+$email = $user['email'];
+$phone = $user['phone'] ?? '';
+
+// جلب بيانات العربة من الجلسة
+$cart = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
 
 // حساب الإجمالي الأصلي
 $total = 0;
@@ -24,12 +31,6 @@ $discount_value = 0;
 $discount_type = '';
 $coupon_id = null;
 $final_total = $total;
-
-// تحقق من تسجيل الدخول
-if (!isset($_SESSION['user_id'])) {
-    die('يجب تسجيل الدخول أولاً لاستخدام الكوبون.');
-}
-$user_id = intval($_SESSION['user_id']);
 
 if (isset($_POST['apply_coupon'])) {
     $coupon_code = trim($_POST['coupon_code']);
