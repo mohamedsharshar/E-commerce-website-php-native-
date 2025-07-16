@@ -101,6 +101,34 @@ body.dark-mode {
     transition: margin 0.3s;
 }
 
+/* Scrollbar Styling for Dashboard */
+.dashboard-container::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+.dashboard-container::-webkit-scrollbar-thumb {
+    background: #E5E7EB;
+    border-radius: 8px;
+}
+.dashboard-container::-webkit-scrollbar-track {
+    background: #F3F4F6;
+}
+body.dark-mode .dashboard-container::-webkit-scrollbar-thumb {
+    background: #374151;
+}
+body.dark-mode .dashboard-container::-webkit-scrollbar-track {
+    background: #1F2937;
+}
+
+/* For Firefox */
+.dashboard-container {
+    scrollbar-width: thin;
+    scrollbar-color: #E5E7EB #F3F4F6;
+}
+body.dark-mode .dashboard-container {
+    scrollbar-color: #374151 #1F2937;
+}
+
 .dashboard-header {
     display: flex;
     justify-content: space-between;
@@ -488,9 +516,6 @@ body.dark-mode .custom-table tbody tr:hover {
             <i class="fas fa-tachometer-alt"></i>
             <span>لوحة التحكم</span>
         </div>
-        <button class="dark-mode-toggle" onclick="toggleDarkMode()">
-            <span id="theme-icon">🌙</span>
-        </button>
     </div>
 
     <!-- Main Stats Cards -->

@@ -98,3 +98,36 @@ $current_page = basename($_SERVER['PHP_SELF']);
         </li>
     </ul>
 </div>
+
+<style>
+.sidebar {
+    position: fixed !important;
+    top: 70px !important;
+    right: 0 !important;
+    height: calc(100vh - 70px) !important;
+    overflow-y: auto !important;
+    width: 280px;
+    z-index: 1030;
+}
+
+/* Scrollbar Styling for Sidebar */
+.sidebar::-webkit-scrollbar {
+    width: 8px;
+}
+.sidebar::-webkit-scrollbar-thumb {
+    background: #3B82F6;
+    border-radius: 6px;
+}
+.sidebar::-webkit-scrollbar-track {
+    background: rgba(0,0,0,0.05);
+}
+.sidebar:hover::-webkit-scrollbar-thumb {
+    background: #2563EB;
+}
+
+/* For Firefox */
+.sidebar {
+    scrollbar-width: thin;
+    scrollbar-color: #3B82F6 rgba(0,0,0,0.05);
+}
+</style>

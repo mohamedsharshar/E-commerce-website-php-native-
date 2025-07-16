@@ -93,25 +93,43 @@
         }
 
         .theme-toggle {
-            background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 50%;
-            width: 45px;
-            height: 45px;
+            background: var(--light-card);
+            border: 1px solid #E5E7EB;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+            color: var(--light-text);
+            box-shadow: var(--shadow);
             display: flex;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
-            transition: var(--transition);
-            color: var(--text-primary);
-            font-size: 1.1rem;
+        }
+        body.dark-mode .theme-toggle {
+            background: var(--dark-card);
+            border-color: #4B5563;
+            color: var(--dark-text);
+        }
+        .theme-toggle:hover {
+            transform: scale(1.05);
         }
 
-        .theme-toggle:hover {
-            background: var(--primary-color);
-            color: white;
-            transform: scale(1.05);
-            box-shadow: var(--shadow);
+        .theme-toggle i {
+            font-size: 1.5rem;
+            transition: color 0.3s;
+        }
+        .theme-toggle i.fa-sun {
+            color: #FCD34D;
+        }
+        .theme-toggle i.fa-moon {
+            color: var(--primary-color);
+        }
+        body.dark-mode .theme-toggle i.fa-sun {
+            color: #FCD34D;
+        }
+        body.dark-mode .theme-toggle i.fa-moon {
+            color: #FCD34D;
         }
 
         .sidebar-toggle {
@@ -174,7 +192,7 @@
         }
 
         .sidebar .nav-item {
-            margin-bottom: 0.25rem;
+            margin-bottom: 0rem;
         }
 
         .sidebar .nav-link {
@@ -406,7 +424,7 @@
             
             <div class="navbar-controls">
                 <div class="theme-toggle" id="darkmode">
-                    <i class="fas fa-sun"></i>
+                    <span class="icon" id="theme-icon-header">🌙</span>
                 </div>
             </div>
         </div>
@@ -454,6 +472,7 @@
                 'color': 'var(--text-primary)'
             });
             $('#darkmode i').removeClass('fa-sun').addClass('fa-moon');
+            $('#theme-icon-header').text('☀️');
         }
 
         function disableDark() {
@@ -469,6 +488,7 @@
                 'color': ''
             });
             $('#darkmode i').removeClass('fa-moon').addClass('fa-sun');
+            $('#theme-icon-header').text('🌙');
         }
 
         $(document).ready(function() {
