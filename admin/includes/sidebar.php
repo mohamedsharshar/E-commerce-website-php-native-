@@ -1,26 +1,100 @@
 <?php
 $current_page = basename($_SERVER['PHP_SELF']);
 ?>
-<!-- Sidebar -->
-<div class="sidebar d-flex flex-column p-3 position-fixed" id="sidebar" style="margin-top:50px;">
-    <h4 class="mb-4"><i class="fa fa-chart-line"></i> لوحة التحكم</h4>
+
+<!-- Modern Sidebar -->
+<div class="sidebar d-flex flex-column" id="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-title">
+            <i class="fas fa-tachometer-alt"></i>
+            <span>لوحة التحكم</span>
+        </div>
+    </div>
    
     <ul class="nav nav-pills flex-column mb-auto">
         <li class="nav-item">
-            <a href="dashboard.php" class="nav-link<?php if($current_page=='dashboard.php') echo ' active';?>"><i class="fa fa-home me-2"></i> الرئيسية</a>
+            <a href="dashboard.php" class="nav-link<?php if($current_page=='dashboard.php') echo ' active';?>">
+                <i class="fas fa-home"></i>
+                <span>الرئيسية</span>
+            </a>
         </li>
-        <li><a href="products.php" class="nav-link<?php if($current_page=='products.php') echo ' active';?>"><i class="fa fa-box-open me-2"></i> المنتجات</a></li>
-        <li><a href="categories.php" class="nav-link<?php if($current_page=='categories.php') echo ' active';?>"><i class="fa fa-th-list me-2"></i> التصنيفات</a></li>
-        <li><a href="orders.php" class="nav-link<?php if($current_page=='orders.php') echo ' active';?>"><i class="fa fa-shopping-cart me-2"></i> الطلبات</a></li>
-        <li><a href="brands.php" class="nav-link<?php if($current_page=='brands.php') echo ' active';?>"><i class="fa fa-tags me-2"></i> الماركات</a></li>
-        <li><a href="users.php" class="nav-link<?php if($current_page=='users.php') echo ' active';?>"><i class="fa fa-user me-2"></i> المستخدمين</a></li>
-        <li><a href="admins.php" class="nav-link<?php if($current_page=='admins.php') echo ' active';?>"><i class="fa fa-user-shield me-2"></i> الأدمن</a></li>
-        <li><a href="reviews.php" class="nav-link<?php if($current_page=='reviews.php') echo ' active';?>"><i class="fa fa-star me-2"></i> التقييمات</a></li>
-        <li><a href="coupons.php" class="nav-link<?php if($current_page=='coupons.php') echo ' active';?>"><i class="fa fa-ticket-alt me-2"></i> الكوبونات</a></li>
-        <li><a href="reports.php" class="nav-link<?php if($current_page=='reports.php') echo ' active';?>"><i class="fa fa-chart-bar me-2"></i> تقارير المبيعات</a></li>
-        <li><a href="notifications.php" class="nav-link<?php if($current_page=='notifications.php') echo ' active';?>"><i class="fa fa-bell me-2"></i> الإشعارات</a></li>
-        <li><a href="settings.php" class="nav-link<?php if($current_page=='settings.php') echo ' active';?>"><i class="fa fa-cog me-2"></i> الإعدادات</a></li>
-        <li><a href="faq.php" class="nav-link<?php if($current_page=='faq.php') echo ' active';?>"><i class="fa fa-question-circle me-2"></i> الأسئلة الشائعة</a></li>
-        <li><a href="logout.php" class="nav-link"><i class="fa fa-sign-out-alt me-2"></i> تسجيل الخروج</a></li>
+        <li class="nav-item">
+            <a href="products.php" class="nav-link<?php if($current_page=='products.php') echo ' active';?>">
+                <i class="fas fa-box-open"></i>
+                <span>المنتجات</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="categories.php" class="nav-link<?php if($current_page=='categories.php') echo ' active';?>">
+                <i class="fas fa-th-list"></i>
+                <span>التصنيفات</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="orders.php" class="nav-link<?php if($current_page=='orders.php') echo ' active';?>">
+                <i class="fas fa-shopping-cart"></i>
+                <span>الطلبات</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="brands.php" class="nav-link<?php if($current_page=='brands.php') echo ' active';?>">
+                <i class="fas fa-tags"></i>
+                <span>الماركات</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="users.php" class="nav-link<?php if($current_page=='users.php') echo ' active';?>">
+                <i class="fas fa-users"></i>
+                <span>المستخدمين</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="admins.php" class="nav-link<?php if($current_page=='admins.php') echo ' active';?>">
+                <i class="fas fa-user-shield"></i>
+                <span>المشرفين</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="reviews.php" class="nav-link<?php if($current_page=='reviews.php') echo ' active';?>">
+                <i class="fas fa-star"></i>
+                <span>التقييمات</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="coupons.php" class="nav-link<?php if($current_page=='coupons.php') echo ' active';?>">
+                <i class="fas fa-ticket-alt"></i>
+                <span>الكوبونات</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="reports.php" class="nav-link<?php if($current_page=='reports.php') echo ' active';?>">
+                <i class="fas fa-chart-bar"></i>
+                <span>تقارير المبيعات</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="notifications.php" class="nav-link<?php if($current_page=='notifications.php') echo ' active';?>">
+                <i class="fas fa-bell"></i>
+                <span>الإشعارات</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="settings.php" class="nav-link<?php if($current_page=='settings.php') echo ' active';?>">
+                <i class="fas fa-cog"></i>
+                <span>الإعدادات</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="faq.php" class="nav-link<?php if($current_page=='faq.php') echo ' active';?>">
+                <i class="fas fa-question-circle"></i>
+                <span>الأسئلة الشائعة</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a href="logout.php" class="nav-link">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>تسجيل الخروج</span>
+            </a>
+        </li>
     </ul>
 </div>
