@@ -511,8 +511,12 @@
         $(document).ready(function() {
             // Sidebar toggle functionality
             $('#sidebarToggle').on('click', function() {
-                $('#sidebar').addClass('show');
-                $('#sidebarBackdrop').show();
+                $('#sidebar').toggleClass('show');
+                if ($('#sidebar').hasClass('show')) {
+                    $('#sidebarBackdrop').show();
+                } else {
+                    $('#sidebarBackdrop').hide();
+                }
             });
 
             $('#sidebarBackdrop').on('click', function() {
