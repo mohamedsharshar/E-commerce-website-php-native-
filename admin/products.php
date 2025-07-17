@@ -5,6 +5,8 @@ if (!isset($_SESSION['admin'])) {
     exit();
 }
 require_once '../config.php';
+require_once '../vendor/autoload.php';
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 // جمع التصنيفات والماركات
 $categories = [];
@@ -86,6 +88,82 @@ if (isset($_POST['delete']) && isset($_POST['product_id'])) {
     header('Location: products.php');
     exit();
 }
+
+// كود المعالجة للاستيراد الجماعي
+$import_message = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import_products'])) {
+    $products = [];
+    if (isset($_FILES['products_file']) && $_FILES['products_file']['error'] === UPLOAD_ERR_OK) {
+        $file = $_FILES['products_file']['tmp_name'];
+        $ext = strtolower(pathinfo($_FILES['products_file']['name'], PATHINFO_EXTENSION));
+        if ($ext === 'csv') {
+            if (($handle = fopen($file, 'r')) !== false) {
+                $header = fgetcsv($handle);
+                while (($row = fgetcsv($handle)) !== false) {
+                    $products[] = array_combine($header, $row);
+                }
+                fclose($handle);
+            }
+        } elseif (in_array($ext, ['xlsx', 'xls'])) {
+            $spreadsheet = IOFactory::load($file);
+            $sheet = $spreadsheet->getActiveSheet();
+            $header = [];
+            foreach ($sheet->getRowIterator() as $i => $row) {
+                $cellIterator = $row->getCellIterator();
+                $cellIterator->setIterateOnlyExistingCells(false);
+                $cells = [];
+                foreach ($cellIterator as $cell) {
+                    $cells[] = $cell->getValue();
+                }
+                if ($i == 1) {
+                    $header = $cells;
+                } else {
+                    $products[] = array_combine($header, $cells);
+                }
+            }
+        } else {
+            $import_message = '<div class="alert alert-danger">صيغة الملف غير مدعومة.</div>';
+        }
+    } elseif (!empty($_POST['api_url'])) {
+        $api_url = $_POST['api_url'];
+        $json = @file_get_contents($api_url);
+        if ($json) {
+            $data = json_decode($json, true);
+            if (is_array($data)) {
+                $products = $data;
+            } else {
+                $import_message = '<div class="alert alert-danger">فشل في قراءة بيانات JSON من الـ API.</div>';
+            }
+        } else {
+            $import_message = '<div class="alert alert-danger">تعذر الاتصال بالـ API.</div>';
+        }
+    }
+    if ($products && !$import_message) {
+        $count = 0;
+        foreach ($products as $prod) {
+            $name = mysqli_real_escape_string($conn, $prod['name'] ?? '');
+            $price = floatval($prod['price'] ?? 0);
+            $quantity = intval($prod['quantity'] ?? 0);
+            $description = mysqli_real_escape_string($conn, $prod['description'] ?? '');
+            $category_id = !empty($prod['category_id']) ? intval($prod['category_id']) : 'NULL';
+            $brand_id = !empty($prod['brand_id']) ? intval($prod['brand_id']) : 'NULL';
+            $images = mysqli_real_escape_string($conn, $prod['images'] ?? '');
+            $now = date('Y-m-d H:i:s');
+            $sql = "INSERT INTO products (name, price, quantity, description, images, category_id, brand_id, created_at) VALUES ('{$name}', {$price}, {$quantity}, '{$description}', '{$images}', {$category_id}, {$brand_id}, '{$now}')";
+            if (mysqli_query($conn, $sql)) {
+                $count++;
+            }
+        }
+        $import_message = '<div class="alert alert-success">تم استيراد ' . $count . ' منتج بنجاح.</div>';
+    } elseif (!$import_message) {
+        $import_message = '<div class="alert alert-warning">لم يتم العثور على منتجات صالحة للاستيراد.</div>';
+    }
+}
+
+// Pagination logic
+$page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
+$per_page = 50;
+$offset = ($page - 1) * $per_page;
 ?>
 <!DOCTYPE html>
 <html lang="ar">
@@ -201,9 +279,21 @@ if (isset($_POST['delete']) && isset($_POST['product_id'])) {
                                                                     unset($_SESSION['error']); ?>
                 </div>
             <?php endif; ?>
+            <div class="search d-flex justify-content-between align-items-center mb-3 gap-2 ">
+                <form method="get" action="" class="d-flex w-100 gap-2" style="flex-wrap:nowrap;">
+                    <div class="input-group position-relative" style="flex:1;">
+                        <input type="search" name="search" id="searchInput" class="form-control" placeholder="ابحث عن منتج بالاسم أو الوصف أو التصنيف أو الماركة أو السعر أو الكمية" value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>" style="padding-right:2.5rem;">
+                        <button type="button" id="clearSearch" class="btn btn-outline-secondary p-0" style="position:absolute;top:50%;right:0.75rem;transform:translateY(-50%);border:none;background:transparent;font-size:1.3rem;line-height:1;display:<?php echo (isset($_GET['search']) && $_GET['search']!=='') ? 'block':'none'; ?>;z-index:2;" tabindex="-1">&times;</button>
+                    </div>
+                    <button class="btn btn-primary" type="submit">ابحث</button>
+                </form>
+            </div>
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <small><a href="dashboard.php" style="color: var(--primary-color); text-decoration:none;">لوحة التحكم</a> &gt; المنتجات</small>
-                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProductModal" style="background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); border: none; padding: 12px 24px; border-radius: 8px; color: white; font-weight: 600; box-shadow: 0 4px 15px rgba(29, 209, 161, 0.3);"><i class="fa fa-plus me-2"></i>إضافة منتج</button>
+                <div>
+                    <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#importProductsModal" >استيراد منتجات</button>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProductModal"><i class="fa fa-plus me-2"></i>إضافة منتج</button>
+                </div>
             </div>
             <table class="custom-table">
                 <thead>
@@ -221,8 +311,29 @@ if (isset($_POST['delete']) && isset($_POST['product_id'])) {
                 </thead>
                 <tbody>
                     <?php
-                    $res = mysqli_query($conn, "SELECT p.*, c.name AS category_name, b.name AS brand_name FROM products p LEFT JOIN categories c ON p.category_id=c.id LEFT JOIN brands b ON p.brand_id=b.id ORDER BY p.id DESC");
-                    $index = 1;
+                    // البحث
+                    $search = isset($_GET['search']) ? trim($_GET['search']) : '';
+                    $where = '';
+                    $search_sql = '';
+                    if ($search !== '') {
+                        $search_esc = mysqli_real_escape_string($conn, $search);
+                        $search_sql =
+                            "WHERE (
+                                p.name LIKE '%$search_esc%' OR
+                                p.description LIKE '%$search_esc%' OR
+                                c.name LIKE '%$search_esc%' OR
+                                b.name LIKE '%$search_esc%' OR
+                                p.price LIKE '%$search_esc%' OR
+                                p.quantity LIKE '%$search_esc%'
+                            )";
+                    }
+                    // عد المنتجات مع البحث
+                    $total_products_res = mysqli_query($conn, "SELECT COUNT(*) as total FROM products p LEFT JOIN categories c ON p.category_id=c.id LEFT JOIN brands b ON p.brand_id=b.id $search_sql");
+                    $total_products = ($row = mysqli_fetch_assoc($total_products_res)) ? (int)$row['total'] : 0;
+                    $total_pages = ceil($total_products / $per_page);
+                    // جلب المنتجات مع البحث
+                    $res = mysqli_query($conn, "SELECT p.*, c.name AS category_name, b.name AS brand_name FROM products p LEFT JOIN categories c ON p.category_id=c.id LEFT JOIN brands b ON p.brand_id=b.id $search_sql ORDER BY p.id DESC LIMIT $per_page OFFSET $offset");
+                    $index = $offset + 1;
                     if (mysqli_num_rows($res) > 0) {
                         while ($prod = mysqli_fetch_assoc($res)):
                     ?>
@@ -335,6 +446,29 @@ if (isset($_POST['delete']) && isset($_POST['product_id'])) {
                     <?php } ?>
                 </tbody>
             </table>
+            <nav aria-label="صفحات المنتجات" class="mt-4">
+              <ul class="pagination justify-content-center">
+                <li class="page-item<?php if($page <= 1) echo ' disabled'; ?>">
+                  <a class="page-link" href="?page=<?php echo max(1, $page-1); ?>">السابق</a>
+                </li>
+                <?php
+                $start = max(1, $page - 2);
+                $end = min($total_pages, $page + 2);
+                if ($start > 1) {
+                  echo '<li class="page-item disabled"><span class="page-link">...</span></li>';
+                }
+                for ($i = $start; $i <= $end; $i++) {
+                  echo '<li class="page-item'.($i == $page ? ' active' : '').'"><a class="page-link" href="?page='.$i.'">'.$i.'</a></li>';
+                }
+                if ($end < $total_pages) {
+                  echo '<li class="page-item disabled"><span class="page-link">...</span></li>';
+                }
+                ?>
+                <li class="page-item<?php if($page >= $total_pages) echo ' disabled'; ?>">
+                  <a class="page-link" href="?page=<?php echo min($total_pages, $page+1); ?>">التالي</a>
+                </li>
+              </ul>
+            </nav>
         </div>
     </div>
 
@@ -364,6 +498,37 @@ if (isset($_POST['delete']) && isset($_POST['product_id'])) {
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- Modal استيراد المنتجات -->
+    <div class="modal fade" id="importProductsModal" tabindex="-1">
+      <div class="modal-dialog">
+        <div class="modal-content" style="border-radius:16px;overflow:hidden;">
+          <div class="modal-header" style="background:linear-gradient(135deg,var(--primary-color),var(--accent-color));color:white;">
+            <h5 class="modal-title"><i class="fa fa-upload me-2"></i>استيراد منتجات دفعة واحدة</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body" style="background:var(--card-bg);">
+            <?php if($import_message) echo $import_message; ?>
+            <form method="post" action="" enctype="multipart/form-data" class="mt-3">
+              <input type="hidden" name="import_products" value="1">
+              <div class="mb-3">
+                <label class="form-label">رفع ملف Excel أو CSV</label>
+                <input type="file" class="form-control" name="products_file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel">
+              </div>
+              <div class="text-center text-muted mb-2">أو</div>
+              <div class="mb-3">
+                <label class="form-label">رابط API لجلب المنتجات (اختياري)</label>
+                <input type="url" class="form-control" name="api_url" placeholder="https://api.example.com/products">
+              </div>
+              <button type="submit" class="btn btn-primary w-100">استيراد المنتجات</button>
+            </form>
+            <div class="mt-3 text-muted" style="font-size:0.95rem;">
+              <b>ملاحظة:</b> يدعم الاستيراد من ملفات Excel (xlsx, xls) أو CSV أو من API يعيد بيانات المنتجات بصيغة JSON.
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <?php include './includes/footer.php'; ?>
@@ -419,6 +584,20 @@ if (isset($_POST['delete']) && isset($_POST['product_id'])) {
                     removeCustomTableDark();
                 };
             })(window.disableDark);
+
+            // زر مسح البحث
+            $('#clearSearch').on('click', function() {
+                $('#searchInput').val('');
+                window.location = window.location.pathname;
+            });
+            // إظهار/إخفاء زر المسح حسب وجود نص
+            $('#searchInput').on('input', function() {
+                if($(this).val() !== '') {
+                    $('#clearSearch').show();
+                } else {
+                    $('#clearSearch').hide();
+                }
+            });
         });
     </script>
 </body>
