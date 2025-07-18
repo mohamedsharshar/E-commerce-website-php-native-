@@ -8,33 +8,103 @@ require_once '../config.php';
 
 // إضافة تصنيف جديد
 if (isset($_POST['add'])) {
+    
     $name = trim($_POST['name']);
     $description = trim($_POST['description']);
+
+    // مسار رفع الصور
+    $dir_name = "uploads/categories/";
+    if (!is_dir($dir_name)) { mkdir($dir_name, 0777, true); }
+    $image_name = '';
+    if (isset($_FILES["images"]) && $_FILES["images"]["name"]) {
+        $image_name = uniqid('cat_') . '.' . strtolower(pathinfo($_FILES["images"]["name"], PATHINFO_EXTENSION));
+        $image_dir = $dir_name . $image_name;
+
+        // امتداد الملف
+        $file_type = strtolower(pathinfo($image_dir, PATHINFO_EXTENSION));
+        $allowed_images = ['jpg', 'jpeg', 'png', 'gif'];
+
+        // التحقق من الامتداد
+        if (!in_array($file_type, $allowed_images)) {
+            $_SESSION['error'] = "مسموح فقط بالصور (JPG, PNG, GIF)";
+            header('Location: categories.php');
+            exit;
+        }
+
+        // رفع الصورة
+        if (!move_uploaded_file($_FILES['images']['tmp_name'], $image_dir)) {
+            $_SESSION['error'] = "حدث خطأ أثناء رفع الصورة.";
+            header('Location: categories.php');
+            exit;
+        }
+    }
+
+    // التحقق من الاسم
     if ($name == '') {
         $_SESSION['error'] = 'اسم التصنيف مطلوب';
-    } else {
-        $stmt = $conn->prepare("INSERT INTO categories (name, description) VALUES (?, ?)");
-        $stmt->bind_param('ss', $name, $description);
-        if ($stmt->execute()) {
-            $_SESSION['success'] = 'تمت إضافة التصنيف بنجاح';
-        } else {
-            $_SESSION['error'] = 'حدث خطأ أثناء إضافة التصنيف';
-        }
-        $stmt->close();
+        header('Location: categories.php');
+        exit;
     }
+
+    // تخزين البيانات في قاعدة البيانات
+    $stmt = $conn->prepare("INSERT INTO categories (name, description, images) VALUES (?, ?, ?)");
+    $stmt->bind_param('sss', $name, $description, $image_name);
+
+    if ($stmt->execute()) {
+        $_SESSION['success'] = 'تمت إضافة التصنيف بنجاح';
+    } else {
+        $_SESSION['error'] = 'حدث خطأ أثناء إضافة التصنيف';
+    }
+
+    $stmt->close();
     header('Location: categories.php');
     exit();
 }
+
 // تعديل تصنيف
 if (isset($_POST['update'])) {
     $id = intval($_POST['category_id']);
     $name = trim($_POST['name']);
     $description = trim($_POST['description']);
+    $image_sql = '';
+    $image_name = '';
+    if (isset($_FILES['images']) && $_FILES['images']['name']) {
+        $dir_name = "uploads/categories/";
+        if (!is_dir($dir_name)) { mkdir($dir_name, 0777, true); }
+        $image_name = uniqid('cat_') . '.' . strtolower(pathinfo($_FILES["images"]["name"], PATHINFO_EXTENSION));
+        $image_dir = $dir_name . $image_name;
+        $file_type = strtolower(pathinfo($image_dir, PATHINFO_EXTENSION));
+        $allowed_images = ['jpg', 'jpeg', 'png', 'gif'];
+        if (!in_array($file_type, $allowed_images)) {
+            $_SESSION['error'] = "مسموح فقط بالصور (JPG, PNG, GIF)";
+            header('Location: categories.php');
+            exit;
+        }
+        if (!move_uploaded_file($_FILES['images']['tmp_name'], $image_dir)) {
+            $_SESSION['error'] = "حدث خطأ أثناء رفع الصورة.";
+            header('Location: categories.php');
+            exit;
+        }
+        // حذف الصورة القديمة
+        $old = $conn->query("SELECT images FROM categories WHERE id = $id");
+        if ($old && $old_row = $old->fetch_assoc()) {
+            $old_image = $old_row['images'];
+            if (!empty($old_image) && file_exists($dir_name . $old_image)) {
+                @unlink($dir_name . $old_image);
+            }
+        }
+        $image_sql = ", images=?";
+    }
     if ($name == '') {
         $_SESSION['error'] = 'اسم التصنيف مطلوب';
     } else {
-        $stmt = $conn->prepare("UPDATE categories SET name=?, description=? WHERE id=?");
-        $stmt->bind_param('ssi', $name, $description, $id);
+        if ($image_sql) {
+            $stmt = $conn->prepare("UPDATE categories SET name=?, description=? $image_sql WHERE id=?");
+            $stmt->bind_param('sssi', $name, $description, $image_name, $id);
+        } else {
+            $stmt = $conn->prepare("UPDATE categories SET name=?, description=? WHERE id=?");
+            $stmt->bind_param('ssi', $name, $description, $id);
+        }
         if ($stmt->execute()) {
             $_SESSION['success'] = 'تم تعديل التصنيف بنجاح';
         } else {
@@ -58,6 +128,59 @@ if (isset($_POST['delete'])) {
     $stmt->close();
     header('Location: categories.php');
     exit();
+}
+
+// استيراد تصنيفات من CSV أو API
+$import_message = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import_categories'])) {
+    $categories = [];
+    if (isset($_FILES['categories_file']) && $_FILES['categories_file']['error'] === UPLOAD_ERR_OK) {
+        $file = $_FILES['categories_file']['tmp_name'];
+        $ext = strtolower(pathinfo($_FILES['categories_file']['name'], PATHINFO_EXTENSION));
+        if ($ext === 'csv') {
+            if (($handle = fopen($file, 'r')) !== false) {
+                $header = fgetcsv($handle);
+                while (($row = fgetcsv($handle)) !== false) {
+                    $categories[] = array_combine($header, $row);
+                }
+                fclose($handle);
+            }
+        } else {
+            $import_message = '<div class="alert alert-danger">صيغة الملف غير مدعومة.</div>';
+        }
+    } elseif (!empty($_POST['api_url'])) {
+        $api_url = $_POST['api_url'];
+        $json = @file_get_contents($api_url);
+        if ($json) {
+            $data = json_decode($json, true);
+            if (is_array($data)) {
+                $categories = $data;
+            } else {
+                $import_message = '<div class="alert alert-danger">فشل في قراءة بيانات JSON من الـ API.</div>';
+            }
+        } else {
+            $import_message = '<div class="alert alert-danger">تعذر الاتصال بالـ API.</div>';
+        }
+    }
+    if ($categories && !$import_message) {
+        $count = 0;
+        foreach ($categories as $cat) {
+            $name = isset($cat['name']) ? trim($cat['name']) : '';
+            $description = isset($cat['description']) ? trim($cat['description']) : '';
+            $image = isset($cat['image']) ? trim($cat['image']) : '';
+            if ($name !== '') {
+                $stmt = $conn->prepare("INSERT INTO categories (name, description, images) VALUES (?, ?, ?)");
+                $stmt->bind_param('sss', $name, $description, $image);
+                if ($stmt->execute()) {
+                    $count++;
+                }
+                $stmt->close();
+            }
+        }
+        $import_message = '<div class="alert alert-success">تم استيراد ' . $count . ' تصنيف بنجاح.</div>';
+    } elseif (!$import_message) {
+        $import_message = '<div class="alert alert-warning">لم يتم العثور على تصنيفات صالحة للاستيراد.</div>';
+    }
 }
 ?>
 
@@ -171,13 +294,14 @@ if (isset($_POST['delete'])) {
                         ?>
                     </small>
                 </div>
-                <button type="button" 
-                        class="btn btn-primary" 
-                        data-bs-toggle="modal" 
-                        data-bs-target="#addCategoryModal"
-                        style="background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); border: none; padding: 12px 24px; border-radius: 8px; color: white; font-weight: 600; box-shadow: 0 4px 15px rgba(0, 209, 161, 0.3);">
-                    <i class="fa fa-plus me-2"></i>إضافة تصنيف جديد
-                </button>
+                <div>
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal" style="background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); border: none; padding: 12px 24px; border-radius: 8px; color: white; font-weight: 600; box-shadow: 0 4px 15px rgba(0, 209, 161, 0.3);">
+                        <i class="fa fa-plus me-2"></i>إضافة تصنيف جديد
+                    </button>
+                    <button type="button" class="btn btn-outline-primary ms-2" data-bs-toggle="modal" data-bs-target="#importCategoriesModal">
+                        <i class="fa fa-upload me-2"></i>استيراد تصنيفات
+                    </button>
+                </div>
             </div>
 
             <!-- Success/Error Messages -->
@@ -193,6 +317,7 @@ if (isset($_POST['delete'])) {
                     <?php echo $_SESSION['error']; unset($_SESSION['error']); ?>
                 </div>
             <?php endif; ?>
+            <?php if($import_message) echo $import_message; ?>
         </div>
 
         <!-- Add Category Modal -->
@@ -206,7 +331,7 @@ if (isset($_POST['delete'])) {
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body" style="padding: 30px;">
-                        <form method="POST" class="row g-3">
+                        <form method="POST"  accept="image/*"  class="row g-3" enctype="multipart/form-data" required>
                             <div class="col-md-6">
                                 <div class="form-group">
                                     <label for="name" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">اسم التصنيف</label>
@@ -217,6 +342,12 @@ if (isset($_POST['delete'])) {
                                 <div class="form-group">
                                     <label for="description" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">الوصف</label>
                                     <input type="text" name="description" id="description" placeholder="أدخل وصف التصنيف" style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="images" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">الصورة</label>
+                                    <input type="file" name="images" id="images"  style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'" accept="image/*">
                                 </div>
                             </div>
                             <div class="col-12">
@@ -246,7 +377,7 @@ if (isset($_POST['delete'])) {
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body" style="padding: 30px;">
-                        <form method="POST" class="row g-3">
+                        <form method="POST" class="row g-3" enctype="multipart/form-data">
                             <input type="hidden" id="edit_category_id" name="category_id">
                             <div class="col-md-6">
                                 <div class="form-group">
@@ -258,6 +389,12 @@ if (isset($_POST['delete'])) {
                                 <div class="form-group">
                                     <label for="edit_description" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">الوصف</label>
                                     <input type="text" id="edit_description" name="description" placeholder="أدخل وصف التصنيف" style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="edit_images" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">الصورة (اختياري)</label>
+                                    <input type="file" name="images" id="edit_images"  style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'" accept="image/*">
                                 </div>
                             </div>
                             <div class="col-12">
@@ -313,6 +450,36 @@ if (isset($_POST['delete'])) {
             </div>
         </div>
 
+        <!-- Import Categories Modal -->
+        <div class="modal fade" id="importCategoriesModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content" style="border-radius:12px;overflow:hidden;">
+                    <div class="modal-header" style="background:linear-gradient(135deg,var(--primary-color),var(--accent-color));color:white;">
+                        <h5 class="modal-title"><i class="fa fa-upload me-2"></i>استيراد تصنيفات دفعة واحدة</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body" style="background:var(--card-bg);">
+                        <form method="post" action="" enctype="multipart/form-data" class="mt-3">
+                            <input type="hidden" name="import_categories" value="1">
+                            <div class="mb-3">
+                                <label class="form-label">رفع ملف CSV</label>
+                                <input type="file" class="form-control" name="categories_file" accept=".csv">
+                            </div>
+                            <div class="text-center text-muted mb-2">أو</div>
+                            <div class="mb-3">
+                                <label class="form-label">رابط API لجلب التصنيفات (اختياري)</label>
+                                <input type="url" class="form-control" name="api_url" placeholder="https://api.example.com/categories">
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">استيراد التصنيفات</button>
+                        </form>
+                        <div class="mt-3 text-muted" style="font-size:0.95rem;">
+                            <b>ملاحظة:</b> يدعم الاستيراد من ملفات CSV أو من API يعيد بيانات التصنيفات بصيغة JSON.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <h1>التصنيفات</h1>
         <div class="categories-table">
             <div class="container">
@@ -320,6 +487,7 @@ if (isset($_POST['delete'])) {
                     <thead>
                         <tr>
                             <th>id</th>
+                            <th>الصورة</th>
                             <th>اسم التصنيف</th>
                             <th>الوصف</th>
                             <th>الإجراءات</th>
@@ -333,6 +501,13 @@ if (isset($_POST['delete'])) {
                             while ($category = mysqli_fetch_assoc($result)) {
                                 echo '<tr>';
                                 echo '<td>' . $index++ . '</td>';
+                                echo '<td>';
+                                if (!empty($category['images'])) {
+                                    echo '<img src="uploads/categories/' . htmlspecialchars($category['images']) . '" alt="' . htmlspecialchars($category['name']) . '" style="width:60px;height:60px;object-fit:cover;border-radius:8px;">';
+                                } else {
+                                    echo '<span style="color:#aaa;">بدون صورة</span>';
+                                }
+                                echo '</td>';
                                 echo '<td>' . htmlspecialchars($category['name']) . '</td>';
                                 echo '<td>' . htmlspecialchars($category['description']) . '</td>';
                                 echo '<td>' .

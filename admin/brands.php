@@ -76,6 +76,57 @@ if (isset($_POST['delete'])) {
     header('Location: brands.php');
     exit();
 }
+// استيراد ماركات من CSV أو API
+$import_message = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import_brands'])) {
+    $brands = [];
+    if (isset($_FILES['brands_file']) && $_FILES['brands_file']['error'] === UPLOAD_ERR_OK) {
+        $file = $_FILES['brands_file']['tmp_name'];
+        $ext = strtolower(pathinfo($_FILES['brands_file']['name'], PATHINFO_EXTENSION));
+        if ($ext === 'csv') {
+            if (($handle = fopen($file, 'r')) !== false) {
+                $header = fgetcsv($handle);
+                while (($row = fgetcsv($handle)) !== false) {
+                    $brands[] = array_combine($header, $row);
+                }
+                fclose($handle);
+            }
+        } else {
+            $import_message = '<div class="alert alert-danger">صيغة الملف غير مدعومة.</div>';
+        }
+    } elseif (!empty($_POST['api_url'])) {
+        $api_url = $_POST['api_url'];
+        $json = @file_get_contents($api_url);
+        if ($json) {
+            $data = json_decode($json, true);
+            if (is_array($data)) {
+                $brands = $data;
+            } else {
+                $import_message = '<div class="alert alert-danger">فشل في قراءة بيانات JSON من الـ API.</div>';
+            }
+        } else {
+            $import_message = '<div class="alert alert-danger">تعذر الاتصال بالـ API.</div>';
+        }
+    }
+    if ($brands && !$import_message) {
+        $count = 0;
+        foreach ($brands as $brand) {
+            $name = isset($brand['name']) ? trim($brand['name']) : '';
+            $image = isset($brand['image']) ? trim($brand['image']) : '';
+            if ($name !== '') {
+                $stmt = $conn->prepare("INSERT INTO brands (name, image) VALUES (?, ?)");
+                $stmt->bind_param('ss', $name, $image);
+                if ($stmt->execute()) {
+                    $count++;
+                }
+                $stmt->close();
+            }
+        }
+        $import_message = '<div class="alert alert-success">تم استيراد ' . $count . ' ماركة بنجاح.</div>';
+    } elseif (!$import_message) {
+        $import_message = '<div class="alert alert-warning">لم يتم العثور على ماركات صالحة للاستيراد.</div>';
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="ar">
@@ -119,9 +170,14 @@ if (isset($_POST['delete'])) {
                 <h5>الماركات</h5>
                 <small><a href="dashboard.php" style="color: var(--primary-color); text-decoration: none;">لوحة التحكم</a> &gt; الماركات</small>
             </div>
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addBrandModal" style="background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); border: none; padding: 12px 24px; border-radius: 8px; color: white; font-weight: 600; box-shadow: 0 4px 15px rgba(0, 209, 161, 0.3);">
-                <i class="fa fa-plus me-2"></i>إضافة ماركة جديدة
-            </button>
+            <div>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addBrandModal">
+                    <i class="fa fa-plus me-2"></i>إضافة ماركة جديدة
+                </button>
+                <button type="button" class="btn btn-outline-primary ms-2" data-bs-toggle="modal" data-bs-target="#importBrandsModal">
+                    <i class="fa fa-upload me-2"></i>استيراد ماركات
+                </button>
+            </div>
         </div>
         <?php if (isset($_SESSION['success'])): ?>
             <div class="alert alert-success" style="background: var(--success-color); color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: none;">
@@ -135,6 +191,7 @@ if (isset($_POST['delete'])) {
                 <?php echo $_SESSION['error']; unset($_SESSION['error']); ?>
             </div>
         <?php endif; ?>
+        <?php if($import_message) echo $import_message; ?>
         <h1>الماركات</h1>
         <table class="custom-table">
             <thead>
@@ -294,6 +351,35 @@ if (isset($_POST['delete'])) {
             </div>
         </div>
     </div>
+</div>
+<!-- Import Brands Modal -->
+<div class="modal fade" id="importBrandsModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border-radius:12px;overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg,var(--primary-color),var(--accent-color));color:white;">
+        <h5 class="modal-title"><i class="fa fa-upload me-2"></i>استيراد ماركات دفعة واحدة</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" style="background:var(--card-bg);">
+        <form method="post" action="" enctype="multipart/form-data" class="mt-3">
+          <input type="hidden" name="import_brands" value="1">
+          <div class="mb-3">
+            <label class="form-label">رفع ملف CSV</label>
+            <input type="file" class="form-control" name="brands_file" accept=".csv">
+          </div>
+          <div class="text-center text-muted mb-2">أو</div>
+          <div class="mb-3">
+            <label class="form-label">رابط API لجلب الماركات (اختياري)</label>
+            <input type="url" class="form-control" name="api_url" placeholder="https://api.example.com/brands">
+          </div>
+          <button type="submit" class="btn btn-primary w-100">استيراد الماركات</button>
+        </form>
+        <div class="mt-3 text-muted" style="font-size:0.95rem;">
+          <b>ملاحظة:</b> يدعم الاستيراد من ملفات CSV أو من API يعيد بيانات الماركات بصيغة JSON.
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 <script>
 function openEditBrandModal(id, name, image) {

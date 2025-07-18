@@ -26,21 +26,28 @@ if (isset($_POST['add'])) {
     $price = floatval($_POST['price']);
     $quantity = intval($_POST['quantity']);
     $description = mysqli_real_escape_string($conn, $_POST['description']);
-    $category_id = !empty($_POST['category_id']) ? intval($_POST['category_id']) : 'NULL';
-    $brand_id = !empty($_POST['brand_id']) ? intval($_POST['brand_id']) : 'NULL';
     $images = '';
     if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
         $ext = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
         $images = 'prod_' . uniqid() . '.' . $ext;
-        move_uploaded_file($_FILES['image']['tmp_name'], 'uploads/' . $images);
+        move_uploaded_file($_FILES['image']['tmp_name'], 'uploads/products/' . $images);
     }
     $now = date('Y-m-d H:i:s');
-    $sql = "INSERT INTO products (name, price, quantity, description, images, category_id, brand_id, created_at) VALUES ('{$name}', {$price}, {$quantity}, '{$description}', '{$images}', {$category_id}, {$brand_id}, '{$now}')";
-    if (mysqli_query($conn, $sql)) {
+    $category_id = !empty($_POST['category_id']) ? intval($_POST['category_id']) : null;
+    $brand_id = !empty($_POST['brand_id']) ? intval($_POST['brand_id']) : null;
+    $sql = "INSERT INTO products (name, price, quantity, description, images, category_id, brand_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+    $stmt = $conn->prepare($sql);
+    $stmt->bind_param('sdississ', $name, $price, $quantity, $description, $images, $category_id, $brand_id, $now);
+    // إذا كان التصنيف أو الماركة null، استخدم NULL حقيقي
+    if (is_null($category_id)) $stmt->bind_param('sdissiis', $name, $price, $quantity, $description, $images, $brand_id, $now);
+    if (is_null($brand_id)) $stmt->bind_param('sdissisi', $name, $price, $quantity, $description, $images, $category_id, $now);
+    if (is_null($category_id) && is_null($brand_id)) $stmt->bind_param('sdissis', $name, $price, $quantity, $description, $images, $now);
+    if ($stmt->execute()) {
         $_SESSION['success'] = 'تمت إضافة المنتج بنجاح';
     } else {
-        $_SESSION['error'] = 'حدث خطأ أثناء إضافة المنتج: ' . mysqli_error($conn);
+        $_SESSION['error'] = 'حدث خطأ أثناء إضافة المنتج: ' . $stmt->error;
     }
+    $stmt->close();
     header('Location: products.php');
     exit();
 }
@@ -58,7 +65,7 @@ if (isset($_POST['update']) && isset($_POST['product_id'])) {
     if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
         $ext = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
         $newImage = 'prod_' . uniqid() . '.' . $ext;
-        move_uploaded_file($_FILES['image']['tmp_name'], 'uploads/' . $newImage);
+        move_uploaded_file($_FILES['image']['tmp_name'], 'uploads/products/' . $newImage);
         $image_sql = ", images='{$newImage}'";
     }
     $sql = "UPDATE products SET name='{$name}', price={$price}, quantity={$quantity}, description='{$description}', category_id={$category_id}, brand_id={$brand_id} {$image_sql} WHERE id={$id}";
@@ -76,8 +83,8 @@ if (isset($_POST['delete']) && isset($_POST['product_id'])) {
     $id = intval($_POST['product_id']);
     $res = mysqli_query($conn, "SELECT images FROM products WHERE id={$id}");
     if ($r = mysqli_fetch_assoc($res)) {
-        if (!empty($r['images']) && file_exists('uploads/' . $r['images'])) {
-            unlink('uploads/' . $r['images']);
+        if (!empty($r['images']) && file_exists('uploads/products/' . $r['images'])) {
+            unlink('uploads/products/' . $r['images']);
         }
     }
     if (mysqli_query($conn, "DELETE FROM products WHERE id={$id}")) {
@@ -85,6 +92,20 @@ if (isset($_POST['delete']) && isset($_POST['product_id'])) {
     } else {
         $_SESSION['error'] = 'حدث خطأ أثناء حذف المنتج: ' . mysqli_error($conn);
     }
+    header('Location: products.php');
+    exit();
+}
+
+// حذف كل المنتجات
+if (isset($_POST['delete_all_products'])) {
+    $res = mysqli_query($conn, "SELECT images FROM products");
+    while ($r = mysqli_fetch_assoc($res)) {
+        if (!empty($r['images']) && file_exists('uploads/products/' . $r['images'])) {
+            @unlink('uploads/products/' . $r['images']);
+        }
+    }
+    mysqli_query($conn, "DELETE FROM products");
+    $_SESSION['success'] = 'تم حذف جميع المنتجات بنجاح';
     header('Location: products.php');
     exit();
 }
@@ -293,7 +314,30 @@ $offset = ($page - 1) * $per_page;
                 <div>
                     <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#importProductsModal" >استيراد منتجات</button>
                     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProductModal"><i class="fa fa-plus me-2"></i>إضافة منتج</button>
+                    <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteAllProductsModal"><i class="fa fa-trash me-2"></i>مسح كل المنتجات</button>
                 </div>
+            </div>
+            <!-- Delete All Products Modal -->
+            <div class="modal fade" id="deleteAllProductsModal" tabindex="-1">
+              <div class="modal-dialog">
+                <div class="modal-content" style="border-radius:12px;border:none;box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+                  <div class="modal-header" style="background:linear-gradient(135deg,var(--error-color),#C53030);color:white;border-bottom:none;border-radius:12px 12px 0 0;">
+                    <h5 class="modal-title" style="font-weight:600;"><i class="fa fa-exclamation-triangle me-2"></i>تأكيد حذف كل المنتجات</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                  </div>
+                  <div class="modal-body text-center" style="padding:30px;">
+                    <i class="fa fa-trash" style="font-size:48px;color:var(--error-color);margin-bottom:15px;"></i>
+                    <h6 style="color:var(--text-primary);margin-bottom:15px;">هل أنت متأكد أنك تريد حذف جميع المنتجات؟</h6>
+                    <p style="color:var(--text-secondary);margin-bottom:20px;">سيتم حذف جميع المنتجات وجميع صورها بشكل نهائي ولا يمكن التراجع عن هذا الإجراء.</p>
+                  </div>
+                  <div class="modal-footer" style="border-top:none;justify-content:center;padding:20px 30px 30px;">
+                    <form method="POST" action="products.php">
+                      <button type="submit" name="delete_all_products" class="btn btn-danger me-2">تأكيد حذف الكل</button>
+                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
             </div>
             <table class="custom-table">
                 <thead>
@@ -342,11 +386,18 @@ $offset = ($page - 1) * $per_page;
                                 <td><?php echo htmlspecialchars($prod['name']); ?></td>
                                 <td><?php echo number_format($prod['price'], 2); ?></td>
                                 <td><?php echo $prod['quantity']; ?></td>
-                                <td><?php echo $prod['description']; ?></td>
+                                <td><?php echo mb_strlen($prod['description']) > 40 ? htmlspecialchars(mb_substr($prod['description'],0,40)) . '...' : htmlspecialchars($prod['description']); ?></td>
                                 <td><?php echo htmlspecialchars($prod['category_name'] ?: '-'); ?></td>
                                 <td><?php echo htmlspecialchars($prod['brand_name'] ?: '-'); ?></td>
-                                <td><img src="uploads/<?php echo htmlspecialchars($prod['images']); ?>" width="60"></td>
                                 <td>
+                                    <?php if (!empty($prod['images'])): ?>
+                                        <img src="uploads/products/<?php echo htmlspecialchars($prod['images']); ?>" width="60" style="height:60px;object-fit:cover;border-radius:8px;">
+                                    <?php else: ?>
+                                        <span style="color:#aaa;">بدون صورة</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <a href="product_view.php?id=<?php echo $prod['id']; ?>" class="btn btn-info btn-sm me-2" title="عرض المنتج" style="background:transparent;border:none;cursor:pointer;color:#146EB4;margin:0 2px;"><i class="fa fa-eye"></i></a>
                                     <button class="btn btn-warning btn-sm me-2" data-bs-toggle="modal" data-bs-target="#editModal<?php echo $prod['id']; ?>" title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>
                                     <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal<?php echo $prod['id']; ?>" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>
                                 </td>

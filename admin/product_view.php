@@ -1,0 +1,75 @@
+<?php
+session_start();
+if (!isset($_SESSION['admin'])) {
+    header('Location: login.php');
+    exit();
+}
+require_once '../config.php';
+
+$id = isset($_GET['id']) ? intval($_GET['id']) : 0;
+$product = null;
+if ($id > 0) {
+    $sql = "SELECT p.*, c.name AS category_name, b.name AS brand_name FROM products p LEFT JOIN categories c ON p.category_id=c.id LEFT JOIN brands b ON p.brand_id=b.id WHERE p.id = $id";
+    $res = mysqli_query($conn, $sql);
+    if ($res && mysqli_num_rows($res) > 0) {
+        $product = mysqli_fetch_assoc($res);
+    }
+}
+?>
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تفاصيل المنتج</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #F8FAFC; font-family: 'Cairo', sans-serif; }
+        .container { max-width: 900px; margin: 40px auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.07); padding: 32px; }
+        .product-img { width: 260px; height: 260px; object-fit: cover; border-radius: 12px; border: 1px solid #eee; background: #f7f7f7; }
+        .product-title { font-size: 2rem; font-weight: 700; color: #146EB4; margin-bottom: 10px; }
+        .product-meta { color: #565959; font-size: 1rem; margin-bottom: 10px; }
+        .product-price { font-size: 1.5rem; color: #B12704; font-weight: 700; margin-bottom: 10px; }
+        .product-desc { font-size: 1.1rem; color: #232F3E; margin-bottom: 20px; line-height: 1.7; }
+        .badge { font-size: 1rem; margin-left: 8px; }
+        .back-btn { margin-bottom: 25px; }
+    </style>
+</head>
+<body>
+<?php include './includes/header.php'; ?>
+<?php include './includes/sidebar.php'; ?>
+<div class="content">
+    <div class="container">
+        <a href="products.php" class="btn btn-secondary back-btn">&larr; رجوع للمنتجات</a>
+        <?php if ($product): ?>
+            <div class="row g-4 align-items-center">
+                <div class="col-md-5 text-center">
+                    <?php if (!empty($product['images'])): ?>
+                        <img src="uploads/products/<?php echo htmlspecialchars($product['images']); ?>" class="product-img" alt="<?php echo htmlspecialchars($product['name']); ?>">
+                    <?php else: ?>
+                        <div class="product-img d-flex align-items-center justify-content-center" style="color:#ccc;font-size:60px;">
+                            <i class="fa fa-image"></i>
+                        </div>
+                    <?php endif; ?>
+                </div>
+                <div class="col-md-7">
+                    <div class="product-title"><?php echo htmlspecialchars($product['name']); ?></div>
+                    <div class="product-meta">
+                        <span class="badge bg-primary">التصنيف: <?php echo htmlspecialchars($product['category_name'] ?: '-'); ?></span>
+                        <span class="badge bg-info text-dark">الماركة: <?php echo htmlspecialchars($product['brand_name'] ?: '-'); ?></span>
+                        <span class="badge bg-success">الكمية: <?php echo $product['quantity']; ?></span>
+                    </div>
+                    <div class="product-price">السعر: <?php echo number_format($product['price'], 2); ?> ريال</div>
+                    <div class="product-desc"><strong>الوصف:</strong><br><?php echo nl2br(htmlspecialchars($product['description'])); ?></div>
+                    <div class="text-muted">تاريخ الإضافة: <?php echo htmlspecialchars($product['created_at']); ?></div>
+                </div>
+            </div>
+        <?php else: ?>
+            <div class="alert alert-danger">المنتج غير موجود أو تم حذفه.</div>
+        <?php endif; ?>
+    </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</body>
+</html> 
