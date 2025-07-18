@@ -63,6 +63,20 @@ if ($stmt) {
     }
     $stmt->close();
 }
+
+// Fetch brands
+$brands = [];
+$res = $conn->query("SELECT id, name, image FROM brands ORDER BY id DESC LIMIT 8");
+while ($row = $res->fetch_assoc()) {
+    $brands[] = $row;
+}
+
+// Fetch latest products for footer
+$latest_products = [];
+$res = $conn->query("SELECT id, name, images, price FROM products ORDER BY id DESC LIMIT 4");
+while ($row = $res->fetch_assoc()) {
+    $latest_products[] = $row;
+}
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -1033,15 +1047,13 @@ if ($stmt) {
                     افاق ستور
                 </a>
 
+                <!-- Search Bar (Dynamic Categories) -->
                 <div class="search-container">
                     <select class="search-dropdown">
-                        <option>جميع الأقسام</option>
-                        <option>الإلكترونيات</option>
-                        <option>الملابس</option>
-                        <option>المنزل والحديقة</option>
-                        <option>الكتب</option>
-                        <option>الرياضة</option>
-                        <option>الجمال والعناية</option>
+                        <option value="">جميع الأقسام</option>
+                        <?php foreach ($categories as $cat): ?>
+                            <option value="<?php echo $cat['id']; ?>"><?php echo htmlspecialchars($cat['name']); ?></option>
+                        <?php endforeach; ?>
                     </select>
                     <input type="text" class="search-input" placeholder="ابحث عن المنتجات، العلامات التجارية...">
                     <button class="search-btn">
@@ -1143,18 +1155,39 @@ if ($stmt) {
             </div>
         </div>
 
-        <!-- Categories Section -->
+        <!-- Categories Section (Dynamic) -->
         <?php if (!empty($categories)): ?>
         <section class="categories-section">
             <h2 class="section-title">تسوق حسب التصنيف</h2>
             <div class="categories-grid">
                 <?php foreach ($categories as $category): ?>
                 <a href="category.php?id=<?php echo $category['id']; ?>" class="category-card" data-aos="fade-up">
-                    <div class="category-icon">
-                        <i class="fas fa-box"></i>
-                    </div>
+                    <?php if ($category['images']): ?>
+                        <img src="./admin/uploads/categories/<?php echo htmlspecialchars($category['images']); ?>" alt="<?php echo htmlspecialchars($category['name']); ?>" style="width:60px;height:60px;object-fit:cover;border-radius:50%;margin-bottom:10px;">
+                    <?php else: ?>
+                        <div class="category-icon"><i class="fas fa-box"></i></div>
+                    <?php endif; ?>
                     <div class="category-name"><?php echo htmlspecialchars($category['name']); ?></div>
                 </a>
+                <?php endforeach; ?>
+            </div>
+        </section>
+        <?php endif; ?>
+
+        <!-- Brands Section (Dynamic) -->
+        <?php if (!empty($brands)): ?>
+        <section class="brands-section" data-aos="fade-up">
+            <h2 class="section-title">أفضل العلامات التجارية</h2>
+            <div class="categories-grid">
+                <?php foreach ($brands as $brand): ?>
+                <div class="category-card" data-aos="fade-up">
+                    <?php if ($brand['image']): ?>
+                        <img src="./admin/uploads/<?php echo htmlspecialchars($brand['image']); ?>" alt="<?php echo htmlspecialchars($brand['name']); ?>" style="width:60px;height:60px;object-fit:cover;border-radius:50%;margin-bottom:10px;">
+                    <?php else: ?>
+                        <div class="category-icon"><i class="fas fa-tag"></i></div>
+                    <?php endif; ?>
+                    <div class="category-name"><?php echo htmlspecialchars($brand['name']); ?></div>
+                </div>
                 <?php endforeach; ?>
             </div>
         </section>
@@ -1362,19 +1395,27 @@ if ($stmt) {
                     <h3>روابط سريعة</h3>
                     <a href="index.php">الرئيسية</a>
                     <a href="products.php">المنتجات</a>
-                    <a href="categories.php">التصنيفات</a>
                     <a href="deals.php">العروض</a>
                     <a href="brands.php">العلامات التجارية</a>
-                    <a href="about.php">من نحن</a>
+                    <?php foreach ($categories as $cat): ?>
+                        <a href="category.php?id=<?php echo $cat['id']; ?>"><?php echo htmlspecialchars($cat['name']); ?></a>
+                    <?php endforeach; ?>
                 </div>
                 <div class="footer-section">
-                    <h3>خدمة العملاء</h3>
-                    <a href="contact.php">اتصل بنا</a>
-                    <a href="faq.php">الأسئلة الشائعة</a>
-                    <a href="shipping.php">الشحن والتوصيل</a>
-                    <a href="returns.php">الإرجاع والاستبدال</a>
-                    <a href="privacy.php">سياسة الخصوصية</a>
-                    <a href="terms.php">الشروط والأحكام</a>
+                    <h3>أحدث المنتجات</h3>
+                    <?php foreach ($latest_products as $prod): ?>
+                        <div style="display:flex;align-items:center;margin-bottom:10px;">
+                            <?php if ($prod['images']): ?>
+                                <img src="./admin/uploads/products/<?php echo htmlspecialchars($prod['images']); ?>" alt="<?php echo htmlspecialchars($prod['name']); ?>" style="width:40px;height:40px;object-fit:cover;border-radius:6px;margin-left:8px;">
+                            <?php endif; ?>
+                            <div>
+                                <div style="font-size:13px;"><?php echo htmlspecialchars($prod['name']); ?></div>
+                                <div style="font-size:12px;color:#FF9500;font-weight:600;">
+                                    <?php echo number_format($prod['price'],2); ?> ريال
+                                </div>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
                 </div>
                 <div class="footer-section">
                     <h3>تواصل معنا</h3>
@@ -1453,11 +1494,17 @@ if ($stmt) {
         // Search functionality
         const searchInput = document.querySelector('.search-input');
         const searchBtn = document.querySelector('.search-btn');
+        const searchDropdown = document.querySelector('.search-dropdown');
 
         searchBtn.addEventListener('click', function() {
             const query = searchInput.value.trim();
+            const selectedCategoryId = searchDropdown.value;
+            let searchUrl = 'search.php?q=' + encodeURIComponent(query);
+            if (selectedCategoryId) {
+                searchUrl += '&category_id=' + selectedCategoryId;
+            }
             if (query) {
-                window.location.href = `search.php?q=${encodeURIComponent(query)}`;
+                window.location.href = searchUrl;
             }
         });
 
