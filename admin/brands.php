@@ -76,6 +76,19 @@ if (isset($_POST['delete'])) {
     header('Location: brands.php');
     exit();
 }
+// حذف كل الماركات
+if (isset($_POST['delete_all_brands'])) {
+    $res = mysqli_query($conn, "SELECT image FROM brands");
+    while ($r = mysqli_fetch_assoc($res)) {
+        if (!empty($r['image']) && file_exists('uploads/' . $r['image'])) {
+            @unlink('uploads/' . $r['image']);
+        }
+    }
+    mysqli_query($conn, "DELETE FROM brands");
+    $_SESSION['success'] = 'تم حذف جميع الماركات بنجاح';
+    header('Location: brands.php');
+    exit();
+}
 // استيراد ماركات من CSV أو API
 $import_message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import_brands'])) {
@@ -177,6 +190,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import_brands'])) {
                 <button type="button" class="btn btn-outline-primary ms-2" data-bs-toggle="modal" data-bs-target="#importBrandsModal">
                     <i class="fa fa-upload me-2"></i>استيراد ماركات
                 </button>
+                <button class="btn btn-danger ms-2" data-bs-toggle="modal" data-bs-target="#deleteAllBrandsModal"><i class="fa fa-trash me-2"></i>مسح كل الماركات</button>
             </div>
         </div>
         <?php if (isset($_SESSION['success'])): ?>
@@ -377,6 +391,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import_brands'])) {
         <div class="mt-3 text-muted" style="font-size:0.95rem;">
           <b>ملاحظة:</b> يدعم الاستيراد من ملفات CSV أو من API يعيد بيانات الماركات بصيغة JSON.
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Delete All Brands Modal -->
+<div class="modal fade" id="deleteAllBrandsModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border-radius:12px;border:none;box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+      <div class="modal-header" style="background:linear-gradient(135deg,var(--error-color),#C53030);color:white;border-bottom:none;border-radius:12px 12px 0 0;">
+        <h5 class="modal-title" style="font-weight:600;"><i class="fa fa-exclamation-triangle me-2"></i>تأكيد حذف كل الماركات</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center" style="padding:30px;">
+        <i class="fa fa-trash" style="font-size:48px;color:var(--error-color);margin-bottom:15px;"></i>
+        <h6 style="color:var(--text-primary);margin-bottom:15px;">هل أنت متأكد أنك تريد حذف جميع الماركات؟</h6>
+        <p style="color:var(--text-secondary);margin-bottom:20px;">سيتم حذف جميع الماركات وجميع صورها بشكل نهائي ولا يمكن التراجع عن هذا الإجراء.</p>
+      </div>
+      <div class="modal-footer" style="border-top:none;justify-content:center;padding:20px 30px 30px;">
+        <form method="POST" action="brands.php">
+          <button type="submit" name="delete_all_brands" class="btn btn-danger me-2">تأكيد حذف الكل</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+        </form>
       </div>
     </div>
   </div>

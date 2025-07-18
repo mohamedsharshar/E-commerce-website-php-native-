@@ -1,0 +1,16 @@
+name,price,quantity,description,category_id,brand_id,images
+iPhone X,999.99,50,هاتف iPhone X بشاشة OLED وكاميرا مزدوجة,1,1,iphone_x.jpg
+Sony WH-1000XM4,349.99,30,سماعات رأس لاسلكية بعزل الضوضاء من سوني,2,2,sony_wh1000xm4.jpg
+Samsung Galaxy S21,799.0,40,هاتف Samsung Galaxy S21 بأداء فائق وكاميرات متطورة,1,4,galaxy_s21.jpg
+LG OLED TV,1299.5,20,تلفاز OLED بتقنية 4K من LG,1,5,lg_oled_tv.jpg
+Microsoft Surface Pro,1199.0,15,جهاز لوحي Surface Pro من Microsoft مع لوحة مفاتيح,1,6,surface_pro.jpg
+Huawei P30,599.99,25,هاتف Huawei P30 مع كاميرا Leica ثلاثية,1,7,huawei_p30.jpg
+Xiaomi Mi 11,699.0,35,هاتف Xiaomi Mi 11 بمعالج Snapdragon 888,1,8,xiaomi_mi11.jpg
+Dell XPS 13,1099.99,10,لابتوب Dell XPS 13 فائق النحافة والأداء,1,9,dell_xps13.jpg
+HP Spectre x360,1249.0,12,لابتوب HP Spectre x360 قابل للتحويل,1,10,hp_spectre_x360.jpg
+Google Pixel 5,699.99,18,هاتف Google Pixel 5 بكاميرا ممتازة,1,11,pixel_5.jpg
+Nokia 3310,59.99,100,هاتف Nokia الكلاسيكي 3310,1,12,nokia_3310.jpg
+Panasonic Lumix G7,497.99,8,كاميرا Panasonic Lumix G7 بدقة 4K,1,13,lumix_g7.jpg
+Nike Air Max 90,120.0,60,حذاء رياضي Nike Air Max 90 مريح,5,2,nike_air_max90.jpg
+Adidas Ultraboost,180.0,45,حذاء Adidas Ultraboost للأداء العالي,5,3,adidas_ultraboost.jpg
+Leather Backpack,75.5,70,حقيبة جلدية ظهر متعددة الاستخدامات,3,4,leather_backpack.jpg

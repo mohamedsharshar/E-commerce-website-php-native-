@@ -130,6 +130,20 @@ if (isset($_POST['delete'])) {
     exit();
 }
 
+// حذف كل التصنيفات
+if (isset($_POST['delete_all_categories'])) {
+    $res = mysqli_query($conn, "SELECT images FROM categories");
+    while ($r = mysqli_fetch_assoc($res)) {
+        if (!empty($r['images']) && file_exists('uploads/categories/' . $r['images'])) {
+            @unlink('uploads/categories/' . $r['images']);
+        }
+    }
+    mysqli_query($conn, "DELETE FROM categories");
+    $_SESSION['success'] = 'تم حذف جميع التصنيفات بنجاح';
+    header('Location: categories.php');
+    exit();
+}
+
 // استيراد تصنيفات من CSV أو API
 $import_message = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import_categories'])) {
@@ -301,6 +315,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import_categories']))
                     <button type="button" class="btn btn-outline-primary ms-2" data-bs-toggle="modal" data-bs-target="#importCategoriesModal">
                         <i class="fa fa-upload me-2"></i>استيراد تصنيفات
                     </button>
+                    <button class="btn btn-danger ms-2" data-bs-toggle="modal" data-bs-target="#deleteAllCategoriesModal"><i class="fa fa-trash me-2"></i>مسح كل التصنيفات</button>
                 </div>
             </div>
 
@@ -475,6 +490,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import_categories']))
                         <div class="mt-3 text-muted" style="font-size:0.95rem;">
                             <b>ملاحظة:</b> يدعم الاستيراد من ملفات CSV أو من API يعيد بيانات التصنيفات بصيغة JSON.
                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete All Categories Modal -->
+        <div class="modal fade" id="deleteAllCategoriesModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content" style="border-radius:12px;border:none;box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+                    <div class="modal-header" style="background:linear-gradient(135deg,var(--error-color),#C53030);color:white;border-bottom:none;border-radius:12px 12px 0 0;">
+                        <h5 class="modal-title" style="font-weight:600;"><i class="fa fa-exclamation-triangle me-2"></i>تأكيد حذف كل التصنيفات</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body text-center" style="padding:30px;">
+                        <i class="fa fa-trash" style="font-size:48px;color:var(--error-color);margin-bottom:15px;"></i>
+                        <h6 style="color:var(--text-primary);margin-bottom:15px;">هل أنت متأكد أنك تريد حذف جميع التصنيفات؟</h6>
+                        <p style="color:var(--text-secondary);margin-bottom:20px;">سيتم حذف جميع التصنيفات وجميع صورها بشكل نهائي ولا يمكن التراجع عن هذا الإجراء.</p>
+                    </div>
+                    <div class="modal-footer" style="border-top:none;justify-content:center;padding:20px 30px 30px;">
+                        <form method="POST" action="categories.php">
+                            <button type="submit" name="delete_all_categories" class="btn btn-danger me-2">تأكيد حذف الكل</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                        </form>
                     </div>
                 </div>
             </div>
