@@ -1241,8 +1241,8 @@ while ($row = $res->fetch_assoc()) {
                             <span class="rating-count">(<?php echo rand(50, 300); ?>)</span>
                         </div>
                         <div class="product-price">
-                            <?php echo number_format($deal['price'], 2); ?> ريال
-                            <span class="old-price"><?php echo number_format($deal['price'] * 1.4, 2); ?> ريال</span>
+                            <?php echo number_format($deal['price'], 2); ?> جنيه
+                            <span class="old-price"><?php echo number_format($deal['price'] * 1.4, 2); ?> جنيه</span>
                             <span class="discount-percentage">30% خصم</span>
                         </div>
                         <button class="add-to-cart" onclick="ecommerce.addToCart(<?php echo $deal['id']; ?>)">
@@ -1294,7 +1294,7 @@ while ($row = $res->fetch_assoc()) {
                             <span class="rating-count">(<?php echo rand(50, 300); ?>)</span>
                         </div>
                         <div class="product-price">
-                            <?php echo number_format($product['price'], 2); ?> ريال
+                            <?php echo number_format($product['price'], 2); ?> جنيه
                         </div>
                         <button class="add-to-cart" onclick="ecommerce.addToCart(<?php echo $product['id']; ?>)">
                             <i class="fas fa-cart-plus"></i>
@@ -1322,7 +1322,7 @@ while ($row = $res->fetch_assoc()) {
                         </div>
                     <?php endif; ?>
                     <h3><?php echo htmlspecialchars($trending['name']); ?></h3>
-                    <div class="price"><?php echo number_format($trending['price'], 2); ?> ريال</div>
+                    <div class="price"><?php echo number_format($trending['price'], 2); ?> جنيه</div>
                 </div>
                 <?php endforeach; ?>
             </div>
@@ -1339,7 +1339,7 @@ while ($row = $res->fetch_assoc()) {
                     </div>
                     <div class="feature-content">
                         <h3>شحن سريع ومجاني</h3>
-                        <p>شحن مجاني للطلبات فوق 200 ريال مع التوصيل خلال 24 ساعة</p>
+                        <p>شحن مجاني للطلبات فوق 200 جنيه مع التوصيل خلال 24 ساعة</p>
                     </div>
                 </div>
                 <div class="feature-item" data-aos="fade-up" data-aos-delay="200">
@@ -1389,7 +1389,7 @@ while ($row = $res->fetch_assoc()) {
             <div class="footer-grid">
                 <div class="footer-section">
                     <h3>افاق ستور</h3>
-                    <p>متجرك الإلكتروني المتميز الذي يوفر أفضل المنتجات بأعلى جودة وأفضل الأسعار في المملكة العربية السعودية. نحن نسعى لتقديم تجربة تسوق استثنائية لعملائنا الكرام.</p>
+                    <p>متجرك الإلكتروني المتميز الذي يوفر أفضل المنتجات بأعلى جودة وأفضل الأسعار في مصر. نحن نسعى لتقديم تجربة تسوق استثنائية لعملائنا الكرام في جميع أنحاء الجمهورية.</p>
                 </div>
                 <div class="footer-section">
                     <h3>روابط سريعة</h3>
@@ -1411,7 +1411,7 @@ while ($row = $res->fetch_assoc()) {
                             <div>
                                 <div style="font-size:13px;"><?php echo htmlspecialchars($prod['name']); ?></div>
                                 <div style="font-size:12px;color:#FF9500;font-weight:600;">
-                                    <?php echo number_format($prod['price'],2); ?> ريال
+                                    <?php echo number_format($prod['price'],2); ?> جنيه
                                 </div>
                             </div>
                         </div>
@@ -1419,9 +1419,9 @@ while ($row = $res->fetch_assoc()) {
                 </div>
                 <div class="footer-section">
                     <h3>تواصل معنا</h3>
-                    <p><i class="fas fa-phone"></i> +966 50 123 4567</p>
+                    <p><i class="fas fa-phone"></i> +20 10 28857766</p>
                     <p><i class="fas fa-envelope"></i> info@afaqstore.com</p>
-                    <p><i class="fas fa-map-marker-alt"></i> الرياض، المملكة العربية السعودية</p>
+                    <p><i class="fas fa-map-marker-alt"></i> القاهرة، جمهورية مصر العربية</p>
                     <div style="margin-top: 15px;">
                         <a href="#" style="display: inline-block; margin-left: 10px; color: var(--primary-color);"><i class="fab fa-facebook-f"></i></a>
                         <a href="#" style="display: inline-block; margin-left: 10px; color: var(--primary-color);"><i class="fab fa-twitter"></i></a>
@@ -1432,7 +1432,7 @@ while ($row = $res->fetch_assoc()) {
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2024 افاق ستور. جميع الحقوق محفوظة. | تصميم وتطوير بواسطة فريق افاق ستور</p>
+                <p>&copy; <?php echo date("Y");?> افاق ستور. جميع الحقوق محفوظة. | تصميم وتطوير بواسطة فريق افاق ستور</p>
             </div>
         </div>
     </footer>

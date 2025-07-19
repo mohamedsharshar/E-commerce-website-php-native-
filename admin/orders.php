@@ -6,10 +6,10 @@ if (!isset($_SESSION['admin'])) {
 }
 require_once '../config.php';
 
-// معالجة تعديل حالة الطلب (status فقط)
+// معالجة تعديل حالة الطلب
 if (isset($_POST['update']) && isset($_POST['order_id']) && isset($_POST['status'])) {
     $order_id = (int)$_POST['order_id'];
-    $status = mysqli_real_escape_string($conn, $_POST['status']); // القيم بالعربي فقط
+    $status = mysqli_real_escape_string($conn, $_POST['status']);
     $update = mysqli_query($conn, "UPDATE orders SET status='$status' WHERE id=$order_id");
     if ($update) {
         $_SESSION['success'] = 'تم تحديث حالة الطلب بنجاح';
@@ -19,7 +19,6 @@ if (isset($_POST['update']) && isset($_POST['order_id']) && isset($_POST['status
     header('Location: orders.php');
     exit();
 }
-
 
 // معالجة حذف الطلب
 if (isset($_POST['delete']) && isset($_POST['order_id'])) {
@@ -33,32 +32,6 @@ if (isset($_POST['delete']) && isset($_POST['order_id'])) {
     header('Location: orders.php');
     exit();
 }
-
-
-// معالجة AJAX لتحديث حالة الطلب
-if (isset($_POST['ajax_update']) && isset($_POST['order_id']) && isset($_POST['status'])) {
-    $order_id = (int)$_POST['order_id'];
-    $status = mysqli_real_escape_string($conn, $_POST['status']); // القيم بالعربي فقط
-    $update = mysqli_query($conn, "UPDATE orders SET status='$status' WHERE id=$order_id");
-    if ($update) {
-        echo json_encode(['success' => true, 'message' => 'تم تحديث حالة الطلب بنجاح']);
-    } else {
-        echo json_encode(['success' => false, 'message' => 'حدث خطأ أثناء تحديث حالة الطلب']);
-    }
-    exit();
-}
-
-// معالجة AJAX لحذف الطلب
-if (isset($_POST['ajax_delete']) && isset($_POST['order_id'])) {
-    $order_id = (int)$_POST['order_id'];
-    $delete = mysqli_query($conn, "DELETE FROM orders WHERE id=$order_id");
-    if ($delete) {
-        echo json_encode(['success' => true, 'message' => 'تم حذف الطلب بنجاح']);
-    } else {
-        echo json_encode(['success' => false, 'message' => 'حدث خطأ أثناء حذف الطلب']);
-    }
-    exit();
-}
 ?>
 
 <!DOCTYPE html>
@@ -68,7 +41,6 @@ if (isset($_POST['ajax_delete']) && isset($_POST['order_id'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>الطلبات</title>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <style>
         :root {
             --primary-color: #1DD1A1;
@@ -139,29 +111,6 @@ if (isset($_POST['ajax_delete']) && isset($_POST['order_id'])) {
             margin-top: 30px;
             font-size: 28px;
         }
-
-        .alert {
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            border: none;
-            display: none;
-        }
-
-        .alert-success {
-            background: var(--success-color);
-            color: white;
-        }
-
-        .alert-danger {
-            background: var(--error-color);
-            color: white;
-        }
-
-        .loading {
-            opacity: 0.5;
-            pointer-events: none;
-        }
     </style>
 </head>
 
@@ -195,22 +144,16 @@ if (isset($_POST['ajax_delete']) && isset($_POST['order_id'])) {
                     </small>
                 </div>
             </div>
-
-            <!-- Alert Messages -->
-            <div id="alertContainer"></div>
-
             <?php if (isset($_SESSION['success'])): ?>
-                <div class="alert alert-success" style="display: block;">
+                <div class="alert alert-success" style="background: var(--success-color); color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: none;">
                     <i class="fa fa-check-circle me-2"></i>
-                    <?php echo $_SESSION['success'];
-                    unset($_SESSION['success']); ?>
+                    <?php echo $_SESSION['success']; unset($_SESSION['success']); ?>
                 </div>
             <?php endif; ?>
             <?php if (isset($_SESSION['error'])): ?>
-                <div class="alert alert-danger" style="display: block;">
+                <div class="alert alert-danger" style="background: var(--error-color); color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: none;">
                     <i class="fa fa-exclamation-circle me-2"></i>
-                    <?php echo $_SESSION['error'];
-                    unset($_SESSION['error']); ?>
+                    <?php echo $_SESSION['error']; unset($_SESSION['error']); ?>
                 </div>
             <?php endif; ?>
         </div>
@@ -223,9 +166,9 @@ if (isset($_POST['ajax_delete']) && isset($_POST['order_id'])) {
                         <tr>
                             <th>رقم الطلب</th>
                             <th>اسم العميل</th>
-                            <th>المنتجات</th>
-                            <th>عدد المنتجات</th>
-                            <th>الإجمالي</th>
+                            <th>اسم المنتج</th>
+                            <th>الكمية</th>
+                            <th>السعر</th>
                             <th>الحالة</th>
                             <th>تاريخ الطلب</th>
                             <th>الإجراءات</th>
@@ -233,44 +176,28 @@ if (isset($_POST['ajax_delete']) && isset($_POST['order_id'])) {
                     </thead>
                     <tbody>
                         <?php
-                        $query = "SELECT o.*, u.name AS customer_name FROM orders o LEFT JOIN users u ON o.user_id = u.id ORDER BY o.id DESC";
+                        $query = "SELECT * FROM orders ORDER BY id DESC";
                         $result = mysqli_query($conn, $query);
                         if (mysqli_num_rows($result) > 0) {
                             while ($order = mysqli_fetch_assoc($result)) {
-                                // جلب المنتجات الخاصة بالطلب
-                                $order_items = [];
-                                $items_res = mysqli_query($conn, "SELECT oi.*, p.name AS product_name FROM order_items oi LEFT JOIN products p ON oi.product_id = p.id WHERE oi.order_id = " . (int)$order['id']);
-                                while ($item = mysqli_fetch_assoc($items_res)) {
-                                    $order_items[] = $item;
-                                }
-                                echo '<tr data-order-id="' . $order['id'] . '">';
+                                echo '<tr>';
                                 echo '<td>' . (int)$order['id'] . '</td>';
-                                echo '<td>' . htmlspecialchars($order['customer_name'] ?? '-') . '</td>';
-                                // المنتجات (قائمة)
-                                echo '<td>';
-                                if (count($order_items) > 0) {
-                                    foreach ($order_items as $item) {
-                                        echo htmlspecialchars($item['product_name']) . ' (' . (int)$item['quantity'] . ' × ' . number_format($item['price'], 2) . 'ج)<br>';
-                                    }
-                                } else {
-                                    echo '-';
-                                }
-                                echo '</td>';
+                                echo '<td>' . htmlspecialchars($order['customer_name']) . '</td>';
+                                echo '<td>' . htmlspecialchars($order['product_name']) . '</td>';
                                 echo '<td>' . (int)$order['quantity'] . '</td>';
-                                // الإجمالي
-                                echo '<td>' . number_format($order['total'], 2) . 'ج</td>';
-                                echo '<td class="order-status">' . htmlspecialchars($order['status']) . '</td>';
+                                echo '<td>' . htmlspecialchars($order['price']) . '</td>';
+                                echo '<td>' . htmlspecialchars($order['status']) . '</td>';
                                 echo '<td>' . htmlspecialchars($order['order_date']) . '</td>';
                                 echo '<td>' .
                                     '<div style="display:flex; justify-content:center;">' .
-                                    '<button type="button" class="edit-order-btn" data-order-id="' . $order['id'] . '" data-status="' . htmlspecialchars($order['status']) . '" title="تعديل الحالة" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>' .
-                                    '<button type="button" class="delete-order-btn" data-order-id="' . $order['id'] . '" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>' .
+                                        '<button type="button" data-bs-toggle="modal" data-bs-target="#editOrderModal" onclick="openEditOrderModal(' . $order['id'] . ', ' . json_encode($order['status']) . ')" title="تعديل الحالة" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>' .
+                                        '<button type="button" data-bs-toggle="modal" data-bs-target="#deleteOrderModal" onclick="openDeleteOrderModal(' . $order['id'] . ')" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>' .
                                     '</div>' .
-                                    '</td>';
+                                '</td>';
                                 echo '</tr>';
                             }
                         } else {
-                            echo '<tr><td colspan="7">لا يوجد طلبات</td></tr>';
+                            echo '<tr><td colspan="8">لا يوجد طلبات</td></tr>';
                         }
                         ?>
                     </tbody>
@@ -290,23 +217,21 @@ if (isset($_POST['ajax_delete']) && isset($_POST['order_id'])) {
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body" style="padding: 30px;">
-                    <form id="editOrderForm">
+                    <form method="POST" action="update_order.php">
                         <input type="hidden" id="edit_order_id" name="order_id">
                         <div class="form-group mb-3">
                             <label for="edit_status" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">
                                 <i class="fa fa-info-circle me-2"></i>حالة الطلب
                             </label>
                             <select id="edit_status" name="status" class="form-control" style="width:100%;padding:12px 16px;border:2px solid var(--border-color);border-radius:8px;font-size:14px;">
-                                <option value="جديد">جديد</option>
                                 <option value="قيد المعالجة">قيد المعالجة</option>
                                 <option value="تم الشحن">تم الشحن</option>
                                 <option value="تم التسليم">تم التسليم</option>
                                 <option value="ملغي">ملغي</option>
                             </select>
-
                         </div>
                         <div class="d-flex justify-content-end">
-                            <button type="submit" id="saveOrderBtn" style="background: linear-gradient(135deg, var(--accent-color), var(--secondary-color)); color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 16px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);">
+                            <button type="submit" name="update" style="background: linear-gradient(135deg, var(--accent-color), var(--secondary-color)); color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 16px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);">
                                 <i class="fa fa-save me-2"></i>حفظ التعديلات
                             </button>
                         </div>
@@ -336,183 +261,29 @@ if (isset($_POST['ajax_delete']) && isset($_POST['order_id'])) {
                     </p>
                 </div>
                 <div class="modal-footer" style="border-top: none; padding: 20px 30px 30px; justify-content: center;">
-                    <input type="hidden" id="delete_order_id" name="order_id">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="background: var(--text-secondary); color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; margin-right: 10px; font-weight: 500; transition: background 0.3s;">
-                        <i class="fa fa-times me-2"></i>إلغاء
-                    </button>
-                    <button type="button" id="confirmDeleteBtn" style="background: linear-gradient(135deg, var(--error-color), #C53030); color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 16px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(229, 62, 62, 0.3);">
-                        <i class="fa fa-trash me-2"></i>حذف الطلب
-                    </button>
+                    <form method="POST" action="delete_order.php" style="display: inline;">
+                        <input type="hidden" id="delete_order_id" name="order_id">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="background: var(--text-secondary); color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; margin-right: 10px; font-weight: 500; transition: background 0.3s;">
+                            <i class="fa fa-times me-2"></i>إلغاء
+                        </button>
+                        <button type="submit" name="delete" style="background: linear-gradient(135deg, var(--error-color), #C53030); color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 16px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(229, 62, 62, 0.3);">
+                            <i class="fa fa-trash me-2"></i>حذف الطلب
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        $(document).ready(function() {
-            // فتح modal تعديل الطلب
-            $('.edit-order-btn').click(function() {
-                var orderId = $(this).data('order-id');
-                var status = $(this).data('status');
-
-                $('#edit_order_id').val(orderId);
-                $('#edit_status').val(status);
-                $('#editOrderModal').modal('show');
-            });
-
-            // فتح modal حذف الطلب
-            $('.delete-order-btn').click(function() {
-                var orderId = $(this).data('order-id');
-                $('#delete_order_id').val(orderId);
-                $('#deleteOrderModal').modal('show');
-            });
-
-            // معالجة تحديث حالة الطلب
-            $('#editOrderForm').submit(function(e) {
-                e.preventDefault();
-
-                var orderId = $('#edit_order_id').val();
-                var status = $('#edit_status').val();
-
-                $('#saveOrderBtn').prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-2"></i>جاري الحفظ...');
-
-                $.ajax({
-                    url: 'orders.php',
-                    type: 'POST',
-                    data: {
-                        ajax_update: true,
-                        order_id: orderId,
-                        status: status
-                    },
-                    dataType: 'json',
-                    success: function(response) {
-                        if (response.success) {
-                            // تحديث الحالة في الجدول
-                            $('tr[data-order-id="' + orderId + '"] .order-status').text(status);
-
-                            // إغلاق modal
-                            $('#editOrderModal').modal('hide');
-
-                            // عرض رسالة نجاح
-                            showAlert('success', response.message);
-                        } else {
-                            showAlert('danger', response.message);
-                        }
-                    },
-                    error: function() {
-                        showAlert('danger', 'حدث خطأ في الاتصال');
-                    },
-                    complete: function() {
-                        $('#saveOrderBtn').prop('disabled', false).html('<i class="fa fa-save me-2"></i>حفظ التعديلات');
-                    }
-                });
-            });
-
-            // معالجة حذف الطلب
-            $('#confirmDeleteBtn').click(function() {
-                var orderId = $('#delete_order_id').val();
-
-                $(this).prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-2"></i>جاري الحذف...');
-
-                $.ajax({
-                    url: 'orders.php',
-                    type: 'POST',
-                    data: {
-                        ajax_delete: true,
-                        order_id: orderId
-                    },
-                    dataType: 'json',
-                    success: function(response) {
-                        if (response.success) {
-                            // حذف الصف من الجدول
-                            $('tr[data-order-id="' + orderId + '"]').fadeOut(300, function() {
-                                $(this).remove();
-                            });
-
-                            // إغلاق modal
-                            $('#deleteOrderModal').modal('hide');
-
-                            // عرض رسالة نجاح
-                            showAlert('success', response.message);
-                        } else {
-                            showAlert('danger', response.message);
-                        }
-                    },
-                    error: function() {
-                        showAlert('danger', 'حدث خطأ في الاتصال');
-                    },
-                    complete: function() {
-                        $('#confirmDeleteBtn').prop('disabled', false).html('<i class="fa fa-trash me-2"></i>حذف الطلب');
-                    }
-                });
-            });
-
-            // دالة عرض الرسائل
-            function showAlert(type, message) {
-                var alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
-                var icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
-
-                var alertHtml = '<div class="alert ' + alertClass + '" style="display: block;">' +
-                    '<i class="fa ' + icon + ' me-2"></i>' + message +
-                    '</div>';
-
-                $('#alertContainer').html(alertHtml);
-
-                // إخفاء الرسالة بعد 5 ثواني
-                setTimeout(function() {
-                    $('#alertContainer .alert').fadeOut(300);
-                }, 5000);
-            }
-        });
+    function openEditOrderModal(orderId, status) {
+        document.getElementById('edit_order_id').value = orderId;
+        document.getElementById('edit_status').value = status;
+    }
+    function openDeleteOrderModal(orderId) {
+        document.getElementById('delete_order_id').value = orderId;
+    }
     </script>
-
-    <script>
-$(document).ready(function(){
-    function applyTableDark(){
-        $('table').css({
-            'background':'#23272f',
-            'color':'#e2e8f0',
-            'border-color':'#444'
-        });
-        $('th').css({
-            'background':'#1DD1A1',
-            'color':'#fff',
-            'border-color':'#444'
-        });
-        $('td').css({
-            'color':'#e2e8f0',
-            'border-color':'#444'
-        });
-        $('tbody tr:nth-child(even)').css('background','#23272f');
-        $('tbody tr:hover').css('background','#333');
-    }
-    function removeTableDark(){
-        $('table').css({
-            'background':'',
-            'color':'',
-            'border-color':''
-        });
-        $('th').css({
-            'background':'',
-            'color':'',
-            'border-color':''
-        });
-        $('td').css({
-            'color':'',
-            'border-color':''
-        });
-        $('tbody tr:nth-child(even)').css('background','');
-        $('tbody tr:hover').css('background','');
-    }
-    if(localStorage.getItem('darkmode')==='on') applyTableDark();
-    window.enableDark = (function(orig){
-        return function(){ orig && orig(); applyTableDark(); };
-    })(window.enableDark);
-    window.disableDark = (function(orig){
-        return function(){ orig && orig(); removeTableDark(); };
-    })(window.disableDark);
-});
-</script>
 
     <?php include './includes/footer.php'; ?>
 </body>
