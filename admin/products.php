@@ -75,6 +75,9 @@ $offset = ($page - 1) * $per_page;
   .pagination .page-link {
     border-radius: 8px !important;
   }
+  .search input::placeholder {
+    color: #fff !important;
+}
 </style>
     
 </head>
@@ -103,7 +106,6 @@ $offset = ($page - 1) * $per_page;
                 <form method="get" action="" class="d-flex w-100 gap-2" style="flex-wrap:nowrap;">
                     <div class="input-group position-relative" style="flex:1;">
                         <input type="search" name="search" id="searchInput" class="form-control" placeholder="ابحث عن منتج بالاسم أو الوصف أو التصنيف أو الماركة أو السعر أو الكمية" value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>" style="padding-right:2.5rem;">
-                        <!-- تم حذف زر × -->
                     </div>
                     <button class="btn btn-primary" type="submit">ابحث</button>
                 </form>
