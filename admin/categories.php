@@ -1,148 +1,21 @@
 <?php
+// إعدادات الكوكيز للسيشن
+$cookieParams = session_get_cookie_params();
+session_set_cookie_params([
+    'lifetime' => $cookieParams['lifetime'],
+    'path' => $cookieParams['path'],
+    'domain' => $cookieParams['domain'],
+    'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
+    'httponly' => true,
+    'samesite' => 'Strict'
+]);
+session_name('admin_session');
 session_start();
 if (!isset($_SESSION['admin'])) {
     header('location:login.php');
     exit();
 }
 require_once '../config.php';
-
-// إضافة تصنيف جديد
-if (isset($_POST['add'])) {
-    
-    $name = trim($_POST['name']);
-    $description = trim($_POST['description']);
-
-    // مسار رفع الصور
-    $dir_name = "uploads/categories/";
-    if (!is_dir($dir_name)) { mkdir($dir_name, 0777, true); }
-    $image_name = '';
-    if (isset($_FILES["images"]) && $_FILES["images"]["name"]) {
-        $image_name = uniqid('cat_') . '.' . strtolower(pathinfo($_FILES["images"]["name"], PATHINFO_EXTENSION));
-        $image_dir = $dir_name . $image_name;
-
-        // امتداد الملف
-        $file_type = strtolower(pathinfo($image_dir, PATHINFO_EXTENSION));
-        $allowed_images = ['jpg', 'jpeg', 'png', 'gif'];
-
-        // التحقق من الامتداد
-        if (!in_array($file_type, $allowed_images)) {
-            $_SESSION['error'] = "مسموح فقط بالصور (JPG, PNG, GIF)";
-            header('Location: categories.php');
-            exit;
-        }
-
-        // رفع الصورة
-        if (!move_uploaded_file($_FILES['images']['tmp_name'], $image_dir)) {
-            $_SESSION['error'] = "حدث خطأ أثناء رفع الصورة.";
-            header('Location: categories.php');
-            exit;
-        }
-    }
-
-    // التحقق من الاسم
-    if ($name == '') {
-        $_SESSION['error'] = 'اسم التصنيف مطلوب';
-        header('Location: categories.php');
-        exit;
-    }
-
-    // تخزين البيانات في قاعدة البيانات
-    $stmt = $conn->prepare("INSERT INTO categories (name, description, images) VALUES (?, ?, ?)");
-    $stmt->bind_param('sss', $name, $description, $image_name);
-
-    if ($stmt->execute()) {
-        $_SESSION['success'] = 'تمت إضافة التصنيف بنجاح';
-    } else {
-        $_SESSION['error'] = 'حدث خطأ أثناء إضافة التصنيف';
-    }
-
-    $stmt->close();
-    header('Location: categories.php');
-    exit();
-}
-
-// تعديل تصنيف
-if (isset($_POST['update'])) {
-    $id = intval($_POST['category_id']);
-    $name = trim($_POST['name']);
-    $description = trim($_POST['description']);
-    $image_sql = '';
-    $image_name = '';
-    if (isset($_FILES['images']) && $_FILES['images']['name']) {
-        $dir_name = "uploads/categories/";
-        if (!is_dir($dir_name)) { mkdir($dir_name, 0777, true); }
-        $image_name = uniqid('cat_') . '.' . strtolower(pathinfo($_FILES["images"]["name"], PATHINFO_EXTENSION));
-        $image_dir = $dir_name . $image_name;
-        $file_type = strtolower(pathinfo($image_dir, PATHINFO_EXTENSION));
-        $allowed_images = ['jpg', 'jpeg', 'png', 'gif'];
-        if (!in_array($file_type, $allowed_images)) {
-            $_SESSION['error'] = "مسموح فقط بالصور (JPG, PNG, GIF)";
-            header('Location: categories.php');
-            exit;
-        }
-        if (!move_uploaded_file($_FILES['images']['tmp_name'], $image_dir)) {
-            $_SESSION['error'] = "حدث خطأ أثناء رفع الصورة.";
-            header('Location: categories.php');
-            exit;
-        }
-        // حذف الصورة القديمة
-        $old = $conn->query("SELECT images FROM categories WHERE id = $id");
-        if ($old && $old_row = $old->fetch_assoc()) {
-            $old_image = $old_row['images'];
-            if (!empty($old_image) && file_exists($dir_name . $old_image)) {
-                @unlink($dir_name . $old_image);
-            }
-        }
-        $image_sql = ", images=?";
-    }
-    if ($name == '') {
-        $_SESSION['error'] = 'اسم التصنيف مطلوب';
-    } else {
-        if ($image_sql) {
-            $stmt = $conn->prepare("UPDATE categories SET name=?, description=? $image_sql WHERE id=?");
-            $stmt->bind_param('sssi', $name, $description, $image_name, $id);
-        } else {
-            $stmt = $conn->prepare("UPDATE categories SET name=?, description=? WHERE id=?");
-            $stmt->bind_param('ssi', $name, $description, $id);
-        }
-        if ($stmt->execute()) {
-            $_SESSION['success'] = 'تم تعديل التصنيف بنجاح';
-        } else {
-            $_SESSION['error'] = 'حدث خطأ أثناء تعديل التصنيف';
-        }
-        $stmt->close();
-    }
-    header('Location: categories.php');
-    exit();
-}
-// حذف تصنيف
-if (isset($_POST['delete'])) {
-    $id = intval($_POST['category_id']);
-    $stmt = $conn->prepare("DELETE FROM categories WHERE id=?");
-    $stmt->bind_param('i', $id);
-    if ($stmt->execute()) {
-        $_SESSION['success'] = 'تم حذف التصنيف بنجاح';
-    } else {
-        $_SESSION['error'] = 'حدث خطأ أثناء حذف التصنيف';
-    }
-    $stmt->close();
-    header('Location: categories.php');
-    exit();
-}
-
-// حذف كل التصنيفات
-if (isset($_POST['delete_all_categories'])) {
-    $res = mysqli_query($conn, "SELECT images FROM categories");
-    while ($r = mysqli_fetch_assoc($res)) {
-        if (!empty($r['images']) && file_exists('uploads/categories/' . $r['images'])) {
-            @unlink('uploads/categories/' . $r['images']);
-        }
-    }
-    mysqli_query($conn, "DELETE FROM categories");
-    $_SESSION['success'] = 'تم حذف جميع التصنيفات بنجاح';
-    header('Location: categories.php');
-    exit();
-}
 
 // استيراد تصنيفات من CSV أو API
 $import_message = '';
@@ -309,13 +182,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import_categories']))
                     </small>
                 </div>
                 <div>
-                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal" style="background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); border: none; padding: 12px 24px; border-radius: 8px; color: white; font-weight: 600; box-shadow: 0 4px 15px rgba(0, 209, 161, 0.3);">
+                    <a href="insert_category_form.php" class="btn btn-primary" style="background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); border: none; padding: 12px 24px; border-radius: 8px; color: white; font-weight: 600; box-shadow: 0 4px 15px rgba(0, 209, 161, 0.3);">
                         <i class="fa fa-plus me-2"></i>إضافة تصنيف جديد
-                    </button>
+                    </a>
                     <button type="button" class="btn btn-outline-primary ms-2" data-bs-toggle="modal" data-bs-target="#importCategoriesModal">
                         <i class="fa fa-upload me-2"></i>استيراد تصنيفات
                     </button>
-                    <button class="btn btn-danger ms-2" data-bs-toggle="modal" data-bs-target="#deleteAllCategoriesModal"><i class="fa fa-trash me-2"></i>مسح كل التصنيفات</button>
+                    <button class="btn btn-danger ms-2" onclick="confirmDeleteAllCategories()">
+                        <i class="fa fa-trash me-2"></i>مسح كل التصنيفات
+                    </button>
                 </div>
             </div>
 
@@ -333,136 +208,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import_categories']))
                 </div>
             <?php endif; ?>
             <?php if($import_message) echo $import_message; ?>
-        </div>
-
-        <!-- Add Category Modal -->
-        <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-                    <div class="modal-header" style="background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); color: white; border-bottom: none; border-radius: 12px 12px 0 0;">
-                        <h5 class="modal-title" id="addCategoryModalLabel" style="font-weight: 600;">
-                            <i class="fa fa-plus me-2"></i>إضافة تصنيف جديد
-                        </h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body" style="padding: 30px;">
-                        <form method="POST"  accept="image/*"  class="row g-3" enctype="multipart/form-data" required>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="name" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">اسم التصنيف</label>
-                                    <input type="text" name="name" id="name" placeholder="أدخل اسم التصنيف" required style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="description" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">الوصف</label>
-                                    <input type="text" name="description" id="description" placeholder="أدخل وصف التصنيف" style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="images" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">الصورة</label>
-                                    <input type="file" name="images" id="images"  style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'" accept="image/*">
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="d-flex justify-content-end" style="margin-top: 20px;">
-                                    <button type="button" onclick="resetCategoryModalForm()" style="background: var(--text-secondary); color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; margin-right: 10px; font-weight: 500; transition: background 0.3s;" onmouseover="this.style.background='#5a6c7d'" onmouseout="this.style.background='var(--text-secondary)'">
-                                        <i class="fa fa-refresh me-2"></i>إعادة تعيين
-                                    </button>
-                                    <button type="submit" name="add" style="background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 16px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(29, 209, 161, 0.3);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-                                        <i class="fa fa-plus me-2"></i>إضافة التصنيف
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Edit Category Modal -->
-        <div class="modal fade" id="editCategoryModal" tabindex="-1" aria-labelledby="editCategoryModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-                    <div class="modal-header" style="background: linear-gradient(135deg, var(--accent-color), var(--secondary-color)); color: white; border-bottom: none; border-radius: 12px 12px 0 0;">
-                        <h5 class="modal-title" id="editCategoryModalLabel" style="font-weight: 600;">
-                            <i class="fa fa-edit me-2"></i>تعديل التصنيف
-                        </h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body" style="padding: 30px;">
-                        <form method="POST" class="row g-3" enctype="multipart/form-data">
-                            <input type="hidden" id="edit_category_id" name="category_id">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="edit_name" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">اسم التصنيف</label>
-                                    <input type="text" id="edit_name" name="name" placeholder="أدخل اسم التصنيف" required style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="edit_description" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">الوصف</label>
-                                    <input type="text" id="edit_description" name="description" placeholder="أدخل وصف التصنيف" style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'">
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label for="edit_images" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">الصورة (اختياري)</label>
-                                    <input type="file" name="images" id="edit_images"  style="width: 100%; padding: 12px 16px; border: 2px solid var(--border-color); border-radius: 8px; font-size: 14px; transition: border-color 0.3s; outline: none;" onfocus="this.style.borderColor='var(--primary-color)'" onblur="this.style.borderColor='var(--border-color)'" accept="image/*">
-                                </div>
-                            </div>
-                            <div class="col-12">
-                                <div class="d-flex justify-content-end" style="margin-top: 20px;">
-                                    <button type="button" onclick="resetEditCategoryModalForm()" style="background: var(--text-secondary); color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; margin-right: 10px; font-weight: 500; transition: background 0.3s;" onmouseover="this.style.background='#5a6c7d'" onmouseout="this.style.background='var(--text-secondary)'">
-                                        <i class="fa fa-refresh me-2"></i>إعادة تعيين
-                                    </button>
-                                    <button type="submit" name="update" style="background: linear-gradient(135deg, var(--accent-color), var(--secondary-color)); color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 16px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-                                        <i class="fa fa-save me-2"></i>حفظ التعديلات
-                                    </button>
-                                </div>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Delete Category Modal -->
-        <div class="modal fade" id="deleteCategoryModal" tabindex="-1" aria-labelledby="deleteCategoryModalLabel" aria-hidden="true">
-            <div class="modal-dialog">
-                <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
-                    <div class="modal-header" style="background: linear-gradient(135deg, var(--error-color), #C53030); color: white; border-bottom: none; border-radius: 12px 12px 0 0;">
-                        <h5 class="modal-title" id="deleteCategoryModalLabel" style="font-weight: 600;">
-                            <i class="fa fa-exclamation-triangle me-2"></i>تأكيد الحذف
-                        </h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body" style="padding: 30px; text-align: center;">
-                        <div style="margin-bottom: 20px;">
-                            <i class="fa fa-folder-times" style="font-size: 48px; color: var(--error-color); margin-bottom: 15px;"></i>
-                        </div>
-                        <h6 style="color: var(--text-primary); margin-bottom: 15px;">هل أنت متأكد من حذف هذا التصنيف؟</h6>
-                        <p style="color: var(--text-secondary); margin-bottom: 20px;">
-                            سيتم حذف التصنيف: <strong id="delete_category_name" style="color: var(--text-primary);"></strong>
-                        </p>
-                        <p style="color: var(--warning-color); font-size: 14px; font-weight: 500;">
-                            <i class="fa fa-warning me-2"></i>هذا الإجراء لا يمكن التراجع عنه!
-                        </p>
-                    </div>
-                    <div class="modal-footer" style="border-top: none; padding: 20px 30px 30px; justify-content: center;">
-                        <form method="POST" style="display: inline;">
-                            <input type="hidden" id="delete_category_id" name="category_id">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="background: var(--text-secondary); color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; margin-right: 10px; font-weight: 500; transition: background 0.3s;" onmouseover="this.style.background='#5a6c7d'" onmouseout="this.style.background='var(--text-secondary)'">
-                                <i class="fa fa-times me-2"></i>إلغاء
-                            </button>
-                            <button type="submit" name="delete" style="background: linear-gradient(135deg, var(--error-color), #C53030); color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 16px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(229, 62, 62, 0.3);" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
-                                <i class="fa fa-trash me-2"></i>حذف التصنيف
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
         </div>
 
         <!-- Import Categories Modal -->
@@ -495,29 +240,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import_categories']))
             </div>
         </div>
 
-        <!-- Delete All Categories Modal -->
-        <div class="modal fade" id="deleteAllCategoriesModal" tabindex="-1">
-            <div class="modal-dialog">
-                <div class="modal-content" style="border-radius:12px;border:none;box-shadow:0 10px 30px rgba(0,0,0,0.2);">
-                    <div class="modal-header" style="background:linear-gradient(135deg,var(--error-color),#C53030);color:white;border-bottom:none;border-radius:12px 12px 0 0;">
-                        <h5 class="modal-title" style="font-weight:600;"><i class="fa fa-exclamation-triangle me-2"></i>تأكيد حذف كل التصنيفات</h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                    </div>
-                    <div class="modal-body text-center" style="padding:30px;">
-                        <i class="fa fa-trash" style="font-size:48px;color:var(--error-color);margin-bottom:15px;"></i>
-                        <h6 style="color:var(--text-primary);margin-bottom:15px;">هل أنت متأكد أنك تريد حذف جميع التصنيفات؟</h6>
-                        <p style="color:var(--text-secondary);margin-bottom:20px;">سيتم حذف جميع التصنيفات وجميع صورها بشكل نهائي ولا يمكن التراجع عن هذا الإجراء.</p>
-                    </div>
-                    <div class="modal-footer" style="border-top:none;justify-content:center;padding:20px 30px 30px;">
-                        <form method="POST" action="categories.php">
-                            <button type="submit" name="delete_all_categories" class="btn btn-danger me-2">تأكيد حذف الكل</button>
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </div>
-
         <h1>التصنيفات</h1>
         <div class="categories-table">
             <div class="container">
@@ -540,8 +262,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import_categories']))
                                 echo '<tr>';
                                 echo '<td>' . $index++ . '</td>';
                                 echo '<td>';
-                                if (!empty($category['images'])) {
-                                    echo '<img src="uploads/categories/' . htmlspecialchars($category['images']) . '" alt="' . htmlspecialchars($category['name']) . '" style="width:60px;height:60px;object-fit:cover;border-radius:8px;">';
+                                $img_path = 'uploads/categories/' . $category['images'];
+                                if (!empty($category['images']) && file_exists($img_path)) {
+                                    echo '<img src="' . $img_path . '" alt="' . htmlspecialchars($category['name']) . '" style="width:60px;height:60px;object-fit:cover;border-radius:8px;">';
                                 } else {
                                     echo '<span style="color:#aaa;">بدون صورة</span>';
                                 }
@@ -549,8 +272,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import_categories']))
                                 echo '<td>' . htmlspecialchars($category['name']) . '</td>';
                                 echo '<td>' . htmlspecialchars($category['description']) . '</td>';
                                 echo '<td>' .
-                                    '<button type="button" data-bs-toggle="modal" data-bs-target="#editCategoryModal" onclick="openEditCategoryModal(' . $category['id'] . ', \'' . htmlspecialchars(addslashes($category['name']), ENT_QUOTES) . '\', \'' . htmlspecialchars(addslashes($category['description']), ENT_QUOTES) . '\')" title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>' .
-                                    '<button type="button" data-bs-toggle="modal" data-bs-target="#deleteCategoryModal" onclick="openDeleteCategoryModal(' . $category['id'] . ', \'' . htmlspecialchars(addslashes($category['name']), ENT_QUOTES) . '\')" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>' .
+                                    '<a href="edit_category_form.php?id=' . $category['id'] . '" class="btn btn-sm btn-primary me-1" title="تعديل"><i class="fa fa-edit"></i></a>' .
+                                    '<a href="#" onclick="confirmDeleteCategory(\'' . $category['id'] . '\', \'' . htmlspecialchars(addslashes($category['name']), ENT_QUOTES) . '\')" class="btn btn-sm btn-danger" title="حذف"><i class="fa fa-trash"></i></a>' .
                                 '</td>';
                                 echo '</tr>';
                             }

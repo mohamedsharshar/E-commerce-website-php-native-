@@ -1,4 +1,15 @@
 <?php
+// إعدادات الكوكيز للسيشن
+$cookieParams = session_get_cookie_params();
+session_set_cookie_params([
+    'lifetime' => $cookieParams['lifetime'],
+    'path' => $cookieParams['path'],
+    'domain' => $cookieParams['domain'],
+    'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
+    'httponly' => true,
+    'samesite' => 'Strict'
+]);
+session_name('admin_session');
 session_start();
 require_once '../config.php';
 
@@ -15,6 +26,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $admin = mysqli_fetch_assoc($result);
 
         if (password_verify($password, $admin['password'])) {
+            session_regenerate_id(true);
             $_SESSION['admin'] = $admin['email'];
             $_SESSION['role'] = $admin['role'];
             $_SESSION['admin_id'] = $admin['id']; 

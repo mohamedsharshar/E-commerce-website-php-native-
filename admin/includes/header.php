@@ -59,6 +59,8 @@
             --navbar-bg: #1F2937;
         }
 
+       
+        
         /* Modern Navbar */
         .navbar {
             background: var(--navbar-bg) !important;

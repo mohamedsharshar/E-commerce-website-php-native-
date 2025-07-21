@@ -1,4 +1,18 @@
 <?php
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+// إعدادات الكوكيز للسيشن
+$cookieParams = session_get_cookie_params();
+session_set_cookie_params([
+    'lifetime' => $cookieParams['lifetime'],
+    'path' => $cookieParams['path'],
+    'domain' => $cookieParams['domain'],
+    'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
+    'httponly' => true,
+    'samesite' => 'Strict'
+]);
+session_name('admin_session');
 session_start();
 require_once '../config.php';
 
@@ -136,6 +150,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             --warning-color: #DD6B20;
             --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
             --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        /* Dark mode styles */
+        body.dark-mode, body.dark-mode * {
+            color: #fff !important;
+        }
+        body.dark-mode input, body.dark-mode textarea, body.dark-mode select {
+            background: #222 !important;
+            color: #fff !important;
+        }
+        body.dark-mode ::placeholder {
+            color: #fff !important;
+            opacity: 1 !important;
         }
         .container { margin: auto; width: 1200px; }
         table { width: 100%; border-collapse: collapse; margin-top: 20px; direction: rtl; background-color: var(--card-bg); box-shadow: var(--shadow); border-radius: 8px; overflow: hidden; table-layout: fixed; }

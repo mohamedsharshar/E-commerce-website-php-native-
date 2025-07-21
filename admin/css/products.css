@@ -1,0 +1,102 @@
+:root {
+    --primary-color: #1DD1A1;
+    --secondary-color: #8B5CF6;
+    --accent-color: #3B82F6;
+    --main-bg: #F8FAFC;
+    --card-bg: #FFFFFF;
+    --text-primary: #2D3748;
+    --text-secondary: #718096;
+    --border-color: #E2E8F0;
+    --error-color: #E53E3E;
+    --success-color: #38A169;
+    --warning-color: #DD6B20;
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.container {
+    margin: auto;
+    width: 1200px;
+}
+
+.custom-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    direction: rtl;
+    background-color: var(--card-bg);
+    box-shadow: var(--shadow);
+    border-radius: 8px;
+    overflow: hidden;
+    table-layout: fixed;
+}
+
+.custom-table th,
+.custom-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    text-align: center;
+    color: var(--text-primary);
+    font-size: 15px;
+    vertical-align: middle;
+    word-break: break-word;
+}
+
+.custom-table th {
+    background-color: var(--primary-color);
+    color: #fff;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.custom-table tbody tr:nth-child(even) {
+    background-color: var(--main-bg);
+}
+
+.custom-table tbody tr:hover {
+    background-color: rgb(178 188 197 / 0.2);
+    color: #fff;
+    cursor: pointer;
+    transition: 0.2s ease-in-out;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+    border: none;
+}
+
+.btn-success {
+    background: var(--success-color);
+    border: none;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, var(--error-color), #C53030);
+    border: none;
+}
+
+.btn-warning {
+    background: var(--accent-color);
+    border: none;
+    color: white;
+}
+body {
+    background: var(--main-bg, #F8FAFC);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+.main-center {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.form-container {
+    max-width: 650px;
+    background: var(--card-bg, #fff);
+    border-radius: 14px;
+    box-shadow: var(--shadow, 0 4px 6px -1px rgba(0,0,0,0.1));
+    padding: 36px;
+    margin: 0;
+}

@@ -1,4 +1,18 @@
 <?php
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+// إعدادات الكوكيز للسيشن
+$cookieParams = session_get_cookie_params();
+session_set_cookie_params([
+    'lifetime' => $cookieParams['lifetime'],
+    'path' => $cookieParams['path'],
+    'domain' => $cookieParams['domain'],
+    'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
+    'httponly' => true,
+    'samesite' => 'Strict'
+]);
+session_name('admin_session');
 session_start();
 if (!isset($_SESSION['admin'])) {
     header('Location: login.php');
@@ -6,7 +20,6 @@ if (!isset($_SESSION['admin'])) {
 }
 require_once '../config.php';
 require_once '../vendor/autoload.php';
-use PhpOffice\PhpSpreadsheet\IOFactory;
 
 // جمع التصنيفات والماركات
 $categories = [];
@@ -20,166 +33,6 @@ while ($row = mysqli_fetch_assoc($brand_res)) {
     $brands[] = $row;
 }
 
-// إضافة منتج جديد
-if (isset($_POST['add'])) {
-    $name = mysqli_real_escape_string($conn, $_POST['name']);
-    $price = floatval($_POST['price']);
-    $quantity = intval($_POST['quantity']);
-    $description = mysqli_real_escape_string($conn, $_POST['description']);
-    $images = '';
-    if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-        $ext = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
-        $images = 'prod_' . uniqid() . '.' . $ext;
-        move_uploaded_file($_FILES['image']['tmp_name'], 'uploads/products/' . $images);
-    }
-    $now = date('Y-m-d H:i:s');
-    $category_id = !empty($_POST['category_id']) ? intval($_POST['category_id']) : null;
-    $brand_id = !empty($_POST['brand_id']) ? intval($_POST['brand_id']) : null;
-    $sql = "INSERT INTO products (name, price, quantity, description, images, category_id, brand_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
-    $stmt = $conn->prepare($sql);
-    $stmt->bind_param('sdississ', $name, $price, $quantity, $description, $images, $category_id, $brand_id, $now);
-    // إذا كان التصنيف أو الماركة null، استخدم NULL حقيقي
-    if (is_null($category_id)) $stmt->bind_param('sdissiis', $name, $price, $quantity, $description, $images, $brand_id, $now);
-    if (is_null($brand_id)) $stmt->bind_param('sdissisi', $name, $price, $quantity, $description, $images, $category_id, $now);
-    if (is_null($category_id) && is_null($brand_id)) $stmt->bind_param('sdissis', $name, $price, $quantity, $description, $images, $now);
-    if ($stmt->execute()) {
-        $_SESSION['success'] = 'تمت إضافة المنتج بنجاح';
-    } else {
-        $_SESSION['error'] = 'حدث خطأ أثناء إضافة المنتج: ' . $stmt->error;
-    }
-    $stmt->close();
-    header('Location: products.php');
-    exit();
-}
-
-// تعديل منتج
-if (isset($_POST['update']) && isset($_POST['product_id'])) {
-    $id = intval($_POST['product_id']);
-    $name = mysqli_real_escape_string($conn, $_POST['name']);
-    $price = floatval($_POST['price']);
-    $quantity = intval($_POST['quantity']);
-    $description = mysqli_real_escape_string($conn, $_POST['description']);
-    $category_id = !empty($_POST['category_id']) ? intval($_POST['category_id']) : 'NULL';
-    $brand_id = !empty($_POST['brand_id']) ? intval($_POST['brand_id']) : 'NULL';
-    $image_sql = '';
-    if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-        $ext = pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION);
-        $newImage = 'prod_' . uniqid() . '.' . $ext;
-        move_uploaded_file($_FILES['image']['tmp_name'], 'uploads/products/' . $newImage);
-        $image_sql = ", images='{$newImage}'";
-    }
-    $sql = "UPDATE products SET name='{$name}', price={$price}, quantity={$quantity}, description='{$description}', category_id={$category_id}, brand_id={$brand_id} {$image_sql} WHERE id={$id}";
-    if (mysqli_query($conn, $sql)) {
-        $_SESSION['success'] = 'تم تعديل المنتج بنجاح';
-    } else {
-        $_SESSION['error'] = 'حدث خطأ أثناء تعديل المنتج: ' . mysqli_error($conn);
-    }
-    header('Location: products.php');
-    exit();
-}
-
-// حذف منتج
-if (isset($_POST['delete']) && isset($_POST['product_id'])) {
-    $id = intval($_POST['product_id']);
-    $res = mysqli_query($conn, "SELECT images FROM products WHERE id={$id}");
-    if ($r = mysqli_fetch_assoc($res)) {
-        if (!empty($r['images']) && file_exists('uploads/products/' . $r['images'])) {
-            unlink('uploads/products/' . $r['images']);
-        }
-    }
-    if (mysqli_query($conn, "DELETE FROM products WHERE id={$id}")) {
-        $_SESSION['success'] = 'تم حذف المنتج بنجاح';
-    } else {
-        $_SESSION['error'] = 'حدث خطأ أثناء حذف المنتج: ' . mysqli_error($conn);
-    }
-    header('Location: products.php');
-    exit();
-}
-
-// حذف كل المنتجات
-if (isset($_POST['delete_all_products'])) {
-    $res = mysqli_query($conn, "SELECT images FROM products");
-    while ($r = mysqli_fetch_assoc($res)) {
-        if (!empty($r['images']) && file_exists('uploads/products/' . $r['images'])) {
-            @unlink('uploads/products/' . $r['images']);
-        }
-    }
-    mysqli_query($conn, "DELETE FROM products");
-    $_SESSION['success'] = 'تم حذف جميع المنتجات بنجاح';
-    header('Location: products.php');
-    exit();
-}
-
-// كود المعالجة للاستيراد الجماعي
-$import_message = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['import_products'])) {
-    $products = [];
-    if (isset($_FILES['products_file']) && $_FILES['products_file']['error'] === UPLOAD_ERR_OK) {
-        $file = $_FILES['products_file']['tmp_name'];
-        $ext = strtolower(pathinfo($_FILES['products_file']['name'], PATHINFO_EXTENSION));
-        if ($ext === 'csv') {
-            if (($handle = fopen($file, 'r')) !== false) {
-                $header = fgetcsv($handle);
-                while (($row = fgetcsv($handle)) !== false) {
-                    $products[] = array_combine($header, $row);
-                }
-                fclose($handle);
-            }
-        } elseif (in_array($ext, ['xlsx', 'xls'])) {
-            $spreadsheet = IOFactory::load($file);
-            $sheet = $spreadsheet->getActiveSheet();
-            $header = [];
-            foreach ($sheet->getRowIterator() as $i => $row) {
-                $cellIterator = $row->getCellIterator();
-                $cellIterator->setIterateOnlyExistingCells(false);
-                $cells = [];
-                foreach ($cellIterator as $cell) {
-                    $cells[] = $cell->getValue();
-                }
-                if ($i == 1) {
-                    $header = $cells;
-                } else {
-                    $products[] = array_combine($header, $cells);
-                }
-            }
-        } else {
-            $import_message = '<div class="alert alert-danger">صيغة الملف غير مدعومة.</div>';
-        }
-    } elseif (!empty($_POST['api_url'])) {
-        $api_url = $_POST['api_url'];
-        $json = @file_get_contents($api_url);
-        if ($json) {
-            $data = json_decode($json, true);
-            if (is_array($data)) {
-                $products = $data;
-            } else {
-                $import_message = '<div class="alert alert-danger">فشل في قراءة بيانات JSON من الـ API.</div>';
-            }
-        } else {
-            $import_message = '<div class="alert alert-danger">تعذر الاتصال بالـ API.</div>';
-        }
-    }
-    if ($products && !$import_message) {
-        $count = 0;
-        foreach ($products as $prod) {
-            $name = mysqli_real_escape_string($conn, $prod['name'] ?? '');
-            $price = floatval($prod['price'] ?? 0);
-            $quantity = intval($prod['quantity'] ?? 0);
-            $description = mysqli_real_escape_string($conn, $prod['description'] ?? '');
-            $category_id = !empty($prod['category_id']) ? intval($prod['category_id']) : 'NULL';
-            $brand_id = !empty($prod['brand_id']) ? intval($prod['brand_id']) : 'NULL';
-            $images = mysqli_real_escape_string($conn, $prod['images'] ?? '');
-            $now = date('Y-m-d H:i:s');
-            $sql = "INSERT INTO products (name, price, quantity, description, images, category_id, brand_id, created_at) VALUES ('{$name}', {$price}, {$quantity}, '{$description}', '{$images}', {$category_id}, {$brand_id}, '{$now}')";
-            if (mysqli_query($conn, $sql)) {
-                $count++;
-            }
-        }
-        $import_message = '<div class="alert alert-success">تم استيراد ' . $count . ' منتج بنجاح.</div>';
-    } elseif (!$import_message) {
-        $import_message = '<div class="alert alert-warning">لم يتم العثور على منتجات صالحة للاستيراد.</div>';
-    }
-}
 
 // Pagination logic
 $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
@@ -195,96 +48,42 @@ $offset = ($page - 1) * $per_page;
     <title>المنتجات</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="./css/products.css">
     <style>
-        :root {
-            --primary-color: #1DD1A1;
-            --secondary-color: #8B5CF6;
-            --accent-color: #3B82F6;
-            --main-bg: #F8FAFC;
-            --card-bg: #FFFFFF;
-            --text-primary: #2D3748;
-            --text-secondary: #718096;
-            --border-color: #E2E8F0;
-            --error-color: #E53E3E;
-            --success-color: #38A169;
-            --warning-color: #DD6B20;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-        }
-
-        .container {
-            margin: auto;
-            width: 1200px;
-        }
-
-        .custom-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 20px;
-            direction: rtl;
-            background-color: var(--card-bg);
-            box-shadow: var(--shadow);
-            border-radius: 8px;
-            overflow: hidden;
-            table-layout: fixed;
-        }
-
-        .custom-table th,
-        .custom-table td {
-            padding: 12px 16px;
-            border-bottom: 1px solid var(--border-color);
-            text-align: center;
-            color: var(--text-primary);
-            font-size: 15px;
-            vertical-align: middle;
-            word-break: break-word;
-        }
-
-        .custom-table th {
-            background-color: var(--primary-color);
-            color: #fff;
-            font-weight: 600;
-            text-transform: uppercase;
-        }
-
-        .custom-table tbody tr:nth-child(even) {
-            background-color: var(--main-bg);
-        }
-
-        .custom-table tbody tr:hover {
-            background-color: rgb(178 188 197 / 0.2);
-            color: #fff;
-            cursor: pointer;
-            transition: 0.2s ease-in-out;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
-            border: none;
-        }
-
-        .btn-success {
-            background: var(--success-color);
-            border: none;
-        }
-
-        .btn-danger {
-            background: linear-gradient(135deg, var(--error-color), #C53030);
-            border: none;
-        }
-
-        .btn-warning {
-            background: var(--accent-color);
-            border: none;
-            color: white;
-        }
-    </style>
+  body.dark-mode .pagination {
+    background: transparent;
+  }
+  body.dark-mode .pagination .page-link {
+    background: #23272f;
+    color: #e2e8f0;
+    border-color: #444;
+    transition: background 0.2s, color 0.2s;
+    border-radius: 8px !important;
+  }
+  body.dark-mode .pagination .page-link:hover,
+  body.dark-mode .pagination .page-item.active .page-link {
+    background: #1DD1A1;
+    color: #fff;
+    border-color: #1DD1A1;
+  }
+  body.dark-mode .pagination .page-item.disabled .page-link {
+    background: #23272f;
+    color: #888;
+    border-color: #444;
+    opacity: 0.7;
+  }
+  .pagination .page-link {
+    border-radius: 8px !important;
+  }
+</style>
+    
 </head>
 
 <body>
 
     <?php include './includes/header.php'; ?>
     <?php include './includes/sidebar.php'; ?>
+
     <div class="content">
         <div class="container py-4">
             <h1 class="text-center mb-4" style="color: var(--primary-color);">المنتجات</h1>
@@ -304,41 +103,20 @@ $offset = ($page - 1) * $per_page;
                 <form method="get" action="" class="d-flex w-100 gap-2" style="flex-wrap:nowrap;">
                     <div class="input-group position-relative" style="flex:1;">
                         <input type="search" name="search" id="searchInput" class="form-control" placeholder="ابحث عن منتج بالاسم أو الوصف أو التصنيف أو الماركة أو السعر أو الكمية" value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>" style="padding-right:2.5rem;">
-                        <button type="button" id="clearSearch" class="btn btn-outline-secondary p-0" style="position:absolute;top:50%;right:0.75rem;transform:translateY(-50%);border:none;background:transparent;font-size:1.3rem;line-height:1;display:<?php echo (isset($_GET['search']) && $_GET['search']!=='') ? 'block':'none'; ?>;z-index:2;" tabindex="-1">&times;</button>
+                        <!-- تم حذف زر × -->
                     </div>
                     <button class="btn btn-primary" type="submit">ابحث</button>
                 </form>
             </div>
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <small><a href="dashboard.php" style="color: var(--primary-color); text-decoration:none;">لوحة التحكم</a> &gt; المنتجات</small>
-                <div>
-                    <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#importProductsModal" >استيراد منتجات</button>
+                <div class='main_process'>
                     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProductModal"><i class="fa fa-plus me-2"></i>إضافة منتج</button>
+                    <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#importProductsModal" >استيراد منتجات</button>
                     <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteAllProductsModal"><i class="fa fa-trash me-2"></i>مسح كل المنتجات</button>
                 </div>
             </div>
-            <!-- Delete All Products Modal -->
-            <div class="modal fade" id="deleteAllProductsModal" tabindex="-1">
-              <div class="modal-dialog">
-                <div class="modal-content" style="border-radius:12px;border:none;box-shadow:0 10px 30px rgba(0,0,0,0.2);">
-                  <div class="modal-header" style="background:linear-gradient(135deg,var(--error-color),#C53030);color:white;border-bottom:none;border-radius:12px 12px 0 0;">
-                    <h5 class="modal-title" style="font-weight:600;"><i class="fa fa-exclamation-triangle me-2"></i>تأكيد حذف كل المنتجات</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                  </div>
-                  <div class="modal-body text-center" style="padding:30px;">
-                    <i class="fa fa-trash" style="font-size:48px;color:var(--error-color);margin-bottom:15px;"></i>
-                    <h6 style="color:var(--text-primary);margin-bottom:15px;">هل أنت متأكد أنك تريد حذف جميع المنتجات؟</h6>
-                    <p style="color:var(--text-secondary);margin-bottom:20px;">سيتم حذف جميع المنتجات وجميع صورها بشكل نهائي ولا يمكن التراجع عن هذا الإجراء.</p>
-                  </div>
-                  <div class="modal-footer" style="border-top:none;justify-content:center;padding:20px 30px 30px;">
-                    <form method="POST" action="products.php">
-                      <button type="submit" name="delete_all_products" class="btn btn-danger me-2">تأكيد حذف الكل</button>
-                      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
-                    </form>
-                  </div>
-                </div>
-              </div>
-            </div>
+           
             <table class="custom-table">
                 <thead>
                     <tr>
@@ -391,15 +169,15 @@ $offset = ($page - 1) * $per_page;
                                 <td><?php echo htmlspecialchars($prod['brand_name'] ?: '-'); ?></td>
                                 <td>
                                     <?php if (!empty($prod['images'])): ?>
-                                        <img src="uploads/products/<?php echo htmlspecialchars($prod['images']); ?>" width="60" style="height:60px;object-fit:cover;border-radius:8px;">
+                                        <img src="uploads/products/<?php echo htmlspecialchars($prod['images']); ?>" width="60" style="height:60px;object-fit:cover;border-radius:8px;" alt="<?php echo htmlspecialchars($prod['name']); ?>">
                                     <?php else: ?>
-                                        <span style="color:#aaa;">بدون صورة</span>
+                                        <!-- لا تعرض أي صورة أو SVG أو نص، فقط اترك العمود فارغًا أو ضع alt نصي إذا رغبت -->
                                     <?php endif; ?>
                                 </td>
                                 <td>
-                                    <a href="product_view.php?id=<?php echo $prod['id']; ?>" class="btn btn-info btn-sm me-2" title="عرض المنتج" style="background:transparent;border:none;cursor:pointer;color:#146EB4;margin:0 2px;"><i class="fa fa-eye"></i></a>
-                                    <button class="btn btn-warning btn-sm me-2" data-bs-toggle="modal" data-bs-target="#editModal<?php echo $prod['id']; ?>" title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>
-                                    <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal<?php echo $prod['id']; ?>" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>
+                                    <a href="product_view.php?id=<?php echo $prod['id']; ?>" class="btn btn-info btn-sm me-2" title="عرض المنتج" style="background:transparent;border:none;cursor:pointer;color:#2563EB;margin:0 2px;"><i class="fa fa-eye"></i></a>
+                                    <button class="btn btn-warning btn-sm me-2" data-bs-toggle="modal" data-bs-target="#editModal<?php echo $prod['id']; ?>" title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#F59E42;margin:0 2px;"><i class="fa fa-edit"></i></button>
+                                    <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal<?php echo $prod['id']; ?>" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#EF4444;margin:0 2px;"><i class="fa fa-trash"></i></button>
                                 </td>
                             </tr>
                             <!-- Edit Modal -->
@@ -411,7 +189,7 @@ $offset = ($page - 1) * $per_page;
                                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                                         </div>
                                         <div class="modal-body" style="padding:30px;">
-                                            <form method="POST" action="products.php" enctype="multipart/form-data" class="g-3">
+                                            <form method="POST" action="./process_product/update.php" enctype="multipart/form-data" class="g-3">
                                                 <input type="hidden" name="product_id" value="<?php echo $prod['id']; ?>">
 
                                                 <div class="row g-3 mb-3">
@@ -471,20 +249,31 @@ $offset = ($page - 1) * $per_page;
                             </div>
 
                             <!-- Delete Modal -->
-                            <div class="modal fade" id="deleteModal<?php echo $prod['id']; ?>" tabindex="-1">
+                            <div class="modal fade" id="deleteModal<?php echo $prod['id']; ?>" tabindex="-1" aria-labelledby="deleteModalLabel<?php echo $prod['id']; ?>" aria-hidden="true">
                                 <div class="modal-dialog">
-                                    <div class="modal-content" style="border-radius:12px;border:none;box-shadow:0 10px 30px rgba(0,0,0,0.2);">
-                                        <div class="modal-header" style="background:linear-gradient(135deg,var(--error-color),#C53030);color:white;border-bottom:none;border-radius:12px 12px 0 0;">
-                                            <h5 class="modal-title" style="font-weight:600;"><i class="fa fa-exclamation-triangle me-2"></i>تأكيد الحذف</h5>
-                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                    <div class="modal-content" style="border-radius: 14px; box-shadow: var(--shadow, 0 4px 6px -1px rgba(0,0,0,0.1));">
+                                        <div class="modal-header" style="background: linear-gradient(135deg, var(--error-color), #C53030); color: white; border-bottom: none; border-radius: 14px 14px 0 0;">
+                                            <h5 class="modal-title" id="deleteModalLabel<?php echo $prod['id']; ?>"><i class="fa fa-trash me-2"></i>تأكيد حذف المنتج</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
                                         </div>
-                                        <div class="modal-body text-center" style="padding:30px;">
-                                            <i class="fa fa-trash" style="font-size:48px;color:var(--error-color);margin-bottom:15px;"></i>
-                                            <h6 style="color:var(--text-primary);margin-bottom:15px;">هل أنت متأكد من حذف هذا المنتج؟</h6>
-                                            <p style="color:var(--text-secondary);margin-bottom:20px;">سيتم حذف المنتج: <strong><?php echo htmlspecialchars($prod['name']); ?></strong></p>
+                                        <div class="modal-body text-center" style="padding: 30px;">
+                                            <div style="margin-bottom: 20px;">
+                                                <i class="fa fa-trash" style="font-size: 48px; color: var(--error-color); margin-bottom: 15px;"></i>
+                                            </div>
+                                            <h6 style="color: var(--text-primary); margin-bottom: 15px;">هل أنت متأكد من حذف المنتج التالي؟</h6>
+                                            <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                                                سيتم حذف المنتج: <strong style="color: var(--text-primary);"><?php echo htmlspecialchars($prod['name']); ?></strong>
+                                            </p>
+                                            <p style="color: var(--warning-color); font-size: 14px; font-weight: 500;">
+                                                <i class="fa fa-warning me-2"></i>هذا الإجراء لا يمكن التراجع عنه!
+                                            </p>
                                         </div>
-                                        <div class="modal-footer" style="border-top:none;justify-content:center;padding:20px 30px 30px;">
-                                            <form method="POST" action="products.php"><input type="hidden" name="product_id" value="<?php echo $prod['id']; ?>"><button type="submit" name="delete" class="btn btn-danger me-2">حذف المنتج</button><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button></form>
+                                        <div class="modal-footer" style="border-top: none; padding: 20px 30px 30px; justify-content: center;">
+                                            <form method="POST" action="./process_product/delete.php">
+                                                <input type="hidden" name="product_id" value="<?php echo $prod['id']; ?>">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                                                <button type="submit" name="delete" class="btn btn-danger">تأكيد الحذف</button>
+                                            </form>
                                         </div>
                                     </div>
                                 </div>
@@ -524,64 +313,124 @@ $offset = ($page - 1) * $per_page;
     </div>
 
     <!-- Add Product Modal -->
-    <div class="modal fade" id="addProductModal" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content" style="border-radius:12px;border:none;box-shadow:0 10px 30px rgba(0,0,0,0.2);">
-                <div class="modal-header" style="background:linear-gradient(135deg,var(--primary-color),var(--accent-color));color:white;border-bottom:none;border-radius:12px 12px 0 0;">
-                    <h5 class="modal-title" style="font-weight:600;"><i class="fa fa-plus me-2"></i>إضافة منتج جديد</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body" style="padding:30px;">
-                    <form method="POST" action="products.php" enctype="multipart/form-data" class="row g-3">
-                        <div class="col-md-6"><input type="text" name="name" required class="form-control" placeholder="اسم المنتج"></div>
-                        <div class="col-md-6"><input type="number" step="0.01" name="price" required class="form-control" placeholder="السعر"></div>
-                        <div class="col-md-6"><input type="number" name="quantity" required class="form-control" placeholder="الكمية"></div>
-                        <div class="col-md-6"><input type="file" name="image" required class="form-control" accept="image/*"></div>
-                        <div class="col-md-6"><select name="category_id" required class="form-control">
-                                <option value="">اختر التصنيف</option><?php foreach ($categories as $cat): ?><option value="<?php echo $cat['id']; ?>"><?php echo htmlspecialchars($cat['name']); ?></option><?php endforeach; ?>
-                            </select></div>
-                        <div class="col-md-6"><select name="brand_id" required class="form-control">
-                                <option value="">اختر الماركة</option><?php foreach ($brands as $brand): ?><option value="<?php echo $brand['id']; ?>"><?php echo htmlspecialchars($brand['name']); ?></option><?php endforeach; ?>
-                            </select></div>
-                        <div class="col-md-12"><textarea name="description" required class="form-control" placeholder="وصف المنتج" style="min-height:80px;"></textarea></div>
-                        <div class="col-12 d-flex justify-content-end mt-3"><button type="submit" name="add" class="btn btn-success me-2">إضافة</button><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button></div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal استيراد المنتجات -->
-    <div class="modal fade" id="importProductsModal" tabindex="-1">
-      <div class="modal-dialog">
-        <div class="modal-content" style="border-radius:16px;overflow:hidden;">
-          <div class="modal-header" style="background:linear-gradient(135deg,var(--primary-color),var(--accent-color));color:white;">
-            <h5 class="modal-title"><i class="fa fa-upload me-2"></i>استيراد منتجات دفعة واحدة</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    <div class="modal fade" id="addProductModal" tabindex="-1" aria-labelledby="addProductModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content" style="border-radius: 14px; box-shadow: var(--shadow, 0 4px 6px -1px rgba(0,0,0,0.1));">
+          <div class="modal-header" style="background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); color: white; border-bottom: none; border-radius: 14px 14px 0 0;">
+            <h5 class="modal-title" id="addProductModalLabel"><i class="fa fa-plus me-2"></i>إضافة منتج جديد</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
           </div>
-          <div class="modal-body" style="background:var(--card-bg);">
-            <?php if($import_message) echo $import_message; ?>
-            <form method="post" action="" enctype="multipart/form-data" class="mt-3">
-              <input type="hidden" name="import_products" value="1">
+          <div class="modal-body" style="padding: 36px;">
+            <form method="POST" action="process_product/insert.php" enctype="multipart/form-data" id="addProductForm">
               <div class="mb-3">
-                <label class="form-label">رفع ملف Excel أو CSV</label>
-                <input type="file" class="form-control" name="products_file" accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel">
+                <label class="form-label">اسم المنتج <span class="text-danger">*</span></label>
+                <input type="text" name="name" class="form-control" required>
               </div>
-              <div class="text-center text-muted mb-2">أو</div>
               <div class="mb-3">
-                <label class="form-label">رابط API لجلب المنتجات (اختياري)</label>
-                <input type="url" class="form-control" name="api_url" placeholder="https://api.example.com/products">
+                <label class="form-label">الوصف <span class="text-danger">*</span></label>
+                <textarea name="description" class="form-control" required></textarea>
               </div>
-              <button type="submit" class="btn btn-primary w-100">استيراد المنتجات</button>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">السعر <span class="text-danger">*</span></label>
+                  <input type="number" step="0.01" name="price" class="form-control" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">الكمية <span class="text-danger">*</span></label>
+                  <input type="number" name="quantity" class="form-control" required>
+                </div>
+              </div>
+              <div class="row g-3 mt-2">
+                <div class="col-md-6">
+                  <label class="form-label">التصنيف <span class="text-danger">*</span></label>
+                  <select name="category_id" class="form-control" required>
+                    <option value="">اختر التصنيف</option>
+                    <?php foreach ($categories as $cat): ?>
+                      <option value="<?php echo $cat['id']; ?>"><?php echo htmlspecialchars($cat['name']); ?></option>
+                    <?php endforeach; ?>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">العلامة التجارية</label>
+                  <select name="brand_id" class="form-control">
+                    <option value="">بدون</option>
+                    <?php foreach ($brands as $brand): ?>
+                      <option value="<?php echo $brand['id']; ?>"><?php echo htmlspecialchars($brand['name']); ?></option>
+                    <?php endforeach; ?>
+                  </select>
+                </div>
+              </div>
+              <div class="mb-3 mt-3">
+                <label class="form-label">صورة المنتج</label>
+                <input type="file" name="image" class="form-control" accept="image/*">
+              </div>
+              <div class="d-flex justify-content-end mt-4">
+                <button type="submit" class="btn btn-primary px-4">إضافة المنتج</button>
+                <button type="button" class="btn btn-secondary ms-2" data-bs-dismiss="modal">إلغاء</button>
+              </div>
             </form>
-            <div class="mt-3 text-muted" style="font-size:0.95rem;">
-              <b>ملاحظة:</b> يدعم الاستيراد من ملفات Excel (xlsx, xls) أو CSV أو من API يعيد بيانات المنتجات بصيغة JSON.
-            </div>
           </div>
         </div>
       </div>
     </div>
-
+   
+    <!-- Import Products Modal -->
+    <div class="modal fade" id="importProductsModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content" style="border-radius:12px;overflow:hidden;">
+                <div class="modal-header" style="background:linear-gradient(135deg,var(--primary-color),var(--accent-color));color:white;">
+                    <h5 class="modal-title"><i class="fa fa-upload me-2"></i>استيراد منتجات دفعة واحدة</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" style="background:var(--card-bg);">
+                    <form method="post" action="./process_product/import.php" enctype="multipart/form-data" class="mt-3">
+                        <input type="hidden" name="import_products" value="1">
+                        <div class="mb-3">
+                            <label class="form-label">رفع ملف CSV أو Excel</label>
+                            <input type="file" class="form-control" name="products_file" accept=".csv,.xlsx,.xls">
+                        </div>
+                        <div class="text-center text-muted mb-2">أو</div>
+                        <div class="mb-3">
+                            <label class="form-label">رابط API لجلب المنتجات (اختياري)</label>
+                            <input type="url" class="form-control" name="api_url" placeholder="https://api.example.com/products">
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">استيراد المنتجات</button>
+                    </form>
+                    <div class="mt-3 text-muted" style="font-size:0.95rem;">
+                        <b>ملاحظة:</b> يدعم الاستيراد من ملفات CSV أو Excel أو من API يعيد بيانات المنتجات بصيغة JSON.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+   
+    <!-- Delete All Products Modal -->
+    <div class="modal fade" id="deleteAllProductsModal" tabindex="-1" aria-labelledby="deleteAllProductsModalLabel" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: 14px; box-shadow: var(--shadow, 0 4px 6px -1px rgba(0,0,0,0.1));">
+          <div class="modal-header" style="background: linear-gradient(135deg, var(--error-color), #C53030); color: white; border-bottom: none; border-radius: 14px 14px 0 0;">
+            <h5 class="modal-title" id="deleteAllProductsModalLabel"><i class="fa fa-trash me-2"></i>تأكيد حذف كل المنتجات</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+          </div>
+          <div class="modal-body text-center" style="padding: 30px;">
+            <div style="margin-bottom: 20px;">
+              <i class="fa fa-trash" style="font-size: 48px; color: var(--error-color); margin-bottom: 15px;"></i>
+            </div>
+            <h6 style="color: var(--text-primary); margin-bottom: 15px;">هل أنت متأكد أنك تريد حذف جميع المنتجات؟</h6>
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">سيتم حذف جميع المنتجات وجميع صورها بشكل نهائي ولا يمكن التراجع عن هذا الإجراء.</p>
+            <p style="color: var(--warning-color); font-size: 14px; font-weight: 500;"><i class="fa fa-warning me-2"></i>هذا الإجراء لا يمكن التراجع عنه!</p>
+          </div>
+          <div class="modal-footer" style="border-top: none; padding: 20px 30px 30px; justify-content: center;">
+            <form method="POST" action="./process_product/deletall.php">
+              <input type="hidden" name="delete_all_products" value="1">
+              <button type="submit" class="btn btn-danger me-2">تأكيد حذف الكل</button>
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+   
     <?php include './includes/footer.php'; ?>
     <script>
         $(document).ready(function() {
@@ -636,17 +485,15 @@ $offset = ($page - 1) * $per_page;
                 };
             })(window.disableDark);
 
-            // زر مسح البحث
-            $('#clearSearch').on('click', function() {
-                $('#searchInput').val('');
-                window.location = window.location.pathname;
-            });
-            // إظهار/إخفاء زر المسح حسب وجود نص
+            // تم حذف كود زر clearSearch
             $('#searchInput').on('input', function() {
-                if($(this).val() !== '') {
-                    $('#clearSearch').show();
-                } else {
-                    $('#clearSearch').hide();
+                if($(this).val() === '') {
+                    window.location = window.location.pathname;
+                }
+            });
+            $('#searchInput').on('keydown', function(e) {
+                if(e.key === 'Enter') {
+                    $(this).closest('form').submit();
                 }
             });
         });

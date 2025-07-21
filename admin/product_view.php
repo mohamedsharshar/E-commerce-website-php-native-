@@ -1,4 +1,20 @@
 <?php
+// إعدادات الكوكيز للسيشن
+$cookieParams = session_get_cookie_params();
+session_set_cookie_params([
+    'lifetime' => $cookieParams['lifetime'],
+    'path' => $cookieParams['path'],
+    'domain' => $cookieParams['domain'],
+    'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
+    'httponly' => true,
+    'samesite' => 'Strict'
+]);
+session_name('admin_session');
+session_start();
+if (!isset($_SESSION['admin'])) {
+    header('location:login.php');
+    exit();
+}
 session_start();
 if (!isset($_SESSION['admin'])) {
     header('Location: login.php');
@@ -33,6 +49,49 @@ if ($id > 0) {
         .product-desc { font-size: 1.1rem; color: #232F3E; margin-bottom: 20px; line-height: 1.7; }
         .badge { font-size: 1rem; margin-left: 8px; }
         .back-btn { margin-bottom: 25px; }
+        body.dark-mode {
+            background: #111827 !important;
+            color: #fff !important;
+        }
+        body.dark-mode .container {
+            background: #23272f !important;
+            color: #e2e8f0 !important;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.25) !important;
+        }
+        body.dark-mode .product-title {
+            color: #1DD1A1 !important;
+        }
+        body.dark-mode .product-meta {
+            color: #b5b5b5 !important;
+        }
+        body.dark-mode .product-price {
+            color: #10B981 !important;
+        }
+        body.dark-mode .product-desc {
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .badge.bg-primary {
+            background: #1DD1A1 !important;
+            color: #fff !important;
+        }
+        body.dark-mode .badge.bg-info {
+            background: #8B5CF6 !important;
+            color: #fff !important;
+        }
+        body.dark-mode .badge.bg-success {
+            background: #10B981 !important;
+            color: #fff !important;
+        }
+        body.dark-mode .btn-secondary {
+            background: #374151 !important;
+            color: #fff !important;
+            border: none !important;
+        }
+        body.dark-mode .alert-danger {
+            background: #2d3748 !important;
+            color: #fff !important;
+            border: none !important;
+        }
     </style>
 </head>
 <body>
