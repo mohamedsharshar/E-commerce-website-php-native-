@@ -2,321 +2,172 @@
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
-// 1. إعدادات السيشن والاتصال
-// ===================================
-
-// إعدادات الكوكيز للسيشن لتكون أكثر أمانًا
 $cookieParams = session_get_cookie_params();
 session_set_cookie_params([
     'lifetime' => $cookieParams['lifetime'],
     'path' => $cookieParams['path'],
     'domain' => $cookieParams['domain'],
-    'secure' => isset($_SERVER['HTTPS']), // تبسيط الشرط
+    'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
     'httponly' => true,
     'samesite' => 'Strict'
-] );
+]);
 session_name('admin_session');
 session_start();
-
-// التحقق من وجود جلسة للمدير
 if (!isset($_SESSION['admin'])) {
     header('Location: login.php');
     exit();
 }
-
-// استدعاء ملف الاتصال بقاعدة البيانات
 require_once '../config.php';
-
-// 2. معالجة الطلبات (POST requests)
-// ===================================
-
-// -- معالجة تحديث حالة الطلب --
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update'])) {
-    if (isset($_POST['order_id'], $_POST['status'])) {
-        $order_id = (int)$_POST['order_id'];
-        $status = $_POST['status'];
-
-        // استخدام الاستعلامات المعدة للحماية من حقن SQL
-        $stmt = $conn->prepare("UPDATE orders SET status = ? WHERE id = ?");
-        // ربط المتغيرات: 's' للسلسلة النصية (status), 'i' للعدد الصحيح (id)
-        $stmt->bind_param('si', $status, $order_id);
-
-        if ($stmt->execute()) {
-            $_SESSION['success'] = 'تم تحديث حالة الطلب بنجاح.';
-        } else {
-            // توفير رسالة خطأ أكثر تفصيلاً للمطور
-            $_SESSION['error'] = 'حدث خطأ أثناء تحديث الحالة: ' . $stmt->error;
-        }
-        $stmt->close();
-    } else {
-        $_SESSION['error'] = 'بيانات التحديث غير كاملة.';
-    }
-    header('Location: orders.php');
-    exit();
-}
-
-// -- معالجة حذف الطلب --
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete'])) {
-    if (isset($_POST['order_id'])) {
-        $order_id = (int)$_POST['order_id'];
-
-        // استخدام الاستعلامات المعدة للحماية
-        $stmt = $conn->prepare("DELETE FROM orders WHERE id = ?");
-        $stmt->bind_param('i', $order_id);
-
-        if ($stmt->execute()) {
-            $_SESSION['success'] = 'تم حذف الطلب بنجاح.';
-        } else {
-            $_SESSION['error'] = 'حدث خطأ أثناء حذف الطلب: ' . $stmt->error;
-        }
-        $stmt->close();
-    } else {
-        $_SESSION['error'] = 'معرّف الطلب غير موجود.';
-    }
-    header('Location: orders.php');
-    exit();
-}
-
-// 3. إعدادات الصفحة واسترجاع البيانات
-// =======================================
-$page_title = 'الطلبات';
-$breadcrumb = [
-    ['title' => 'لوحة التحكم', 'url' => 'dashboard.php'],
-    ['title' => 'الطلبات', 'url' => 'orders.php']
-];
-
-// استعلام لجلب الطلبات مع أسماء العملاء
-$query = "SELECT o.*, u.name as customer_name 
-          FROM orders o 
-          LEFT JOIN users u ON o.user_id = u.id 
-          ORDER BY o.id DESC";
-$result = mysqli_query($conn, $query);
-
-// التحقق من نجاح الاستعلام
-if (!$result) {
-    die("خطأ في الاستعلام: " . mysqli_error($conn));
-}
-
-$orders = mysqli_fetch_all($result, MYSQLI_ASSOC);
+require_once '../vendor/autoload.php';
 
 ?>
+
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars($page_title); ?></title>
-    <style>
-        :root {
-            --primary-color: #1DD1A1;
-            --secondary-color: #8B5CF6;
-            --accent-color: #3B82F6;
-            --main-bg: #F8FAFC;
-            --card-bg: #FFFFFF;
-            --text-primary: #2D3748;
-            --text-secondary: #718096;
-            --border-color: #E2E8F0;
-            --error-color: #E53E3E;
-            --success-color: #38A169;
-            --warning-color: #DD6B20;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-        }
-        *, *::before, *::after {
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'Cairo', sans-serif; /* يفضل استخدام خط عربي مناسب */
-            background-color: var(--main-bg);
-            color: var(--text-primary);
-            margin: 0;
-        }
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-        .breadcrumb {
-            color: var(--text-secondary);
-        }
-        .breadcrumb a {
-            color: var(--primary-color);
-            text-decoration: none;
-        }
-        .alert {
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            color: white;
-            display: flex;
-            align-items: center;
-        }
-        .alert-success { background-color: var(--success-color); }
-        .alert-danger { background-color: var(--error-color); }
-        .alert i { margin-left: 10px; }
-        .table-responsive {
-            overflow-x: auto; /* لتحسين العرض على الشاشات الصغيرة */
-            background-color: var(--card-bg);
-            box-shadow: var(--shadow);
-            border-radius: 8px;
-        }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            table-layout: fixed;
-        }
-        th, td {
-            padding: 12px 16px;
-            border-bottom: 1px solid var(--border-color);
-            text-align: center;
-            word-break: break-word;
-        }
-        th {
-            background-color: var(--primary-color);
-            color: #fff;
-            font-weight: 600;
-        }
-        tbody tr:nth-child(even) { background-color: #f9f9f9; }
-        tbody tr:hover { background-color: #4A5568; }
-        .action-buttons button {
-            background: transparent;
-            border: none;
-            cursor: pointer;
-            margin: 0 4px;
-            font-size: 16px;
-        }
-        .btn-edit { color: var(--accent-color); }
-        .btn-delete { color: var(--error-color); }
-        
-        /* Modal Styles */
-        .modal-content { border-radius: 12px; border: none; }
-        .modal-header { color: white; border-bottom: none; }
-        .modal-header.edit { background: linear-gradient(135deg, var(--accent-color), var(--secondary-color)); }
-        .modal-header.delete { background: linear-gradient(135deg, var(--error-color), #C53030); }
-        .modal-footer { border-top: none; }
-    </style>
-    <!-- يفضل إضافة رابط لمكتبة الأيقونات مثل Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <title>الطلبات</title>
+    <link rel="stylesheet" href="./css/orders.css">
+  
 </head>
+
 <body>
     <?php include './includes/header.php'; ?>
     <?php include './includes/sidebar.php'; ?>
 
-    <main class="content">
+    <div class="content">
+        <?php
+        $page_title = 'الطلبات';
+        $breadcrumb = [
+            ['title' => 'لوحة التحكم', 'url' => 'dashboard.php'],
+            ['title' => 'الطلبات', 'url' => 'orders.php']
+        ];
+        ?>
         <div class="container">
-            <!-- رأس الصفحة -->
-            <div class="page-header">
+            <div class="d-flex justify-content-between align-items-center mb-4">
                 <div>
-                    <h5><?php echo htmlspecialchars($page_title ); ?></h5>
-                    <nav class="breadcrumb">
-                        <?php foreach ($breadcrumb as $i => $item): ?>
-                            <?php if ($i > 0) echo ' &gt; '; ?>
-                            <?php if (!empty($item['url']) && $i < count($breadcrumb) - 1): ?>
-                                <a href="<?php echo $item['url']; ?>"><?php echo htmlspecialchars($item['title']); ?></a>
-                            <?php else: ?>
-                                <?php echo htmlspecialchars($item['title']); ?>
-                            <?php endif; ?>
-                        <?php endforeach; ?>
-                    </nav>
+                    <h5><?php echo $page_title; ?></h5>
+                    <small>
+                        <?php
+                        foreach ($breadcrumb as $i => $item) {
+                            if ($i > 0) echo ' &gt; ';
+                            if (!empty($item['url']) && $i < count($breadcrumb) - 1) {
+                                echo '<a href="' . $item['url'] . '" style="color: var(--primary-color); text-decoration: none;">' . $item['title'] . '</a>';
+                            } else {
+                                echo $item['title'];
+                            }
+                        }
+                        ?>
+                    </small>
                 </div>
             </div>
-
-            <!-- رسائل النجاح والخطأ -->
             <?php if (isset($_SESSION['success'])): ?>
-                <div class="alert alert-success">
-                    <i class="fa fa-check-circle"></i>
+                <div class="alert alert-success" style="background: var(--success-color); color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: none;">
+                    <i class="fa fa-check-circle me-2"></i>
                     <?php echo $_SESSION['success']; unset($_SESSION['success']); ?>
                 </div>
             <?php endif; ?>
             <?php if (isset($_SESSION['error'])): ?>
-                <div class="alert alert-danger">
-                    <i class="fa fa-exclamation-circle"></i>
+                <div class="alert alert-danger" style="background: var(--error-color); color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: none;">
+                    <i class="fa fa-exclamation-circle me-2"></i>
                     <?php echo $_SESSION['error']; unset($_SESSION['error']); ?>
                 </div>
             <?php endif; ?>
-
-            <!-- جدول الطلبات -->
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>رقم الطلب</th>
-                            <th>اسم العميل</th>
-                            <th>اسم المنتج</th>
-                            <th>الكمية</th>
-                            <th>السعر</th>
-                            <th>الحالة</th>
-                            <th>تاريخ الطلب</th>
-                            <th>الإجراءات</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php if (!empty($orders)): ?>
-                            <?php foreach ($orders as $order): ?>
-                                <tr>
-                                    <td><?php echo (int)$order['id']; ?></td>
-                                    <td><?php echo htmlspecialchars($order['customer_name'] ?? 'غير مسجل'); ?></td>
-                                    <td><?php echo htmlspecialchars($order['product_name']); ?></td>
-                                    <td><?php echo (int)$order['quantity']; ?></td>
-                                    <td><?php echo htmlspecialchars($order['price']); ?></td>
-                                    <td><?php echo htmlspecialchars($order['status']); ?></td>
-                                    <td><?php echo htmlspecialchars($order['order_date']); ?></td>
-                                    <td class="action-buttons">
-                                        <button class="btn-edit" title="تعديل الحالة"
-                                            data-bs-toggle="modal" data-bs-target="#editOrderModal"
-                                            data-order-id="<?php echo (int)$order['id']; ?>"
-                                            data-order-status="<?php echo htmlspecialchars($order['status']); ?>">
-                                            <i class="fa fa-edit"></i>
-                                        </button>
-                                        <button class="btn-delete" title="حذف"
-                                            data-bs-toggle="modal" data-bs-target="#deleteOrderModal"
-                                            data-order-id="<?php echo (int)$order['id']; ?>">
-                                            <i class="fa fa-trash"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-                        <?php else: ?>
-                            <tr><td colspan="8">لا توجد طلبات لعرضها حاليًا.</td></tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-            </div>
         </div>
-    </main>
+
+        <h1>الطلبات</h1>
+       <div class="orders-table">
+    <div class="container">
+        <table>
+            <thead>
+                <tr>
+                    <th>id</th>
+                    <th>اسم العميل</th>
+                    <th>البريد الإلكتروني</th>
+                    <th>المنتجات</th>
+                    <th>الإجمالي</th>
+                    <th>الحالة</th>
+                    <th>تاريخ الطلب</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php
+                $query = "SELECT o.*, u.name as customer_name, u.email as customer_email 
+                          FROM orders o 
+                          LEFT JOIN users u ON o.user_id = u.id 
+                          ORDER BY o.id DESC";
+                $result = mysqli_query($conn, $query);
+                $index = 1;
+                
+                if (mysqli_num_rows($result) > 0) {
+                    while ($order = mysqli_fetch_assoc($result)) {
+                        // FIX: Get product name directly from orders table
+                        $products = htmlspecialchars($order['product_name']) . ' (x' . (int)$order['quantity'] . ')';
+                        
+                        $order_date = !empty($order['order_date']) 
+                                    ? date('Y-m-d H:i', strtotime($order['order_date'])) 
+                                    : 'N/A';
+                        
+                        echo '<tr>';
+                        echo '<td>' . $index++ . '</td>';
+                        echo '<td>' . htmlspecialchars($order['customer_name']) . '</td>';
+                        echo '<td>' . htmlspecialchars($order['customer_email']) . '</td>';
+                        echo '<td>' . $products . '</td>'; 
+                        echo '<td>' . htmlspecialchars($order['total']) . '</td>';
+                        echo '<td>' . htmlspecialchars($order['status']) . '</td>';
+                        echo '<td>' . htmlspecialchars($order_date) . '</td>';
+                        echo '<td>' .
+                            '<div style="display:flex; justify-content:center;">' .
+                                '<button type="button" data-bs-toggle="modal" data-bs-target="#editOrderModal" onclick="openEditOrderModal(' . $order['id'] . ', ' . json_encode($order['status']) . ')" title="تعديل الحالة" style="background:transparent;border:none;cursor:pointer;color:#3B82F6;margin:0 2px;"><i class="fa fa-edit"></i></button>' .
+                                '<button type="button" data-bs-toggle="modal" data-bs-target="#deleteOrderModal" onclick="openDeleteOrderModal(' . $order['id'] . ')" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#E53E3E;margin:0 2px;"><i class="fa fa-trash"></i></button>' .
+                            '</div>' .
+                        '</td>';
+                        echo '</tr>';
+                    }
+                } else {
+                    echo '<tr><td colspan="8">لا يوجد طلبات</td></tr>';
+                }
+                ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+    </div>
 
     <!-- Edit Order Modal -->
     <div class="modal fade" id="editOrderModal" tabindex="-1" aria-labelledby="editOrderModalLabel" aria-hidden="true">
         <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header edit">
-                    <h5 class="modal-title" id="editOrderModalLabel"><i class="fa fa-edit me-2"></i>تعديل حالة الطلب</h5>
+            <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                <div class="modal-header" style="background: linear-gradient(135deg, var(--accent-color), var(--secondary-color)); color: white; border-bottom: none; border-radius: 12px 12px 0 0;">
+                    <h5 class="modal-title" id="editOrderModalLabel" style="font-weight: 600;">
+                        <i class="fa fa-edit me-2"></i>تعديل حالة الطلب
+                    </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form method="POST" action="orders.php">
-                    <div class="modal-body">
+                <div class="modal-body" style="padding: 30px;">
+                    <form method="POST" action="./process_orders/update.php">
                         <input type="hidden" id="edit_order_id" name="order_id">
                         <div class="form-group mb-3">
-                            <label for="edit_status" class="form-label">حالة الطلب</label>
-                            <select id="edit_status" name="status" class="form-control">
+                            <label for="edit_status" style="color: var(--text-primary); font-weight: 500; margin-bottom: 8px; display: block;">
+                                <i class="fa fa-info-circle me-2"></i>حالة الطلب
+                            </label>
+                            <select id="edit_status" name="status" class="form-control" style="width:100%;padding:12px 16px;border:2px solid var(--border-color);border-radius:8px;font-size:14px;">
                                 <option value="قيد المعالجة">قيد المعالجة</option>
                                 <option value="تم الشحن">تم الشحن</option>
                                 <option value="تم التسليم">تم التسليم</option>
                                 <option value="ملغي">ملغي</option>
                             </select>
                         </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
-                        <button type="submit" name="update" class="btn btn-primary">حفظ التعديلات</button>
-                    </div>
-                </form>
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" name="update" style="background: linear-gradient(135deg, var(--accent-color), var(--secondary-color)); color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 16px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);">
+                                <i class="fa fa-save me-2"></i>حفظ التعديلات
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
@@ -324,54 +175,60 @@ $orders = mysqli_fetch_all($result, MYSQLI_ASSOC);
     <!-- Delete Order Modal -->
     <div class="modal fade" id="deleteOrderModal" tabindex="-1" aria-labelledby="deleteOrderModalLabel" aria-hidden="true">
         <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header delete">
-                    <h5 class="modal-title" id="deleteOrderModalLabel"><i class="fa fa-exclamation-triangle me-2"></i>تأكيد الحذف</h5>
+            <div class="modal-content" style="border-radius: 12px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                <div class="modal-header" style="background: linear-gradient(135deg, var(--error-color), #C53030); color: white; border-bottom: none; border-radius: 12px 12px 0 0;">
+                    <h5 class="modal-title" id="deleteOrderModalLabel" style="font-weight: 600;">
+                        <i class="fa fa-exclamation-triangle me-2"></i>تأكيد حذف الطلب
+                    </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form method="POST" action="orders.php">
-                    <div class="modal-body text-center">
+                <div class="modal-body" style="padding: 30px; text-align: center;">
+                    <div style="margin-bottom: 20px;">
+                        <i class="fa fa-shopping-cart" style="font-size: 48px; color: var(--error-color); margin-bottom: 15px;"></i>
+                    </div>
+                    <h6 style="color: var(--text-primary); margin-bottom: 15px;">هل أنت متأكد من حذف هذا الطلب؟</h6>
+                    <p style="color: var(--warning-color); font-size: 14px; font-weight: 500;">
+                        <i class="fa fa-warning me-2"></i>هذا الإجراء لا يمكن التراجع عنه!
+                    </p>
+                </div>
+                <div class="modal-footer" style="border-top: none; padding: 20px 30px 30px; justify-content: center;">
+                    <form method="POST" action="./process_orders/delete.php" style="display: inline;">
                         <input type="hidden" id="delete_order_id" name="order_id">
-                        <p>هل أنت متأكد من رغبتك في حذف هذا الطلب؟</p>
-                        <small class="text-danger">هذا الإجراء لا يمكن التراجع عنه!</small>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
-                        <button type="submit" name="delete" class="btn btn-danger">تأكيد الحذف</button>
-                    </div>
-                </form>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="background: var(--text-secondary); color: white; padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer; margin-right: 10px; font-weight: 500; transition: background 0.3s;">
+                            <i class="fa fa-times me-2"></i>إلغاء
+                        </button>
+                        <button type="submit" name="delete" style="background: linear-gradient(135deg, var(--error-color), #C53030); color: white; padding: 12px 30px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 16px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(229, 62, 62, 0.3);">
+                            <i class="fa fa-trash me-2"></i>حذف الطلب
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
 
-    <?php include './includes/footer.php'; ?>
-    
-    <!-- افترض وجود Bootstrap JS هنا -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // تعبئة بيانات مودال التعديل
-        const editOrderModal = document.getElementById('editOrderModal' );
-        editOrderModal.addEventListener('show.bs.modal', function (event) {
-            const button = event.relatedTarget;
-            const orderId = button.getAttribute('data-order-id');
-            const orderStatus = button.getAttribute('data-order-status');
-            
-            const modalOrderIdInput = editOrderModal.querySelector('#edit_order_id');
-            const modalStatusSelect = editOrderModal.querySelector('#edit_status');
-
-            modalOrderIdInput.value = orderId;
-            modalStatusSelect.value = orderStatus;
+        function openEditOrderModal(orderId, status) {
+            document.getElementById('edit_order_id').value = orderId;
+            document.getElementById('edit_status').value = status;
+        }
+        
+        function openDeleteOrderModal(orderId) {
+            document.getElementById('delete_order_id').value = orderId;
+        }
+        
+        $('#searchInput').on('input', function() {
+            if($(this).val() === '') {
+                window.location = window.location.pathname;
+            }
         });
-
-        // تعبئة بيانات مودال الحذف
-        const deleteOrderModal = document.getElementById('deleteOrderModal');
-        deleteOrderModal.addEventListener('show.bs.modal', function (event) {
-            const button = event.relatedTarget;
-            const orderId = button.getAttribute('data-order-id');
-            
-            const modalOrderIdInput = deleteOrderModal.querySelector('#delete_order_id');
-            modalOrderIdInput.value = orderId;
+        $('#searchInput').on('keydown', function(e) {
+            if(e.key === 'Enter') {
+                $(this).closest('form').submit();
+            }
         });
     </script>
+
+    <?php include './includes/footer.php'; ?>
 </body>
+
 </html>
