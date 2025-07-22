@@ -121,7 +121,7 @@ $import_message = '';
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body" style="background:var(--card-bg);">
-                        <form method="post" action="" enctype="multipart/form-data" class="mt-3">
+                        <form method="post" action="./process_categories/import.php" enctype="multipart/form-data" class="mt-3">
                             <input type="hidden" name="import_categories" value="1">
                             <div class="mb-3">
                                 <label class="form-label">رفع ملف CSV</label>
@@ -172,10 +172,11 @@ $import_message = '';
                                 echo '</td>';
                                 echo '<td>' . htmlspecialchars($category['name']) . '</td>';
                                 echo '<td>' . htmlspecialchars($category['description']) . '</td>';
-                                echo '<td>' .
-                                    '<a href="edit_category_form.php?id=' . $category['id'] . '" class="btn btn-sm btn-primary me-1" title="تعديل"><i class="fa fa-edit"></i></a>' .
-                                    '<a href="#" class="btn btn-sm btn-danger" title="حذف"><i class="fa fa-trash"></i></a>' .
-                                    '</td>';
+                                <td>
+                                <a href="product_view.php?id=<?php echo $cat['id']; ?>" class="btn btn-info btn-sm me-2" title="عرض المنتج" style="background:transparent;border:none;cursor:pointer;color:#2563EB;margin:0 2px;"><i class="fa fa-eye"></i></a>
+                                <button class="btn btn-warning btn-sm me-2" data-bs-toggle="modal" data-bs-target="#editModal<?php echo $cat['id']; ?>" title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#F59E42;margin:0 2px;"><i class="fa fa-edit"></i></button>
+                                <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal<?php echo $cat['id']; ?>" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#EF4444;margin:0 2px;"><i class="fa fa-trash"></i></button>
+                            </td>
                                 echo '</tr>';
                             }
                         } else {
