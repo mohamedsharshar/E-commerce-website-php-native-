@@ -172,11 +172,11 @@ $import_message = '';
                                 echo '</td>';
                                 echo '<td>' . htmlspecialchars($category['name']) . '</td>';
                                 echo '<td>' . htmlspecialchars($category['description']) . '</td>';
-                                <td>
-                                <a href="product_view.php?id=<?php echo $cat['id']; ?>" class="btn btn-info btn-sm me-2" title="عرض المنتج" style="background:transparent;border:none;cursor:pointer;color:#2563EB;margin:0 2px;"><i class="fa fa-eye"></i></a>
-                                <button class="btn btn-warning btn-sm me-2" data-bs-toggle="modal" data-bs-target="#editModal<?php echo $cat['id']; ?>" title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#F59E42;margin:0 2px;"><i class="fa fa-edit"></i></button>
-                                <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal<?php echo $cat['id']; ?>" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#EF4444;margin:0 2px;"><i class="fa fa-trash"></i></button>
-                            </td>
+                                echo '<td>';
+                                echo '<a href="category_view.php?id=' . $category['id'] . '" class="btn btn-info btn-sm me-2" title="عرض التصنيف" style="background:transparent;border:none;cursor:pointer;color:#2563EB;margin:0 2px;"><i class="fa fa-eye"></i></a>';
+                                echo '<button class="btn btn-warning btn-sm me-2" data-bs-toggle="modal" data-bs-target="#editModal' . $category['id'] . '" title="تعديل" style="background:transparent;border:none;cursor:pointer;color:#F59E42;margin:0 2px;"><i class="fa fa-edit"></i></button>';
+                                echo '<button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal' . $category['id'] . '" title="حذف" style="background:transparent;border:none;cursor:pointer;color:#EF4444;margin:0 2px;"><i class="fa fa-trash"></i></button>';
+                                echo '</td>';
                                 echo '</tr>';
                             }
                         } else {
