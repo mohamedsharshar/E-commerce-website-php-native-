@@ -121,7 +121,7 @@ $import_message = '';
                         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body" style="background:var(--card-bg);">
-                        <form method="post" action="" enctype="multipart/form-data" class="mt-3">
+                        <form method="post" action="./process_categories/import.php" enctype="multipart/form-data" class="mt-3">
                             <input type="hidden" name="import_categories" value="1">
                             <div class="mb-3">
                                 <label class="form-label">رفع ملف CSV</label>
@@ -160,36 +160,152 @@ $import_message = '';
                         $index = 1;
                         if (mysqli_num_rows($result) > 0) {
                             while ($category = mysqli_fetch_assoc($result)) {
-                                echo '<tr>';
-                                echo '<td>' . $index++ . '</td>';
-                                echo '<td>';
-                                $img_path = 'uploads/categories/' . $category['images'];
-                                if (!empty($category['images']) && file_exists($img_path)) {
-                                    echo '<img src="' . $img_path . '" alt="' . htmlspecialchars($category['name']) . '" style="width:60px;height:60px;object-fit:cover;border-radius:8px;">';
-                                } else {
-                                    echo '<span style="color:#aaa;">بدون صورة</span>';
-                                }
-                                echo '</td>';
-                                echo '<td>' . htmlspecialchars($category['name']) . '</td>';
-                                echo '<td>' . htmlspecialchars($category['description']) . '</td>';
-                                echo '<td>' .
-                                    '<a href="edit_category_form.php?id=' . $category['id'] . '" class="btn btn-sm btn-primary me-1" title="تعديل"><i class="fa fa-edit"></i></a>' .
-                                    '<a href="#" class="btn btn-sm btn-danger" title="حذف"><i class="fa fa-trash"></i></a>' .
-                                    '</td>';
-                                echo '</tr>';
+                        ?>
+                                <tr>
+                                    <td><?= $index++ ?></td>
+                                    <td>
+                                        <?php
+                                        $img_path = 'uploads/categories/' . $category['images'];
+                                        if (!empty($category['images']) && file_exists($img_path)) {
+                                            echo '<img src="' . $img_path . '" alt="' . htmlspecialchars($category['name']) . '" style="width:60px;height:60px;object-fit:cover;border-radius:8px;">';
+                                        } else {
+                                            echo '<span style="color:#aaa;">بدون صورة</span>';
+                                        }
+                                        ?>
+                                    </td>
+                                    <td><?= htmlspecialchars($category['name']) ?></td>
+                                    <td><?= htmlspecialchars($category['description']) ?></td>
+                                    <td>
+                                        <a href="category_view.php?id=<?= $category['id'] ?>" class="btn btn-info btn-sm me-2"><i class="fa fa-eye"></i></a>
+                                        <button class="btn btn-warning btn-sm me-2" data-bs-toggle="modal" data-bs-target="#editModal<?= $category['id'] ?>"><i class="fa fa-edit"></i></button>
+                                        <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal<?= $category['id'] ?>"><i class="fa fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                        <?php
                             }
                         } else {
-                            echo '<tr><td colspan="4">لا يوجد تصنيفات</td></tr>';
+                            echo '<tr><td colspan="5">لا يوجد تصنيفات</td></tr>';
                         }
                         ?>
                     </tbody>
+
                 </table>
             </div>
         </div>
     </div>
 
+<!-- Delete All Categories Modal -->
+<div class="modal fade" id="deleteAllCategoriesModal" tabindex="-1" aria-labelledby="deleteAllCategoriesModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: 14px; box-shadow: var(--shadow, 0 4px 6px -1px rgba(0,0,0,0.1));">
+            <div class="modal-header" style="background: linear-gradient(135deg, var(--error-color), #C53030); color: white; border-bottom: none; border-radius: 14px 14px 0 0;">
+                <h5 class="modal-title" id="deleteAllCategoriesModalLabel"><i class="fa fa-trash me-2"></i>تأكيد حذف كل التصنيفات</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+            </div>
+            <div class="modal-body text-center" style="padding: 30px;">
+                <div style="margin-bottom: 20px;">
+                    <i class="fa fa-trash" style="font-size: 48px; color: var(--error-color); margin-bottom: 15px;"></i>
+                </div>
+                <h6 style="color: var(--text-primary); margin-bottom: 15px;">هل أنت متأكد أنك تريد حذف جميع التصنيفات؟</h6>
+                <p style="color: var(--text-secondary); margin-bottom: 20px;">سيتم حذف جميع التصنيفات بشكل نهائي ولا يمكن التراجع عن هذا الإجراء.</p>
+                <p style="color: var(--warning-color); font-size: 14px; font-weight: 500;"><i class="fa fa-warning me-2"></i>هذا الإجراء لا يمكن التراجع عنه!</p>
+            </div>
+            <div class="modal-footer" style="border-top: none; padding: 20px 30px 30px; justify-content: center;">
+                <form method="POST" action="./process_categories/deleteall.php">
+                    <input type="hidden" name="delete_all_categories" value="1">
+                    <button type="submit" class="btn btn-danger me-2">تأكيد حذف الكل</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                </form>
 
+            </div>
+        </div>
+    </div>
+</div>
+<?php
+if (mysqli_num_rows($result) > 0) {
+    mysqli_data_seek($result, 0); // Reset result pointer to the beginning
+    while ($category = mysqli_fetch_assoc($result)) {
+?>
+        <!-- Edit Category Modal -->
+        <div class="modal fade" id="editModal<?php echo $category['id']; ?>" tabindex="-1" aria-labelledby="editModalLabel<?php echo $category['id']; ?>" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content" style="border-radius: 14px; box-shadow: var(--shadow, 0 4px 6px -1px rgba(0,0,0,0.1));">
+                    <div class="modal-header" style="background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); color: white; border-bottom: none; border-radius: 14px 14px 0 0;">
+                        <h5 class="modal-title" id="editModalLabel<?php echo $category['id']; ?>"><i class="fa fa-edit me-2"></i>تعديل تصنيف</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                    </div>
+                    <div class="modal-body" style="padding: 36px;">
+                        <form method="POST" action="./process_categories/update.php" enctype="multipart/form-data">
+                            <input type="hidden" name="id" value="<?php echo $category['id']; ?>">
+                            <div class="mb-3">
+                                <label class="form-label">اسم التصنيف <span class="text-danger">*</span></label>
+                                <input type="text" name="name" class="form-control" value="<?php echo htmlspecialchars($category['name']); ?>" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">الوصف <span class="text-danger">*</span></label>
+                                <textarea name="description" class="form-control" required><?php echo htmlspecialchars($category['description']); ?></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">صورة التصنيف الحالية</label><br>
+                                <?php
+                                $img_path = 'uploads/categories/' . $category['images'];
+                                if (!empty($category['images']) && file_exists($img_path)) {
+                                    echo '<img src="' . $img_path . '" alt="' . htmlspecialchars($category['name']) . '" style="width:100px;height:100px;object-fit:cover;border-radius:8px;margin-bottom:10px;">';
+                                } else {
+                                    echo '<span style="color:#aaa;">لا توجد صورة حالية</span>';
+                                }
+                                ?>
+                                <input type="file" name="image" class="form-control" accept="image/*">
+                                <small class="form-text text-muted">اترك فارغًا للإبقاء على الصورة الحالية.</small>
+                            </div>
+                            <div class="d-flex justify-content-end mt-4">
+                                <button type="submit" class="btn btn-primary px-4">حفظ التعديلات</button>
+                                <button type="button" class="btn btn-secondary ms-2" data-bs-dismiss="modal">إلغاء</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
 
+        <!-- Delete Category Modal -->
+        <div class="modal fade" id="deleteModal<?php echo $category['id']; ?>" tabindex="-1" aria-labelledby="deleteModalLabel<?php echo $category['id']; ?>" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content" style="border-radius: 14px; box-shadow: var(--shadow, 0 4px 6px -1px rgba(0,0,0,0.1));">
+                    <div class="modal-header" style="background: linear-gradient(135deg, var(--error-color), #C53030); color: white; border-bottom: none; border-radius: 14px 14px 0 0;">
+                        <h5 class="modal-title" id="deleteModalLabel<?php echo $category['id']; ?>"><i class="fa fa-trash me-2"></i>تأكيد حذف التصنيف</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+                    </div>
+                    <div class="modal-body text-center" style="padding: 30px;">
+                        <div style="margin-bottom: 20px;">
+                            <i class="fa fa-trash" style="font-size: 48px; color: var(--error-color); margin-bottom: 15px;"></i>
+                        </div>
+                        <h6 style="color: var(--text-primary); margin-bottom: 15px;">هل أنت متأكد من حذف التصنيف التالي؟</h6>
+                        <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                            سيتم حذف التصنيف: <strong style="color: var(--text-primary);"><?php echo htmlspecialchars($category['name']); ?></strong>
+                        </p>
+                        <p style="color: var(--warning-color); font-size: 14px; font-weight: 500;">
+                            <i class="fa fa-warning me-2"></i>هذا الإجراء لا يمكن التراجع عنه!
+                        </p>
+                    </div>
+                    <div class="modal-footer" style="border-top: none; padding: 20px 30px 30px; justify-content: center;">
+                        <form method="POST" action="./process_categories/delete.php">
+                            <input type="hidden" name="id" value="<?php echo $category['id']; ?>">
+
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                            <button type="submit" name="delete" class="btn btn-danger">تأكيد الحذف</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+<?php
+    }
+}
+?>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
     <script>
         $(document).ready(function() {
             function applyCustomTableDark() {
@@ -245,8 +361,13 @@ $import_message = '';
         });
     </script>
 
+
     <?php include './includes/footer.php'; ?>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
 </body>
 
 </html>
+
+
+
+
