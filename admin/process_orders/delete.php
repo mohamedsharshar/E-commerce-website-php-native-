@@ -16,13 +16,19 @@ session_name('admin_session');
 session_start();
 
 if (!isset($_SESSION['admin'])) {
-    header('Location: login.php');
+    header('Location: ../login.php');
     exit();
 }
 
-require_once '../config.php';
+require_once '../../config.php';
 
-if (isset($_POST['delete'])) {
+if (isset($_POST['delete']) && isset($_POST['order_id'])) {
+    if (empty($_POST['order_id'])) {
+        $_SESSION['error'] = 'معرف الطلب غير موجود.';
+        header('Location: ../orders.php');
+        exit();
+    }
+    
     $order_id = (int)$_POST['order_id'];
 
     // First, delete related order items
@@ -30,7 +36,7 @@ if (isset($_POST['delete'])) {
     $stmt->bind_param('i', $order_id);
     if (!$stmt->execute()) {
         $_SESSION['error'] = 'حدث خطأ أثناء حذف المنتجات المتعلقة بالطلب: ' . $stmt->error;
-        header('Location: orders.php');
+        header('Location: ../orders.php');
         exit();
     }
     $stmt->close();
@@ -46,9 +52,10 @@ if (isset($_POST['delete'])) {
     }
     $stmt->close();
 } else {
-    $_SESSION['error'] = 'طلب غير صالح.';
+    $_SESSION['error'] = 'طلب غير صالح أو بيانات ناقصة.';
 }
 
-header('Location: orders.php');
+header('Location: ../orders.php');
 exit();
 ?>
+

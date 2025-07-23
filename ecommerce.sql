@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Jul 22, 2025 at 08:21 PM
+-- Generation Time: Jul 22, 2025 at 08:53 PM
 -- Server version: 8.4.3
 -- PHP Version: 8.3.16
 
@@ -190,7 +190,10 @@ CREATE TABLE `orders` (
 --
 
 INSERT INTO `orders` (`id`, `user_id`, `product_name`, `quantity`, `price`, `status`, `total`, `order_date`) VALUES
-(5, 1, 'منتج تجريبي', 2, 250.00, 'تم التسليم', 500.00, '2025-07-13 15:12:00');
+(5, 1, 'منتج تجريبي', 2, 250.00, 'تم التسليم', 500.00, '2025-07-13 15:12:00'),
+(6, 1, 'Samsung Galaxy S21', 2, 799.00, 'قيد المعالجة', 1598.00, '2025-07-21 10:30:00'),
+(7, 2, 'Sony WH-1000XM4', 1, 349.99, 'جديد', 349.99, '2025-07-21 11:45:00'),
+(8, 3, 'LG OLED TV', 1, 1299.50, 'تم الشحن', 1299.50, '2025-07-21 14:20:00');
 
 -- --------------------------------------------------------
 
@@ -205,6 +208,16 @@ CREATE TABLE `order_items` (
   `quantity` int DEFAULT '1',
   `price` decimal(10,2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `order_items`
+--
+
+INSERT INTO `order_items` (`id`, `order_id`, `product_id`, `quantity`, `price`) VALUES
+(26, 5, 5, 2, 799.00),
+(27, 5, 5, 1, 349.99),
+(28, 6, 6, 1, 1299.50),
+(29, 7, 7, 1, 699.00);
 
 -- --------------------------------------------------------
 
@@ -229,9 +242,9 @@ CREATE TABLE `products` (
 --
 
 INSERT INTO `products` (`id`, `name`, `description`, `price`, `quantity`, `images`, `category_id`, `brand_id`, `created_at`) VALUES
-(1487, 'iPhone X', 'هاتف iPhone X بشاشة OLED وكاميرا مزدوجة', 999.99, 50, 'iphone_x.jpg', NULL, NULL, '2025-07-22 10:18:39'),
-(1488, 'Sony WH-1000XM4', 'سماعات رأس لاسلكية بعزل الضوضاء من سوني', 349.99, 30, 'sony_wh1000xm4.jpg', NULL, 2, '2025-07-22 10:18:39'),
-(1489, 'Samsung Galaxy S21', 'هاتف Samsung Galaxy S21 بأداء فائق وكاميرات متطورة', 799.00, 40, 'galaxy_s21.jpg', NULL, 4, '2025-07-22 10:18:39'),
+(5, 'iPhone X', 'هاتف iPhone X بشاشة OLED وكاميرا مزدوجة', 999.99, 50, 'iphone_x.jpg', NULL, NULL, '2025-07-22 10:18:39'),
+(6, 'Sony WH-1000XM4', 'سماعات رأس لاسلكية بعزل الضوضاء من سوني', 349.99, 30, 'sony_wh1000xm4.jpg', NULL, 2, '2025-07-22 10:18:39'),
+(7, 'Samsung Galaxy S21', 'هاتف Samsung Galaxy S21 بأداء فائق وكاميرات متطورة', 799.00, 40, 'galaxy_s21.jpg', NULL, 4, '2025-07-22 10:18:39'),
 (1490, 'LG OLED TV', 'تلفاز OLED بتقنية 4K من LG', 1299.50, 20, 'lg_oled_tv.jpg', NULL, 5, '2025-07-22 10:18:39'),
 (1491, 'Microsoft Surface Pro', 'جهاز لوحي Surface Pro من Microsoft مع لوحة مفاتيح', 1199.00, 15, 'surface_pro.jpg', NULL, 6, '2025-07-22 10:18:39'),
 (1492, 'Huawei P30', 'هاتف Huawei P30 مع كاميرا Leica ثلاثية', 599.99, 25, 'huawei_p30.jpg', NULL, 7, '2025-07-22 10:18:39'),
@@ -437,13 +450,13 @@ ALTER TABLE `notifications`
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- AUTO_INCREMENT for table `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=30;
 
 --
 -- AUTO_INCREMENT for table `products`

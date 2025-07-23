@@ -16,15 +16,21 @@ session_name('admin_session');
 session_start();
 
 if (!isset($_SESSION['admin'])) {
-    header('Location: login.php');
+    header('Location: ../login.php');
     exit();
 }
 
-require_once '../config.php';
+require_once '../../config.php';
 
-if (isset($_POST['update'])) {
+if (isset($_POST['update']) && isset($_POST['order_id']) && isset($_POST['status'])) {
     $order_id = (int)$_POST['order_id'];
-    $status = $_POST['status'];
+    $status = trim($_POST['status']);
+    
+    if (empty($status)) {
+        $_SESSION['error'] = 'يجب اختيار حالة للطلب.';
+        header('Location: ../orders.php');
+        exit();
+    }
 
     $stmt = $conn->prepare("UPDATE orders SET status = ? WHERE id = ?");
     $stmt->bind_param('si', $status, $order_id);
@@ -36,7 +42,7 @@ if (isset($_POST['update'])) {
     }
     $stmt->close();
 } else {
-    $_SESSION['error'] = 'طلب غير صالح.';
+    $_SESSION['error'] = 'طلب غير صالح أو بيانات ناقصة.';
 }
 
 header('Location: ../orders.php');

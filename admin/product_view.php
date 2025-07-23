@@ -15,11 +15,7 @@ if (!isset($_SESSION['admin'])) {
     header('location:login.php');
     exit();
 }
-session_start();
-if (!isset($_SESSION['admin'])) {
-    header('Location: login.php');
-    exit();
-}
+
 require_once '../config.php';
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
