@@ -96,7 +96,6 @@ require_once '../vendor/autoload.php';
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <small><a href="dashboard.php" style="color: var(--primary-color); text-decoration:none;">لوحة التحكم</a> &gt; الطلبات</small>
                 <div class='main_process'>
-                    <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#importOrdersModal" >استيراد طلبات</button>
                     <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteAllOrdersModal"><i class="fa fa-trash me-2"></i>مسح كل الطلبات</button>
                 </div>
             </div>
@@ -272,32 +271,6 @@ require_once '../vendor/autoload.php';
     </div>
 
    
-
-    <!-- Import Orders Modal -->
-    <div class="modal fade" id="importOrdersModal" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content" style="border-radius:12px;overflow:hidden;">
-                <div class="modal-header" style="background:linear-gradient(135deg,var(--primary-color),var(--accent-color));color:white;">
-                    <h5 class="modal-title"><i class="fa fa-upload me-2"></i>استيراد طلبات دفعة واحدة</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body" style="background:var(--card-bg);">
-                    <form method="post" action="./process_orders/import.php" enctype="multipart/form-data" class="mt-3">
-                        <input type="hidden" name="import_orders" value="1">
-                        <div class="mb-3">
-                            <label class="form-label">رفع ملف CSV أو Excel</label>
-                            <input type="file" class="form-control" name="orders_file" accept=".csv,.xlsx,.xls">
-                        </div>
-                        <button type="submit" class="btn btn-primary w-100">استيراد الطلبات</button>
-                    </form>
-                    <div class="mt-3 text-muted" style="font-size:0.95rem;">
-                        <b>ملاحظة:</b> يدعم الاستيراد من ملفات CSV أو Excel.
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
     <!-- Delete All Orders Modal -->
     <div class="modal fade" id="deleteAllOrdersModal" tabindex="-1" aria-labelledby="deleteAllOrdersModalLabel" aria-hidden="true">
       <div class="modal-dialog">
