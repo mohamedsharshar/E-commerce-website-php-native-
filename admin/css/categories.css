@@ -71,3 +71,14 @@ h1 {
     background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
     border: none;
 }
+.category-img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+.category-img:hover {
+    transform: scale(1.05);
+    transition: transform 0.2s ease-in-out;
+}

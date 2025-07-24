@@ -58,6 +58,10 @@ require_once '../vendor/autoload.php';
   .pagination .page-link {
     border-radius: 8px !important;
   }
+   .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            border: none;
+        }
     </style>
 </head>
 

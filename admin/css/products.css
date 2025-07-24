@@ -80,23 +80,27 @@
     border: none;
     color: white;
 }
+
 body {
     background: var(--main-bg, #F8FAFC);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
 }
+
 .main-center {
     flex: 1 1 auto;
     display: flex;
     align-items: center;
     justify-content: center;
 }
+
 .form-container {
     max-width: 650px;
     background: var(--card-bg, #fff);
     border-radius: 14px;
-    box-shadow: var(--shadow, 0 4px 6px -1px rgba(0,0,0,0.1));
+    box-shadow: var(--shadow, 0 4px 6px -1px rgba(0, 0, 0, 0.1));
     padding: 36px;
     margin: 0;
 }
+

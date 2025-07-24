@@ -34,6 +34,7 @@ $import_message = '';
         .search input::placeholder {
             color: #fff !important;
         }
+        
     </style>
 </head>
 
@@ -195,7 +196,7 @@ $import_message = '';
                                         <?php
                                         $img_path = 'uploads/categories/' . $category['images'];
                                         if (!empty($category['images']) && file_exists($img_path)) {
-                                            echo '<img src="' . $img_path . '" alt="' . htmlspecialchars($category['name']) . '" style="width:60px;height:60px;object-fit:cover;border-radius:8px;">';
+                                            echo '<img class="category-img" src="' . $img_path . '" alt="' . htmlspecialchars($category['name']) . '">';
                                         } else {
                                             echo '<span style="color:#aaa;">بدون صورة</span>';
                                         }

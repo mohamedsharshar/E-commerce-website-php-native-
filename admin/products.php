@@ -78,6 +78,20 @@ $offset = ($page - 1) * $per_page;
   .search input::placeholder {
     color: #fff !important;
 }
+.product-img {
+    cursor: pointer;
+    transition: transform 0.2s ease-in-out;
+    transform-origin: center;
+    display: inline-block;
+    overflow: hidden;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.product-img:hover {
+    transform: scale(1.05);
+}
 </style>
     
 </head>
@@ -171,7 +185,7 @@ $offset = ($page - 1) * $per_page;
                                 <td><?php echo htmlspecialchars($prod['brand_name'] ?: '-'); ?></td>
                                 <td>
                                     <?php if (!empty($prod['images'])): ?>
-                                        <img src="uploads/products/<?php echo htmlspecialchars($prod['images']); ?>" width="60" style="height:60px;object-fit:cover;border-radius:8px;" alt="<?php echo htmlspecialchars($prod['name']); ?>">
+                                        <img class="product-img" src="uploads/products/<?php echo htmlspecialchars($prod['images']); ?>" width="60" style="" alt="<?php echo htmlspecialchars($prod['name']); ?>">
                                     <?php else: ?>
                                         <!-- لا تعرض أي صورة أو SVG أو نص، فقط اترك العمود فارغًا أو ضع alt نصي إذا رغبت -->
                                     <?php endif; ?>
