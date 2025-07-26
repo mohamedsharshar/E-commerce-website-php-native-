@@ -1,0 +1,112 @@
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    --primary-color: #667eea;
+    --secondary-color: #764ba2;
+    --accent-color: #f093fb;
+    --success-color: #4facfe;
+    --warning-color: #43e97b;
+    --text-primary: #2d3748;
+    --text-secondary: #718096;
+    --bg-primary: #f7fafc;
+    --bg-secondary: #ffffff;
+    --border-color: #e2e8f0;
+    --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+
+    /* Dark mode variables */
+    --bg-primary-dark: #1a202c;
+    --bg-secondary-dark: #2d3748;
+    --text-primary-dark: #e2e8f0;
+    --text-secondary-dark: #a0aec0;
+    --border-color-dark: #4a5568;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 40px 20px;
+}
+
+/* Dark mode styles */
+body.dark-mode {
+    background: var(--bg-primary-dark);
+    color: var(--text-primary-dark);
+}
+
+body.dark-mode .controls {
+    background: var(--bg-secondary-dark);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.7), 0 2px 4px -1px rgba(0, 0, 0, 0.6);
+}
+
+body.dark-mode .category-btn {
+    background: var(--bg-secondary-dark);
+    color: var(--text-secondary-dark);
+    border-color: var(--border-color-dark);
+}
+
+body.dark-mode .category-btn.active {
+    background: var(--primary-gradient);
+    color: white;
+    border-color: transparent;
+    box-shadow: var(--shadow-md);
+}
+
+body.dark-mode .faq-item {
+    background: var(--bg-secondary-dark);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.7), 0 2px 4px -1px rgba(0, 0, 0, 0.6);
+}
+
+body.dark-mode .faq-question {
+    border-bottom-color: rgba(255, 255, 255, 0.2);
+}
+
+body.dark-mode .faq-question:hover {
+    background: var(--primary-gradient);
+    color: white;
+}
+
+body.dark-mode .faq-question.active {
+    background: var(--primary-gradient);
+    color: white;
+    border-bottom-color: rgba(255, 255, 255, 0.2);
+}
+
+body.dark-mode .question-category {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+body.dark-mode .answer-content {
+    background: #2d3748;
+    border-right-color: var(--primary-color);
+}
+
+body.dark-mode .no-results {
+    background: var(--bg-secondary-dark);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.7), 0 2px 4px -1px rgba(0, 0, 0, 0.6);
+    color: var(--text-primary-dark);
+}
+
+body.dark-mode .support-section {
+    background: var(--primary-gradient);
+    box-shadow: var(--shadow-xl);
+    color: white;
+}
+
+body.dark-mode .support-btn {
+    background: white;
+    color: var(--primary-color);
+}
