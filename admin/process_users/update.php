@@ -1,6 +1,10 @@
 <?php 
-require_once '../config.php';
-// إعدادات الكوكيز للسيشن
+// Display errors for debugging
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
+// Session cookie settings
 $cookieParams = session_get_cookie_params();
 session_set_cookie_params([
     'lifetime' => $cookieParams['lifetime'],
@@ -13,10 +17,14 @@ session_set_cookie_params([
 session_name('admin_session');
 session_start();
 
+// Check admin session
 if (!isset($_SESSION['admin'])) {
-    header('location:login.php');
+    header('Location: ../login.php');
     exit();
 }
+
+require_once '../../config.php';
+require_once '../../vendor/autoload.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update'])) {
     // Validate and sanitize input data
@@ -30,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update'])) {
     $check_user = mysqli_query($conn, "SELECT id FROM users WHERE id = $user_id");
     if (mysqli_num_rows($check_user) == 0) {
         $_SESSION['error'] = "المستخدم غير موجود.";
-        header('location:users.php');
+        header('location:../users.php');
         exit();
     }
     
@@ -38,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update'])) {
     $check_email = mysqli_query($conn, "SELECT id FROM users WHERE email = '$email' AND id != $user_id");
     if (mysqli_num_rows($check_email) > 0) {
         $_SESSION['error'] = "البريد الإلكتروني مسجل مسبقاً لمستخدم آخر.";
-        header('location:users.php');
+        header('location:../users.php');
         exit();
     }
     
@@ -46,13 +54,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update'])) {
     if (!empty($password)) {
         if (strlen($password) < 6) {
             $_SESSION['error'] = "كلمة المرور يجب أن تكون 6 أحرف على الأقل.";
-            header('location:users.php');
+            header('location:../users.php');
             exit();
         }
         
         if ($password !== $confirm_password) {
             $_SESSION['error'] = "كلمة المرور وتأكيدها غير متطابقين.";
-            header('location:users.php');
+            header('location:../users.php');
             exit();
         }
         
@@ -72,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update'])) {
         $_SESSION['error'] = "حدث خطأ أثناء تحديث بيانات المستخدم: " . mysqli_error($conn);
     }
 
-    header('location:users.php');
+    header('location:../users.php');
     exit();
 }
 ?> 

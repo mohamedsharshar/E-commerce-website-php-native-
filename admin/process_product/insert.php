@@ -14,7 +14,7 @@ session_set_cookie_params([
 session_name('admin_session');
 session_start();
 if (!isset($_SESSION['admin'])) {
-    header('Location: login.php');
+    header('Location: ../login.php');
     exit();
 }
 require_once '../../config.php';
