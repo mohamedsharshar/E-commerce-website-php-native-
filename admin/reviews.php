@@ -72,8 +72,8 @@ if (isset($_POST['delete_review'])) {
                     <h5>التقييمات</h5>
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb" style="margin-bottom: 0;">
-                            <li class="breadcrumb-item"><a href="dashboard.php">لوحة التحكم</a></li>
-                            <li class="breadcrumb-item active" aria-current="page">التقييمات</li>
+                            <li class="breadcrumb-item"><a href="dashboard.php">لوحة التحكم  </a></li>
+                            <li class="breadcrumb-item active" aria-current="page"> > التقييمات </li>
                         </ol>
                     </nav>
                 </div>
