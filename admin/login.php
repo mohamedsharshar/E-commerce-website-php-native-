@@ -732,7 +732,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <div class="form-footer">
             <i class="fas fa-shield-alt" style="color: var(--success-color);"></i>
-            <span>محمي بأمان عالي &copy; <?php echo date('Y'); ?></span>
+            <span>حقوق النشر &copy; <?php echo date('Y'); ?></span>
         </div>
     </div>
 

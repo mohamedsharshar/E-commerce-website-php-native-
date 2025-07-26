@@ -123,6 +123,12 @@
         .theme-toggle i.fa-sun {
             color: #FCD34D;
         }
+        
+
+        .theme-toggle i.fa-sun {
+            color: var(--primary-color);
+        }
+
         .theme-toggle i.fa-moon {
             color: var(--primary-color);
         }
