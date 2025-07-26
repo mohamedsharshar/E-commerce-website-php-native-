@@ -25,7 +25,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if (mysqli_num_rows($result) === 1) {
         $admin = mysqli_fetch_assoc($result);
 
-        if (password_verify($password, $admin['password'])) {
+        if ($admin['is_active'] != 1) {
+            $error = "حساب الأدمن غير مفعل. يرجى الاتصال بالسوبر أدمن.";
+        } elseif (password_verify($password, $admin['password'])) {
             session_regenerate_id(true);
             $_SESSION['admin'] = $admin['email'];
             $_SESSION['role'] = $admin['role'];
