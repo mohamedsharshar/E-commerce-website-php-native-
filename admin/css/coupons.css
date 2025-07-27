@@ -68,6 +68,6 @@ h1 {
     font-size: 28px;
 }
 .btn-primary {
-    background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+    background: linear-gradient(135deg, var(--accent-color), var(--secondary-color));
     border: none;
 }

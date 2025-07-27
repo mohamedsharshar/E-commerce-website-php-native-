@@ -38,8 +38,8 @@ $import_message = '';
         border: none;
     }
 
-    .search input::placeholder {
-        color: #fff !important;
+   body.dark-mode .search input::placeholder {
+      color: #fff;
     }
 </style>
 <?php include './includes/header.php'; ?>
@@ -50,7 +50,7 @@ $import_message = '';
         <div class="search d-flex justify-content-between align-items-center mb-3 gap-2 ">
             <form method="get" action="" class="d-flex w-100 gap-2" style="flex-wrap:nowrap;">
                 <div class="input-group position-relative" style="flex:1;">
-                    <input type="search" name="search" id="searchInput" class="form-control" placeholder="ابحث عن مركات مختلفه" value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>" style="padding-right:2.5rem;background: linear-gradient(135deg, var(--primary-color), var(--accent-color));">
+                    <input type="search" name="search" id="searchInput" class="form-control" placeholder="ابحث عن مركات مختلفه" value="<?php echo isset($_GET['search']) ? htmlspecialchars($_GET['search']) : ''; ?>" style="padding-right:2.5rem;">
                 </div>
                 <button class="btn btn-primary" type="submit">ابحث</button>
             </form>

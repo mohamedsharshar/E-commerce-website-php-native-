@@ -31,9 +31,9 @@ $import_message = '';
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="./css/categories.css">
     <style>
-        .search input::placeholder {
-            color: #fff !important;
-        }
+     body.dark-mode .search input::placeholder {
+      color: #fff;
+    }
         
     </style>
 </head>

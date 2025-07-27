@@ -61,8 +61,8 @@ $current_admin_role = $_SESSION['admin']['role'];
         border: none;
     }
 
-    .search input::placeholder {
-        color: #fff;
+  body.dark-mode .search input::placeholder {
+      color: #fff;
     }
 </style>
 </head>

@@ -35,9 +35,9 @@ require_once '../config.php';
             background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
             border: none;
         }
-        .search input::placeholder {
-            color: #fff;
-        }
+      body.dark-mode .search input::placeholder {
+      color: #fff;
+    }
     </style>
 </head>
 
