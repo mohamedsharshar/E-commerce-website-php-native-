@@ -16,7 +16,7 @@ if (!isset($_SESSION['admin'])) {
     exit();
 }
 
-require_once '../config.php'; // تأكد من أن المسار صحيح لملف config.php
+require_once '../config.php'; 
 
 // حذف تقييم
 if (isset($_POST['delete_review'])) {
