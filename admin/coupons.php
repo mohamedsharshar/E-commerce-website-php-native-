@@ -177,6 +177,11 @@ include 'includes/sidebar.php';
                             } else {
                                 echo '<span class="badge bg-secondary">غير قابل للتفعيل</span>';
                             }
+                            // زر التجديد (يظهر فقط إذا الكوبون منتهي)
+if ($is_expired) {
+    echo '<button type="button" data-bs-toggle="modal" data-bs-target="#renewCouponModal" onclick="setRenewData({id: ' . $row['id'] . ', code: \'' . addslashes(htmlspecialchars($row['code'], ENT_QUOTES)) . '\'})" title="تجديد" style="background:transparent;border:none;cursor:pointer;color:#F59E0B;margin:0 2px;"><i class="fa fa-redo"></i></button>';
+}
+
                             // زر التعديل
                             echo '<button type="button" data-bs-toggle="modal" data-bs-target="#editCouponModal" onclick="openEditCouponModal(' .
                                 $row['id'] . ', ' .
@@ -380,6 +385,34 @@ include 'includes/sidebar.php';
             </div>
         </div>
     </div>
+<!-- Renew Coupon Modal -->
+<div class="modal fade" id="renewCouponModal" tabindex="-1" aria-labelledby="renewCouponModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content" style="border-radius: 12px; border: none;">
+      <div class="modal-header bg-warning text-white">
+        <h5 class="modal-title" id="renewCouponModalLabel">
+          <i class="fa fa-redo me-2"></i>تجديد الكوبون
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="إغلاق"></button>
+      </div>
+      <form method="POST" action="./process_coupons/renew.php">
+        <input type="hidden" name="renew_coupon" value="1">
+        <div class="modal-body">
+          <input type="hidden" name="id" id="renew_coupon_id">
+          <p>سيتم تجديد الكوبون: <strong id="renew_coupon_code" class="text-primary"></strong></p>
+          <div class="mb-3">
+            <label class="form-label">تاريخ الانتهاء الجديد</label>
+            <input type="date" name="new_expiry_date" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer justify-content-end">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+          <button type="submit" name="renew_coupon" class="btn btn-warning">تجديد الآن</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 
     <script>
         function openEditCouponModal(id, code, discount_type, discount_value, max_uses, uses, expiry_date, status) {
@@ -396,6 +429,10 @@ include 'includes/sidebar.php';
             document.getElementById('delete_coupon_id').value = id;
             document.getElementById('delete_coupon_code').textContent = code;
         }
+          function setRenewData(data) {
+    document.getElementById('renew_coupon_id').value = data.id;
+    document.getElementById('renew_coupon_code').innerText = data.code;
+  }
     </script>
 
     <?php include 'includes/footer.php'; ?>
