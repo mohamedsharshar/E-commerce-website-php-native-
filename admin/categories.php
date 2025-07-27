@@ -31,10 +31,9 @@ $import_message = '';
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="./css/categories.css">
     <style>
-     body.dark-mode .search input::placeholder {
-      color: #fff;
-    }
-        
+        body.dark-mode .search input::placeholder {
+            color: #fff;
+        }
     </style>
 </head>
 
@@ -61,9 +60,10 @@ $import_message = '';
                 </form>
             </div>
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <small>
-                    <a href="dashboard.php" style="color: var(--primary-color); text-decoration:none;">لوحة التحكم</a> &gt; التصنيفات
-                </small>
+                <div>
+                    <h5 class="mb-0">إدارة التصنيفات</h5>
+                    <small><a href="dashboard.php" style="color: var(--primary-color); text-decoration:none;">لوحة التحكم</a> &gt; التصنيفات</small>
+                </div>
                 <div class='main_process'>
                     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCategoriesModal">
                         <i class="fa fa-plus me-2"></i>إضافة تصنيف

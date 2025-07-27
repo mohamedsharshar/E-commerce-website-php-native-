@@ -130,7 +130,10 @@ $offset = ($page - 1) * $per_page;
         </form>
       </div>
       <div class="d-flex justify-content-between align-items-center mb-3">
+       <div>
+         <h5 class="mb-0" >إدارة المنتجات</h5>
         <small><a href="dashboard.php" style="color: var(--primary-color); text-decoration:none;">لوحة التحكم</a> &gt; المنتجات</small>
+       </div>
         <div class='main_process'>
           <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProductModal"><i class="fa fa-plus me-2"></i>إضافة منتج</button>
           <button class="btn btn-outline-primary me-2" data-bs-toggle="modal" data-bs-target="#importProductsModal">استيراد منتجات</button>
