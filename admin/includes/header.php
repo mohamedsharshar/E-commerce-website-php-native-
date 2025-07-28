@@ -437,11 +437,7 @@
 <body>
     <!-- Modern Navbar -->
     <nav class="navbar navbar-expand-lg fixed-top">
-        <div class="container-fluid">
-            <button class="sidebar-toggle d-lg-none" id="sidebarToggle">
-                <i class="fas fa-bars"></i>
-            </button>
-            
+        <div class="container-fluid">            
             <div class="navbar-brand">
                 <i class="fas fa-store"></i>
                 <span>باي زون</span>
