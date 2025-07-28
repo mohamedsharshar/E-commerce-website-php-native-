@@ -120,7 +120,6 @@ $categories = ['الكل', 'المنتجات', 'التصنيفات', 'الطلب
         /* Main Container */
         .container {
             max-width: 1000px;
-            margin: 0 auto;
         }
 
         /* Page Title */

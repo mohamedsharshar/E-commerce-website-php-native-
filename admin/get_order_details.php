@@ -25,7 +25,7 @@ if (!$order_id) {
 }
 
 // الحصول على تفاصيل الطلب
-$order_query = "SELECT o.*, u.name as customer_name, u.email, u.phone 
+$order_query = "SELECT o.*, u.name as customer_name, u.email, u.phone, u.address as user_address
                 FROM orders o 
                 LEFT JOIN users u ON o.user_id = u.id 
                 WHERE o.id = $order_id";
@@ -106,10 +106,10 @@ $items_result = mysqli_query($conn, $items_query);
                             <td><strong>الهاتف:</strong></td>
                             <td><?= htmlspecialchars($order['phone'] ?? '-') ?></td>
                         </tr>
-                        <tr>
-                            <td><strong>العنوان:</strong></td>
-                            <td><?= htmlspecialchars($order['address'] ?? '-') ?></td>
-                        </tr>
+<tr>
+    <td><strong>العنوان:</strong></td>
+    <td><?= htmlspecialchars(!empty($order['address']) ? $order['address'] : ($order['user_address'] ?? '-')) ?></td>
+</tr>
                     </table>
                 </div>
             </div>

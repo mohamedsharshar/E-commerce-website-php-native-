@@ -57,7 +57,6 @@ if (isset($_POST['delete_review'])) {
 
         .star-empty {
             color: #ccc;
-            /* لون رمادي باهت للنجمة الفارغة */
         }
     </style>
 </head>

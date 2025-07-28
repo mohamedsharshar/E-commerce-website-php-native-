@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Jul 28, 2025 at 12:11 PM
+-- Generation Time: Jul 28, 2025 at 12:35 PM
 -- Server version: 8.4.3
 -- PHP Version: 8.3.16
 
@@ -197,7 +197,8 @@ INSERT INTO `notifications` (`id`, `type`, `message`, `is_read`, `created_at`) V
 CREATE TABLE `orders` (
   `id` int NOT NULL,
   `user_id` int DEFAULT NULL,
-  `product_name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `address` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `product_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `quantity` int NOT NULL DEFAULT '1',
   `price` decimal(10,2) NOT NULL DEFAULT '0.00',
   `status` enum('جديد','قيد المعالجة','تم الشحن','تم التسليم','ملغي') COLLATE utf8mb4_unicode_ci DEFAULT 'جديد',
@@ -209,25 +210,25 @@ CREATE TABLE `orders` (
 -- Dumping data for table `orders`
 --
 
-INSERT INTO `orders` (`id`, `user_id`, `product_name`, `quantity`, `price`, `status`, `total`, `order_date`) VALUES
-(10, 1, 'iPhone X, Sony WH-1000XM4', 3, 2349.97, 'جديد', 2349.97, '2025-07-01 10:00:00'),
-(11, 2, 'Samsung Galaxy S21', 1, 799.00, 'قيد المعالجة', 799.00, '2025-07-02 12:30:00'),
-(12, 3, 'LG OLED TV, Huawei P30', 3, 1899.49, 'تم الشحن', 1899.49, '2025-07-03 09:15:00'),
-(13, 4, 'Microsoft Surface Pro', 2, 2398.00, 'تم التسليم', 2398.00, '2025-07-04 14:20:00'),
-(14, 1, 'Xiaomi Mi 11, Dell XPS 13', 4, 2898.99, 'جديد', 2898.99, '2025-07-05 16:45:00'),
-(15, 2, 'HP Spectre x360', 1, 1249.00, 'ملغي', 1249.00, '2025-07-06 11:10:00'),
-(16, 3, 'Google Pixel 5, Nokia 3310', 3, 819.97, 'قيد المعالجة', 819.97, '2025-07-07 13:25:00'),
-(17, 4, 'Panasonic Lumix G7', 2, 995.98, 'تم الشحن', 995.98, '2025-07-08 08:50:00'),
-(18, 1, 'Nike Air Max 90, iPhone X', 3, 1119.99, 'جديد', 1119.99, '2025-07-09 15:30:00'),
-(19, 2, 'samsung', 1, 10000.00, 'تم التسليم', 10000.00, '2025-07-10 10:05:00'),
-(20, 3, 'Sony WH-1000XM4, Samsung Galaxy S21', 4, 2298.99, 'جديد', 2298.99, '2025-07-11 17:40:00'),
-(21, 4, 'LG OLED TV', 1, 1299.50, 'قيد المعالجة', 1299.50, '2025-07-12 12:15:00'),
-(22, 1, 'Huawei P30, Xiaomi Mi 11', 3, 1298.99, 'تم الشحن', 1298.99, '2025-07-13 09:00:00'),
-(23, 2, 'Dell XPS 13', 2, 2199.98, 'تم التسليم', 2199.98, '2025-07-14 14:25:00'),
-(24, 3, 'HP Spectre x360, Google Pixel 5', 3, 2648.99, 'جديد', 2648.99, '2025-07-15 16:50:00'),
-(25, 4, 'Nokia 3310', 5, 299.95, 'ملغي', 299.95, '2025-07-16 11:30:00'),
-(26, 1, 'Panasonic Lumix G7, Nike Air Max 90', 3, 737.98, 'قيد المعالجة', 737.98, '2025-07-17 13:45:00'),
-(27, 2, 'iPhone X', 1, 999.99, 'تم الشحن', 999.99, '2025-07-18 10:20:00');
+INSERT INTO `orders` (`id`, `user_id`, `address`, `product_name`, `quantity`, `price`, `status`, `total`, `order_date`) VALUES
+(10, 1, 'تلا', 'iPhone X, Sony WH-1000XM4', 3, 2349.97, 'جديد', 2349.97, '2025-07-01 10:00:00'),
+(11, 2, 'تلا', 'Samsung Galaxy S21', 1, 799.00, 'قيد المعالجة', 799.00, '2025-07-02 12:30:00'),
+(12, 3, 'تلا', 'LG OLED TV, Huawei P30', 3, 1899.49, 'تم الشحن', 1899.49, '2025-07-03 09:15:00'),
+(13, 4, 'تلا', 'Microsoft Surface Pro', 2, 2398.00, 'تم التسليم', 2398.00, '2025-07-04 14:20:00'),
+(14, 1, 'تلا', 'Xiaomi Mi 11, Dell XPS 13', 4, 2898.99, 'جديد', 2898.99, '2025-07-05 16:45:00'),
+(15, 2, NULL, 'HP Spectre x360', 1, 1249.00, 'ملغي', 1249.00, '2025-07-06 11:10:00'),
+(16, 3, NULL, 'Google Pixel 5, Nokia 3310', 3, 819.97, 'قيد المعالجة', 819.97, '2025-07-07 13:25:00'),
+(17, 4, NULL, 'Panasonic Lumix G7', 2, 995.98, 'تم الشحن', 995.98, '2025-07-08 08:50:00'),
+(18, 1, NULL, 'Nike Air Max 90, iPhone X', 3, 1119.99, 'جديد', 1119.99, '2025-07-09 15:30:00'),
+(19, 2, NULL, 'samsung', 1, 10000.00, 'تم التسليم', 10000.00, '2025-07-10 10:05:00'),
+(20, 3, NULL, 'Sony WH-1000XM4, Samsung Galaxy S21', 4, 2298.99, 'جديد', 2298.99, '2025-07-11 17:40:00'),
+(21, 4, NULL, 'LG OLED TV', 1, 1299.50, 'قيد المعالجة', 1299.50, '2025-07-12 12:15:00'),
+(22, 1, NULL, 'Huawei P30, Xiaomi Mi 11', 3, 1298.99, 'تم الشحن', 1298.99, '2025-07-13 09:00:00'),
+(23, 2, NULL, 'Dell XPS 13', 2, 2199.98, 'تم التسليم', 2199.98, '2025-07-14 14:25:00'),
+(24, 3, NULL, 'HP Spectre x360, Google Pixel 5', 3, 2648.99, 'جديد', 2648.99, '2025-07-15 16:50:00'),
+(25, 4, NULL, 'Nokia 3310', 5, 299.95, 'ملغي', 299.95, '2025-07-16 11:30:00'),
+(26, 1, NULL, 'Panasonic Lumix G7, Nike Air Max 90', 3, 737.98, 'قيد المعالجة', 737.98, '2025-07-17 13:45:00'),
+(27, 2, NULL, 'iPhone X', 1, 999.99, 'تم الشحن', 999.99, '2025-07-18 10:20:00');
 
 -- --------------------------------------------------------
 

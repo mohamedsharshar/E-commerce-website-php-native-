@@ -289,7 +289,7 @@ return $statusStats;
  */
 public function getRecentOrders($startDate, $endDate, $limit = 10) {
 $stmt = $this->conn->prepare("
-    SELECT o.*, u.name AS customer_name 
+    SELECT o.*, u.name AS customer_name, u.address AS user_address
     FROM orders o 
     LEFT JOIN users u ON o.user_id = u.id 
     WHERE DATE(o.order_date) BETWEEN ? AND ?
@@ -1540,7 +1540,7 @@ disableDark();
                             <tr>
                                 <td class="fw-bold"><?= cleanText($order['id']) ?></td>
                                 <td><?= cleanText($order['customer_name'] ?? 'غير محدد') ?></td>
-                                <td><?= cleanText($order['address'] ?? 'غير محدد') ?></td>
+<td><?= cleanText(!empty($order['address']) ? $order['address'] : ($order['user_address'] ?? 'غير محدد')) ?></td>
                                 <td class="text-success fw-bold">
                                     <?= formatNumber($order['total']) ?> ج.م
                                 </td>
@@ -1584,7 +1584,7 @@ disableDark();
                                     </span>
                                 </div>
                                 <p class="mb-2"><strong>العميل:</strong> <?= cleanText($order['customer_name'] ?? 'غير محدد') ?></p>
-                                <p class="mb-2"><strong>العنوان:</strong> <?= cleanText($order['address'] ?? 'غير محدد') ?></p>
+<p class="mb-2"><strong>العنوان:</strong> <?= cleanText(!empty($order['address']) ? $order['address'] : ($order['user_address'] ?? 'غير محدد')) ?></p>
                                 <p class="mb-2"><strong>الإجمالي:</strong> <span class="text-success fw-bold"><?= formatNumber($order['total']) ?> ج.م</span></p>
                                 <p class="mb-3"><strong>التاريخ:</strong> <?= date('Y-m-d H:i', strtotime($order['order_date'])) ?></p>
                                 <button class="btn btn-sm btn-outline-primary no-print" 
@@ -1627,164 +1627,191 @@ disableDark();
 <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
 
 <script>
-// متغيرات عامة
-let salesChart, statusChart;
-
-// إعداد الرسوم البيانية
 function initializeCharts() {
-try {
-    // رسم بياني للمبيعات
-    const salesCtx = document.getElementById('salesChart');
-    if (salesCtx) {
-        const salesData = <?= json_encode($dailySales) ?>;
-        
-        salesChart = new Chart(salesCtx, {
-            type: 'line',
-            data: {
-                labels: salesData.map(item => item.date),
-                datasets: [{
-                    label: 'المبيعات اليومية (ج.م)',
-                    data: salesData.map(item => parseFloat(item.daily_total)),
-                    borderColor: '#4f46e5',
-                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
-                    borderWidth: 3,
-                    fill: true,
-                    tension: 0.4,
-                    pointBackgroundColor: '#4f46e5',
-                    pointBorderColor: '#fff',
-                    pointBorderWidth: 2,
-                    pointRadius: 6,
-                    pointHoverRadius: 8
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        display: true,
-                        position: 'top',
-                        labels: {
-                            usePointStyle: true,
-                            padding: 20,
-                            font: {
-                                family: 'Cairo',
-                                size: 12
-                            }
-                        }
-                    },
-                    tooltip: {
-                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                        titleColor: '#fff',
-                        bodyColor: '#fff',
-                        borderColor: '#4f46e5',
-                        borderWidth: 1,
-                        cornerRadius: 8,
-                        callbacks: {
-                            label: function(context) {
-                                return context.dataset.label + ': ' + 
-                                        Number(context.parsed.y).toLocaleString() + ' ج.م';
-                            }
-                        }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: {
-                            color: 'rgba(0, 0, 0, 0.1)'
-                        },
-                        ticks: {
-                            font: {
-                                family: 'Cairo'
-                            },
-                            callback: function(value) {
-                                return Number(value).toLocaleString() + ' ج.م';
-                            }
-                        }
-                    },
-                    x: {
-                        grid: {
-                            color: 'rgba(0, 0, 0, 0.1)'
-                        },
-                        ticks: {
-                            font: {
-                                family: 'Cairo'
-                            },
-                            maxRotation: 45
-                        }
-                    }
-                },
-                interaction: {
-                    intersect: false,
-                    mode: 'index'
-                }
-            }
-        });
-    }
+    try {
+        // Check if Chart.js is loaded
+        if (typeof Chart === 'undefined') {
+            console.error('Chart.js library is not loaded.');
+            showError('مكتبة Chart.js غير محملة. يرجى التحقق من الاتصال بالإنترنت أو ملفات المشروع.');
+            return;
+        }
 
-    // رسم بياني دائري لحالات الطلبات
-    const statusCtx = document.getElementById('statusChart');
-    if (statusCtx) {
-        const statusData = <?= json_encode($statusStats) ?>;
-        
-        statusChart = new Chart(statusCtx, {
-            type: 'doughnut',
-            data: {
-                labels: statusData.map(item => item.status),
-                datasets: [{
-                    data: statusData.map(item => parseInt(item.count)),
-                    backgroundColor: [
-                        '#10b981',  // تم التسليم
-                        '#f59e0b',  // قيد التحضير
-                        '#ef4444',  // ملغي
-                        '#06b6d4',  // قيد المراجعة
-                        '#6b7280'   // أخرى
-                    ],
-                    borderWidth: 4,
-                    borderColor: '#fff',
-                    hoverBorderWidth: 6,
-                    hoverOffset: 10
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom',
-                        labels: {
-                            padding: 20,
-                            usePointStyle: true,
-                            font: {
-                                family: 'Cairo',
-                                size: 12
-                            }
-                        }
+        // رسم بياني للمبيعات
+        const salesCtx = document.getElementById('salesChart');
+        if (salesCtx) {
+            const salesData = <?= json_encode($dailySales) ?>;
+            console.log('Sales data:', salesData);
+            if (!Array.isArray(salesData) || salesData.length === 0) {
+                console.warn('Sales data is empty or invalid.');
+                showError('لا توجد بيانات للمبيعات لعرضها.');
+            }
+            if (window.salesChart && window.salesChart.data && window.salesChart.data.datasets && window.salesChart.data.datasets[0]) {
+                window.salesChart.data.labels = salesData.map(item => item.date);
+                window.salesChart.data.datasets[0].data = salesData.map(item => parseFloat(item.daily_total));
+                window.salesChart.update();
+            } else {
+                window.salesChart = new Chart(salesCtx, {
+                    type: 'line',
+                    data: {
+                        labels: salesData.map(item => item.date),
+                        datasets: [{
+                            label: 'المبيعات اليومية (ج.م)',
+                            data: salesData.map(item => parseFloat(item.daily_total)),
+                            borderColor: '#4f46e5',
+                            backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4,
+                            pointBackgroundColor: '#4f46e5',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 6,
+                            pointHoverRadius: 8
+                        }]
                     },
-                    tooltip: {
-                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-                        titleColor: '#fff',
-                        bodyColor: '#fff',
-                        cornerRadius: 8,
-                        callbacks: {
-                            label: function(context) {
-                                const label = context.label || '';
-                                const value = context.parsed;
-                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                                const percentage = ((value / total) * 100).toFixed(1);
-                                return label + ': ' + value + ' (' + percentage + '%)';
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                position: 'top',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 20,
+                                    font: {
+                                        family: 'Cairo',
+                                        size: 12
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                titleColor: '#fff',
+                                bodyColor: '#fff',
+                                borderColor: '#4f46e5',
+                                borderWidth: 1,
+                                cornerRadius: 8,
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.dataset.label + ': ' + 
+                                                Number(context.parsed.y).toLocaleString() + ' ج.م';
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.1)'
+                                },
+                                ticks: {
+                                    font: {
+                                        family: 'Cairo'
+                                    },
+                                    callback: function(value) {
+                                        return Number(value).toLocaleString() + ' ج.م';
+                                    }
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.1)'
+                                },
+                                ticks: {
+                                    font: {
+                                        family: 'Cairo'
+                                    },
+                                    maxRotation: 45
+                                }
+                            }
+                        },
+                        interaction: {
+                            intersect: false,
+                            mode: 'index'
+                        }
+                    }
+                });
+            }
+        } else {
+            console.warn('Sales chart canvas element not found.');
+        }
+
+        // رسم بياني دائري لحالات الطلبات
+        const statusCtx = document.getElementById('statusChart');
+        if (statusCtx) {
+            const statusData = <?= json_encode($statusStats) ?>;
+            console.log('Status data:', statusData);
+            if (!Array.isArray(statusData) || statusData.length === 0) {
+                console.warn('Status data is empty or invalid.');
+                showError('لا توجد بيانات لحالات الطلبات لعرضها.');
+            }
+            if (window.statusChart && window.statusChart.data && window.statusChart.data.datasets && window.statusChart.data.datasets[0]) {
+                window.statusChart.data.labels = statusData.map(item => item.status);
+                window.statusChart.data.datasets[0].data = statusData.map(item => parseInt(item.count));
+                window.statusChart.update();
+            } else {
+                window.statusChart = new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: statusData.map(item => item.status),
+                        datasets: [{
+                            data: statusData.map(item => parseInt(item.count)),
+                            backgroundColor: [
+                                '#10b981',  // تم التسليم
+                                '#f59e0b',  // قيد التحضير
+                                '#ef4444',  // ملغي
+                                '#06b6d4',  // قيد المراجعة
+                                '#6b7280'   // أخرى
+                            ],
+                            borderWidth: 4,
+                            borderColor: '#fff',
+                            hoverBorderWidth: 6,
+                            hoverOffset: 10
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    padding: 20,
+                                    usePointStyle: true,
+                                    font: {
+                                        family: 'Cairo',
+                                        size: 12
+                                    }
+                                }
+                            },
+                            tooltip: {
+                                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                                titleColor: '#fff',
+                                bodyColor: '#fff',
+                                cornerRadius: 8,
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.parsed;
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = ((value / total) * 100).toFixed(1);
+                                        return label + ': ' + value + ' (' + percentage + '%)';
+                                    }
+                                }
                             }
                         }
                     }
-                }
+                });
             }
-        });
+        } else {
+            console.warn('Status chart canvas element not found.');
+        }
+    } catch (error) {
+        console.error('خطأ في إعداد الرسوم البيانية:', error);
+        showError('حدث خطأ في تحميل الرسوم البيانية');
     }
-} catch (error) {
-    console.error('خطأ في إعداد الرسوم البيانية:', error);
-    showError('حدث خطأ في تحميل الرسوم البيانية');
-}
 }
 
 // وظائف التصدير
