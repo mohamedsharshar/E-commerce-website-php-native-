@@ -38,7 +38,7 @@ if (!$order) {
 }
 
 // الحصول على عناصر الطلب
-$items_query = "SELECT oi.*, p.name as product_name, p.image 
+$items_query = "SELECT oi.*, p.name as product_name 
                 FROM order_items oi 
                 LEFT JOIN products p ON oi.product_id = p.id 
                 WHERE oi.order_id = $order_id";
@@ -142,10 +142,7 @@ $items_result = mysqli_query($conn, $items_query);
                         <tr>
                             <td>
                                 <div class="d-flex align-items-center">
-                                    <?php if($item['image']): ?>
-                                    <img src="../uploads/<?= $item['image'] ?>" alt="<?= htmlspecialchars($item['product_name']) ?>" 
-                                         class="me-2" style="width: 40px; height: 40px; object-fit: cover; border-radius: 5px;">
-                                    <?php endif; ?>
+                                    <?php /* Image display removed as per user request */ ?>
                                     <span><?= htmlspecialchars($item['product_name']) ?></span>
                                 </div>
                             </td>
@@ -175,7 +172,7 @@ $items_result = mysqli_query($conn, $items_query);
     </div>
 
     <!-- ملاحظات إضافية -->
-    <?php if($order['notes']): ?>
+    <?php if(isset($order['notes']) && $order['notes']): ?>
     <div class="card mt-3">
         <div class="card-header">
             <h6 class="mb-0"><i class="fas fa-sticky-note"></i> ملاحظات</h6>

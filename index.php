@@ -94,7 +94,7 @@ while ($row = $res->fetch_assoc()) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>افاق ستور - متجرك الإلكتروني المتميز</title>
+    <title>باي زون - متجرك الإلكتروني المتميز</title>
     <meta name="description" content="اكتشف أفضل المنتجات بأسعار منافسة في افاق ستور. شحن مجاني، ضمان الجودة، وخدمة عملاء متميزة.">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
@@ -1053,7 +1053,7 @@ while ($row = $res->fetch_assoc()) {
         <div class="header-top">
             <div class="header-top-container">
                 <div class="header-top-left">
-                    <span>مرحباً بك في افاق ستور</span>
+                    <span>مرحباً بك في باي زون</span>
                     <span>|</span>
                     <span>خدمة العملاء: 966-50-123-4567</span>
                 </div>
@@ -1068,7 +1068,7 @@ while ($row = $res->fetch_assoc()) {
             <div class="header-container">
                 <a href="index.php" class="logo">
                     <i class="fas fa-store"></i>
-                    افاق ستور
+                    باي زون
                 </a>
 
                 <!-- Search Bar (Dynamic Categories) -->
@@ -1151,7 +1151,7 @@ while ($row = $res->fetch_assoc()) {
     <!-- Hero Banner -->
     <section class="hero-banner">
         <div class="hero-content">
-            <h1>أهلاً وسهلاً بك في افاق ستور</h1>
+            <h1>أهلاً وسهلاً بك في باي زون</h1>
             <p>اكتشف آلاف المنتجات بأفضل الأسعار وأعلى جودة مع ضمان الرضا التام</p>
             <a href="products.php" class="hero-btn">تسوق الآن واستمتع بالعروض</a>
         </div>
@@ -1412,8 +1412,8 @@ while ($row = $res->fetch_assoc()) {
         <div class="footer-container">
             <div class="footer-grid">
                 <div class="footer-section">
-                    <h3>افاق ستور</h3>
-                    <p>متجرك الإلكتروني المتميز الذي يوفر أفضل المنتجات بأعلى جودة وأفضل الأسعار في مصر. نحن نسعى لتقديم تجربة تسوق استثنائية لعملائنا الكرام في جميع أنحاء الجمهورية.</p>
+                <h3>باي زون</h3>
+                <p>متجرك الإلكتروني المتميز الذي يوفر أفضل المنتجات بأعلى جودة وأفضل الأسعار في مصر. نحن نسعى لتقديم تجربة تسوق استثنائية لعملائنا الكرام في جميع أنحاء الجمهورية.</p>
                 </div>
                 <div class="footer-section">
                     <h3>روابط سريعة</h3>
@@ -1456,7 +1456,7 @@ while ($row = $res->fetch_assoc()) {
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; <?php echo date("Y");?> افاق ستور. جميع الحقوق محفوظة. | تصميم وتطوير بواسطة فريق افاق ستور</p>
+                <p>&copy; <?php echo date("Y");?> باي زون. جميع الحقوق محفوظة. | تصميم وتطوير بواسطة فريق افاق ستور</p>
             </div>
         </div>
     </footer>

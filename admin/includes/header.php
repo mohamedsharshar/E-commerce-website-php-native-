@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>افاق ستور - لوحة التحكم</title>
+    <title>باي زون - لوحة التحكم</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -444,7 +444,7 @@
             
             <div class="navbar-brand">
                 <i class="fas fa-store"></i>
-                <span>افاق ستور</span>
+                <span>باي زون</span>
             </div>
             
             <div class="navbar-controls">
