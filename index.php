@@ -94,33 +94,72 @@ while ($row = $res->fetch_assoc()) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>باي زون - متجرك الإلكتروني المتميز</title>
-    <meta name="description" content="اكتشف أفضل المنتجات بأسعار منافسة في افاق ستور. شحن مجاني، ضمان الجودة، وخدمة عملاء متميزة.">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <title>باي زون - متجرك الإلكتروني العصري</title>
+    <meta name="description" content="اكتشف أفضل المنتجات بأسعار منافسة في باي زون. شحن مجاني، ضمان الجودة، وخدمة عملاء متميزة.">
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Animation Libraries -->
     <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
+    
     <style>
         :root {
-            --primary-color: #FF9500;
-            --primary-hover: #E6850E;
-            --secondary-color: #232F3E;
-            --accent-color: #146EB4;
-            --success-color: #067D62;
-            --warning-color: #B12704;
-            --text-primary: #0F1111;
-            --text-secondary: #565959;
-            --text-muted: #6F7373;
-            --border-color: #D5D9D9;
-            --bg-light: #F7F8F8;
-            --bg-section: #FFFFFF;
-            --card-bg: #FFFFFF;
-            --shadow-sm: 0 2px 5px 0 rgba(213,217,217,.5);
-            --shadow: 0 4px 8px 0 rgba(0,0,0,.1);
-            --shadow-lg: 0 8px 16px 0 rgba(0,0,0,.15);
-            --border-radius: 8px;
-            --border-radius-lg: 12px;
-            --transition: all 0.2s ease;
-            --max-width: 1500px;
+            /* Modern Color Palette */
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --warning-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --dark-gradient: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-color: #f093fb;
+            --success-color: #4facfe;
+            --warning-color: #43e97b;
+            --danger-color: #ff6b6b;
+            
+            --text-primary: #2d3748;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --text-light: #a0aec0;
+            
+            --bg-primary: #ffffff;
+            --bg-secondary: #f7fafc;
+            --bg-dark: #1a202c;
+            --bg-card: #ffffff;
+            
+            --border-color: #e2e8f0;
+            --border-light: #f1f5f9;
+            
+            /* Shadows */
+            --shadow-xs: 0 0 0 1px rgba(0, 0, 0, 0.05);
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            
+            /* Border Radius */
+            --radius-sm: 0.375rem;
+            --radius: 0.5rem;
+            --radius-md: 0.75rem;
+            --radius-lg: 1rem;
+            --radius-xl: 1.5rem;
+            --radius-2xl: 2rem;
+            --radius-full: 9999px;
+            
+            /* Transitions */
+            --transition-fast: all 0.15s ease;
+            --transition: all 0.3s ease;
+            --transition-slow: all 0.5s ease;
+            
+            /* Spacing */
+            --max-width: 1400px;
+            --container-padding: 1.5rem;
         }
 
         * {
@@ -131,32 +170,35 @@ while ($row = $res->fetch_assoc()) {
 
         body {
             font-family: 'Cairo', sans-serif;
-            background: var(--bg-light);
+            background: var(--bg-secondary);
             color: var(--text-primary);
             line-height: 1.6;
             overflow-x: hidden;
+            scroll-behavior: smooth;
         }
 
-        /* Header */
+        /* ===== HEADER STYLES ===== */
         .header {
-            background: var(--secondary-color);
-            color: white;
             position: sticky;
             top: 0;
             z-index: 1000;
-            box-shadow: var(--shadow);
+            background: var(--bg-primary);
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-light);
         }
 
         .header-top {
-            background: #37475A;
-            padding: 8px 0;
-            font-size: 13px;
+            background: var(--dark-gradient);
+            color: white;
+            padding: 0.75rem 0;
+            font-size: 0.875rem;
         }
 
         .header-top-container {
             max-width: var(--max-width);
             margin: 0 auto;
-            padding: 0 20px;
+            padding: 0 var(--container-padding);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -164,394 +206,650 @@ while ($row = $res->fetch_assoc()) {
 
         .header-top-left {
             display: flex;
-            gap: 20px;
+            gap: 1.5rem;
+            align-items: center;
         }
 
         .header-top-right {
             display: flex;
-            gap: 15px;
+            gap: 1rem;
+            align-items: center;
         }
 
         .header-main {
-            padding: 12px 0;
+            padding: 1rem 0;
+            background: var(--bg-primary);
         }
 
         .header-container {
             max-width: var(--max-width);
             margin: 0 auto;
-            padding: 0 20px;
+            padding: 0 var(--container-padding);
             display: grid;
-            grid-template-columns: auto 1fr auto auto;
-            gap: 20px;
+            grid-template-columns: auto 1fr auto;
+            gap: 2rem;
             align-items: center;
         }
 
         .logo {
             display: flex;
             align-items: center;
-            gap: 8px;
-            color: white;
+            gap: 0.75rem;
+            color: var(--text-primary);
             text-decoration: none;
-            font-size: 24px;
-            font-weight: 700;
+            font-size: 1.75rem;
+            font-weight: 800;
+            transition: var(--transition);
         }
 
-        .logo i {
-            font-size: 28px;
-            color: var(--primary-color);
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .logo-icon {
+            width: 3rem;
+            height: 3rem;
+            background: var(--primary-gradient);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow-lg);
         }
 
         .search-container {
-            display: flex;
             max-width: 600px;
             width: 100%;
             position: relative;
+            display: flex;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            border: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .search-container:focus-within {
+            border-color: var(--primary-color);
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
         }
 
         .search-dropdown {
-            background: #F3F3F3;
+            background: transparent;
             border: none;
-            padding: 12px 15px;
-            border-radius: var(--border-radius) 0 0 var(--border-radius);
-            font-size: 14px;
-            color: var(--text-primary);
-            min-width: 120px;
+            padding: 1rem 1.25rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            min-width: 140px;
+            cursor: pointer;
+            outline: none;
         }
 
         .search-input {
             flex: 1;
             border: none;
-            padding: 12px 15px;
-            font-size: 16px;
+            padding: 1rem 1.25rem;
+            font-size: 1rem;
             outline: none;
+            background: transparent;
+            color: var(--text-primary);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
         }
 
         .search-btn {
-            background: var(--primary-color);
+            background: var(--primary-gradient);
             border: none;
-            padding: 12px 20px;
-            border-radius: 0 var(--border-radius) var(--border-radius) 0;
+            padding: 1rem 1.5rem;
             color: white;
             cursor: pointer;
             transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.125rem;
         }
 
         .search-btn:hover {
-            background: var(--primary-hover);
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
         }
 
         .header-actions {
             display: flex;
-            gap: 25px;
+            gap: 1.5rem;
             align-items: center;
         }
 
         .header-link {
-            color: white;
+            color: var(--text-primary);
             text-decoration: none;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
-            font-size: 12px;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
             transition: var(--transition);
-            padding: 8px;
-            border-radius: var(--border-radius);
+            padding: 0.75rem;
+            border-radius: var(--radius-lg);
             position: relative;
+            min-width: 60px;
         }
 
         .header-link:hover {
-            background: rgba(255,255,255,0.1);
+            background: var(--bg-secondary);
+            transform: translateY(-2px);
+            color: var(--primary-color);
         }
 
         .header-link i {
-            font-size: 20px;
+            font-size: 1.5rem;
+            margin-bottom: 0.25rem;
         }
 
-        .cart-badge, .wishlist-badge, .comparison-badge {
+        .badge {
             position: absolute;
-            top: -5px;
-            right: -5px;
-            background: var(--primary-color);
+            top: 0.25rem;
+            right: 0.25rem;
+            background: var(--danger-color);
             color: white;
-            border-radius: 50%;
-            width: 20px;
-            height: 20px;
+            border-radius: var(--radius-full);
+            width: 1.25rem;
+            height: 1.25rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 0.75rem;
+            font-weight: 700;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
         }
 
         /* Navigation */
         .nav {
-            background: #232F3E;
-            padding: 10px 0;
-            border-top: 1px solid #3a4553;
+            background: var(--bg-primary);
+            border-top: 1px solid var(--border-light);
+            padding: 0.75rem 0;
         }
 
         .nav-container {
             max-width: var(--max-width);
             margin: 0 auto;
-            padding: 0 20px;
+            padding: 0 var(--container-padding);
             display: flex;
-            gap: 30px;
+            gap: 2rem;
             align-items: center;
-        }
-
-        .nav-link {
-            color: white;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 500;
-            padding: 8px 12px;
-            border-radius: var(--border-radius);
-            transition: var(--transition);
-        }
-
-        .nav-link:hover {
-            background: rgba(255,255,255,0.1);
         }
 
         .nav-categories {
-            background: #37475A;
-            padding: 8px 15px;
-            border-radius: var(--border-radius);
+            background: var(--primary-gradient);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-lg);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 0.75rem;
             font-weight: 600;
             cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
         }
 
-        /* Hero Banner */
-        .hero-banner {
+        .nav-categories:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius);
+            transition: var(--transition);
             position: relative;
-            height: 400px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .nav-link:hover {
+            background: var(--bg-secondary);
+            color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        .nav-link.active {
+            background: var(--primary-gradient);
+            color: white;
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            position: relative;
+            min-height: 600px;
+            background: var(--primary-gradient);
             display: flex;
             align-items: center;
-            justify-content: center;
             overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><defs><pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M 50 0 L 0 0 0 50" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .hero-container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 var(--container-padding);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            position: relative;
+            z-index: 2;
         }
 
         .hero-content {
-            text-align: center;
             color: white;
-            z-index: 2;
-            max-width: 600px;
-            padding: 0 20px;
         }
 
-        .hero-content h1 {
-            font-size: 48px;
-            font-weight: 800;
-            margin-bottom: 20px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-full);
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(10px);
         }
 
-        .hero-content p {
-            font-size: 20px;
-            margin-bottom: 30px;
-            opacity: 0.95;
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
         }
 
-        .hero-btn {
-            background: var(--primary-color);
-            color: white;
-            padding: 15px 40px;
+        .hero-subtitle {
+            font-size: 1.25rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem 2rem;
             border: none;
-            border-radius: var(--border-radius);
-            font-size: 18px;
+            border-radius: var(--radius-lg);
+            font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
             transition: var(--transition);
             text-decoration: none;
-            display: inline-block;
+            font-family: inherit;
         }
 
-        .hero-btn:hover {
-            background: var(--primary-hover);
+        .btn-primary {
+            background: white;
+            color: var(--primary-color);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: white;
             transform: translateY(-2px);
         }
 
-        /* Main Content */
+        .hero-visual {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-image {
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            border-radius: var(--radius-2xl);
+            box-shadow: var(--shadow-2xl);
+            transform: perspective(1000px) rotateY(-15deg) rotateX(5deg);
+            transition: var(--transition-slow);
+        }
+
+        .hero-image:hover {
+            transform: perspective(1000px) rotateY(-10deg) rotateX(2deg) scale(1.05);
+        }
+
+        /* Floating Elements */
+        .floating-element {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: var(--radius-lg);
+            padding: 1rem;
+            color: white;
+            font-weight: 600;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-element:nth-child(1) {
+            top: 20%;
+            right: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-element:nth-child(2) {
+            bottom: 30%;
+            right: 5%;
+            animation-delay: 2s;
+        }
+
+        .floating-element:nth-child(3) {
+            top: 60%;
+            left: 10%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* ===== MAIN CONTENT ===== */
         .main-content {
             max-width: var(--max-width);
             margin: 0 auto;
-            padding: 0 20px;
+            padding: 0 var(--container-padding);
         }
 
-        /* Categories Grid */
-        .categories-section {
-            margin: 30px 0;
-        }
-
-        .section-title {
-            font-size: 24px;
-            font-weight: 700;
-            margin-bottom: 20px;
-            color: var(--text-primary);
-            border-bottom: 3px solid var(--primary-color);
-            padding-bottom: 10px;
-            display: inline-block;
-        }
-
-        .categories-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 15px;
-            margin-bottom: 30px;
-        }
-
-        .category-card {
-            background: var(--card-bg);
-            border-radius: var(--border-radius);
-            padding: 20px;
-            text-align: center;
-            box-shadow: var(--shadow-sm);
-            transition: var(--transition);
-            text-decoration: none;
-            color: inherit;
-            border: 1px solid var(--border-color);
-        }
-
-        .category-card:hover {
-            transform: translateY(-5px);
+        /* Trust Badges */
+        .trust-section {
+            padding: 3rem 2rem;
+            background: var(--bg-primary);
+            margin: 2rem 0;
+            border-radius: var(--radius-2xl);
             box-shadow: var(--shadow);
-            border-color: var(--primary-color);
         }
 
-        .category-icon {
-            width: 60px;
-            height: 60px;
-            background: var(--primary-color);
-            border-radius: 50%;
+        .trust-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.5rem;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            transition: var(--transition);
+        }
+
+        .trust-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .trust-icon {
+            width: 3rem;
+            height: 3rem;
+            background: var(--success-gradient);
+            border-radius: var(--radius-lg);
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 15px;
-            font-size: 24px;
             color: white;
+            font-size: 1.25rem;
         }
 
-        .category-name {
-            font-size: 16px;
-            font-weight: 600;
+        .trust-content h3 {
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
             color: var(--text-primary);
         }
 
-        /* Deals Section */
-        .deals-section {
-            background: var(--card-bg);
-            border-radius: var(--border-radius-lg);
-            padding: 25px;
-            margin: 30px 0;
-            box-shadow: var(--shadow-sm);
-            border: 1px solid var(--border-color);
+        .trust-content p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
         }
 
-        .deals-header {
+        /* Section Styles */
+        .section {
+            margin: 4rem 0;
+        }
+
+        .section-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 2rem;
         }
 
-        .deals-title {
-            font-size: 22px;
-            font-weight: 700;
-            color: var(--warning-color);
+        .section-title {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            position: relative;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 1rem;
         }
 
-        .deals-timer {
-            background: var(--warning-color);
-            color: white;
-            padding: 5px 10px;
-            border-radius: var(--border-radius);
-            font-size: 14px;
-            font-weight: 600;
+        .section-title::after {
+            content: '';
+            width: 4rem;
+            height: 4px;
+            background: var(--primary-gradient);
+            border-radius: var(--radius-full);
         }
 
-        .view-all-link {
-            color: var(--accent-color);
+        .section-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        .view-all-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--primary-color);
             text-decoration: none;
             font-weight: 600;
-            font-size: 14px;
+            padding: 0.75rem 1.5rem;
+            border: 2px solid var(--primary-color);
+            border-radius: var(--radius-lg);
+            transition: var(--transition);
         }
 
-        .view-all-link:hover {
-            text-decoration: underline;
+        .view-all-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
         }
 
-        .deals-grid {
+        /* Categories Grid */
+        .categories-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
+            gap: 1.5rem;
         }
 
-        /* Products Grid */
-        .products-section {
-            margin: 30px 0;
-        }
-
-        .products-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-
-        .product-card {
-            background: var(--card-bg);
-            border-radius: var(--border-radius);
-            overflow: hidden;
-            box-shadow: var(--shadow-sm);
-            transition: var(--transition);
-            border: 1px solid var(--border-color);
-            position: relative;
-        }
-
-        .product-card:hover {
-            transform: translateY(-3px);
+        .category-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            text-align: center;
             box-shadow: var(--shadow);
+            transition: var(--transition);
+            text-decoration: none;
+            color: inherit;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
         }
 
-        .product-image {
-            height: 200px;
-            background: var(--bg-light);
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: var(--transition);
+        }
+
+        .category-card:hover::before {
+            left: 100%;
+        }
+
+        .category-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary-color);
+        }
+
+        .category-image {
+            width: 5rem;
+            height: 5rem;
+            border-radius: var(--radius-full);
+            object-fit: cover;
+            margin: 0 auto 1rem;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+        }
+
+        .category-card:hover .category-image {
+            transform: scale(1.1);
+        }
+
+        .category-icon {
+            width: 5rem;
+            height: 5rem;
+            background: var(--primary-gradient);
+            border-radius: var(--radius-full);
             display: flex;
             align-items: center;
             justify-content: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .product-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
+            margin: 0 auto 1rem;
+            font-size: 2rem;
+            color: white;
+            box-shadow: var(--shadow-lg);
             transition: var(--transition);
         }
 
-        .product-card:hover .product-image img {
-            transform: scale(1.05);
+        .category-card:hover .category-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .category-name {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 2px solid transparent;
+            position: relative;
+            group: hover;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--primary-color);
+        }
+
+        .product-image-container {
+            position: relative;
+            height: 250px;
+            background: var(--bg-secondary);
+            overflow: hidden;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition-slow);
+        }
+
+        .product-card:hover .product-image {
+            transform: scale(1.1);
         }
 
         .product-badge {
             position: absolute;
-            top: 10px;
-            right: 10px;
-            background: var(--warning-color);
+            top: 1rem;
+            right: 1rem;
+            background: var(--danger-color);
             color: white;
-            padding: 4px 8px;
-            border-radius: var(--border-radius);
-            font-size: 12px;
-            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-full);
+            font-size: 0.75rem;
+            font-weight: 700;
+            z-index: 2;
         }
 
         .product-overlay {
@@ -560,46 +858,47 @@ while ($row = $res->fetch_assoc()) {
             left: 0;
             right: 0;
             bottom: 0;
-            background: rgba(0,0,0,0.7);
+            background: rgba(0, 0, 0, 0.7);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: 1rem;
             opacity: 0;
-            transition: opacity 0.3s;
+            transition: var(--transition);
         }
 
         .product-card:hover .product-overlay {
             opacity: 1;
         }
 
-        .product-overlay button {
+        .overlay-btn {
+            width: 3rem;
+            height: 3rem;
             background: white;
             border: none;
-            padding: 10px;
-            border-radius: 50%;
-            cursor: pointer;
-            width: 40px;
-            height: 40px;
+            border-radius: var(--radius-full);
             display: flex;
             align-items: center;
             justify-content: center;
+            cursor: pointer;
             transition: var(--transition);
+            color: var(--text-primary);
         }
 
-        .product-overlay button:hover {
+        .overlay-btn:hover {
             background: var(--primary-color);
             color: white;
+            transform: scale(1.1);
         }
 
         .product-info {
-            padding: 15px;
+            padding: 1.5rem;
         }
 
         .product-title {
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: 8px;
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
             color: var(--text-primary);
             line-height: 1.4;
             display: -webkit-box;
@@ -611,304 +910,347 @@ while ($row = $res->fetch_assoc()) {
         .product-rating {
             display: flex;
             align-items: center;
-            gap: 5px;
-            margin-bottom: 8px;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
         }
 
         .stars {
-            color: var(--primary-color);
-            font-size: 14px;
+            display: flex;
+            gap: 0.125rem;
+            color: #fbbf24;
         }
 
-        .rating-count {
+        .rating-text {
+            font-size: 0.875rem;
             color: var(--text-muted);
-            font-size: 12px;
         }
 
         .product-price {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--warning-color);
-            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
         }
 
-        .old-price {
-            text-decoration: line-through;
-            color: var(--text-muted);
-            font-size: 14px;
-            margin-left: 8px;
-        }
-
-        .discount-percentage {
-            background: var(--warning-color);
-            color: white;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-size: 12px;
-            margin-left: 8px;
-        }
-
-        .add-to-cart {
-            width: 100%;
-            background: var(--primary-color);
-            color: white;
-            border: none;
-            padding: 10px;
-            border-radius: var(--border-radius);
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-        }
-
-        .add-to-cart:hover {
-            background: var(--primary-hover);
-        }
-
-        /* Trending Section */
-        .trending-section {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: var(--border-radius-lg);
-            padding: 30px;
-            margin: 30px 0;
-            color: white;
-        }
-
-        .trending-section .section-title {
-            color: white;
-            border-bottom-color: rgba(255,255,255,0.3);
-        }
-
-        .trending-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-        }
-
-        .trending-item {
-            background: rgba(255,255,255,0.1);
-            border-radius: var(--border-radius);
-            padding: 20px;
-            text-align: center;
-            backdrop-filter: blur(10px);
-            transition: var(--transition);
-        }
-
-        .trending-item:hover {
-            background: rgba(255,255,255,0.2);
-            transform: translateY(-5px);
-        }
-
-        .trending-item img {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            object-fit: cover;
-            margin-bottom: 15px;
-        }
-
-        .trending-item h3 {
-            font-size: 16px;
-            margin-bottom: 8px;
-        }
-
-        .trending-item .price {
-            font-size: 18px;
-            font-weight: 700;
+        .current-price {
+            font-size: 1.5rem;
+            font-weight: 800;
             color: var(--primary-color);
         }
 
-        /* Features Section */
-        .features-section {
-            background: var(--card-bg);
-            border-radius: var(--border-radius-lg);
-            padding: 30px;
-            margin: 30px 0;
-            box-shadow: var(--shadow-sm);
+        .original-price {
+            font-size: 1rem;
+            color: var(--text-muted);
+            text-decoration: line-through;
         }
 
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 30px;
+        .discount-badge {
+            background: var(--danger-color);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--radius);
+            font-size: 0.75rem;
+            font-weight: 700;
         }
 
-        .feature-item {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .feature-icon {
-            width: 50px;
-            height: 50px;
-            background: var(--primary-color);
-            border-radius: 50%;
+        .add-to-cart-btn {
+            width: 100%;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: var(--radius-lg);
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
             display: flex;
             align-items: center;
             justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .add-to-cart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Special Sections */
+        .deals-section {
+            background: var(--warning-gradient);
+            border-radius: var(--radius-2xl);
+            padding: 3rem;
+            margin: 4rem 0;
             color: white;
-            font-size: 20px;
+            position: relative;
+            overflow: hidden;
         }
 
-        .feature-content h3 {
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: 5px;
-            color: var(--text-primary);
+        .deals-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
         }
 
-        .feature-content p {
-            font-size: 14px;
-            color: var(--text-secondary);
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .deals-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            position: relative;
+            z-index: 2;
+        }
+
+        .deals-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .deals-timer {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 1rem 2rem;
+            border-radius: var(--radius-full);
+            font-weight: 700;
+            backdrop-filter: blur(10px);
+            margin-top: 1rem;
+        }
+
+        .timer-unit {
+            text-align: center;
+        }
+
+        .timer-number {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+
+        .timer-label {
+            font-size: 0.75rem;
+            opacity: 0.8;
         }
 
         /* Newsletter */
         .newsletter-section {
-            background: var(--secondary-color);
+            background: var(--dark-gradient);
             color: white;
-            padding: 40px;
-            border-radius: var(--border-radius-lg);
-            margin: 30px 0;
+            padding: 4rem;
+            border-radius: var(--radius-2xl);
+            margin: 4rem 0;
             text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .newsletter-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="dots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100%" height="100%" fill="url(%23dots)"/></svg>');
+        }
+
+        .newsletter-content {
+            position: relative;
+            z-index: 2;
         }
 
         .newsletter-title {
-            font-size: 24px;
-            font-weight: 700;
-            margin-bottom: 10px;
+            font-size: 2.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
         }
 
         .newsletter-subtitle {
-            font-size: 16px;
-            margin-bottom: 25px;
+            font-size: 1.125rem;
+            margin-bottom: 2rem;
             opacity: 0.9;
         }
 
         .newsletter-form {
             display: flex;
-            max-width: 400px;
+            max-width: 500px;
             margin: 0 auto;
-            gap: 10px;
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.5rem;
+            border-radius: var(--radius-full);
+            backdrop-filter: blur(10px);
         }
 
         .newsletter-input {
             flex: 1;
-            padding: 12px 15px;
+            background: transparent;
             border: none;
-            border-radius: var(--border-radius);
-            font-size: 14px;
+            padding: 1rem 1.5rem;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .newsletter-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
         }
 
         .newsletter-btn {
-            background: var(--primary-color);
-            color: white;
+            background: white;
+            color: var(--primary-color);
             border: none;
-            padding: 12px 25px;
-            border-radius: var(--border-radius);
-            font-weight: 600;
+            padding: 1rem 2rem;
+            border-radius: var(--radius-full);
+            font-weight: 700;
             cursor: pointer;
             transition: var(--transition);
         }
 
         .newsletter-btn:hover {
-            background: var(--primary-hover);
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
         }
 
         /* Footer */
         .footer {
-            background: var(--secondary-color);
+            background: var(--dark-gradient);
             color: white;
-            padding: 40px 0 20px;
-            margin-top: 50px;
+            padding: 4rem 0 2rem;
+            margin-top: 4rem;
         }
 
         .footer-container {
             max-width: var(--max-width);
             margin: 0 auto;
-            padding: 0 20px;
+            padding: 0 var(--container-padding);
         }
 
         .footer-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 30px;
-            margin-bottom: 30px;
+            gap: 3rem;
+            margin-bottom: 3rem;
         }
 
         .footer-section h3 {
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 15px;
-            color: var(--primary-color);
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: white;
+            position: relative;
+        }
+
+        .footer-section h3::after {
+            content: '';
+            position: absolute;
+            bottom: -0.5rem;
+            right: 0;
+            width: 3rem;
+            height: 2px;
+            background: var(--primary-gradient);
+            border-radius: var(--radius-full);
         }
 
         .footer-section a {
-            color: rgba(255,255,255,0.8);
+            color: rgba(255, 255, 255, 0.8);
             text-decoration: none;
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 0.75rem;
             transition: var(--transition);
+            padding: 0.25rem 0;
         }
 
         .footer-section a:hover {
-            color: var(--primary-color);
+            color: white;
+            transform: translateX(5px);
+        }
+
+        .footer-section p {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .social-link {
+            width: 3rem;
+            height: 3rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+        }
+
+        .social-link:hover {
+            background: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
         }
 
         .footer-bottom {
-            border-top: 1px solid #3a4553;
-            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 2rem;
             text-align: center;
-            color: rgba(255,255,255,0.6);
+            color: rgba(255, 255, 255, 0.6);
         }
 
-        /* Mobile Responsive */
-        @media (max-width: 768px) {
-            .header-container {
-                grid-template-columns: 1fr;
-                gap: 15px;
-            }
+        /* Scroll to Top */
+        .scroll-top {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            width: 3.5rem;
+            height: 3.5rem;
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            border-radius: var(--radius-full);
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            z-index: 1000;
+        }
 
-            .search-container {
-                order: 3;
-                grid-column: 1 / -1;
-            }
+        .scroll-top:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-xl);
+        }
 
-            .hero-content h1 {
-                font-size: 32px;
-            }
-
-            .categories-grid {
-                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            }
-
-            .products-grid {
-                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            }
-
-            .newsletter-form {
-                flex-direction: column;
-            }
-
-            .nav-container {
-                flex-wrap: wrap;
-                gap: 15px;
-            }
-
-            .header-actions {
-                gap: 15px;
-            }
-
-            .header-link {
-                font-size: 11px;
-            }
+        .scroll-top.show {
+            display: flex;
         }
 
         /* Loading Animation */
         .loading {
             display: inline-block;
-            width: 16px;
-            height: 16px;
-            border: 2px solid rgba(255,255,255,0.3);
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
             border-radius: 50%;
             border-top-color: white;
             animation: spin 1s ease-in-out infinite;
@@ -918,147 +1260,173 @@ while ($row = $res->fetch_assoc()) {
             to { transform: rotate(360deg); }
         }
 
-        /* Scroll to top */
-        .scroll-top {
-            position: fixed;
-            bottom: 20px;
-            left: 20px;
-            width: 50px;
-            height: 50px;
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .hero-container {
+                grid-template-columns: 1fr;
+                text-align: center;
+                gap: 2rem;
+            }
+            
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .search-container {
+                order: 3;
+                grid-column: 1 / -1;
+            }
+            
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+            }
+            
+            .categories-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+            
+            .products-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+            
+            .newsletter-form {
+                flex-direction: column;
+            }
+            
+            .nav-container {
+                flex-wrap: wrap;
+                gap: 1rem;
+            }
+            
+            .header-actions {
+                gap: 1rem;
+            }
+            
+            .trust-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .deals-section,
+            .newsletter-section {
+                padding: 2rem;
+            }
+            
+            .deals-title,
+            .newsletter-title {
+                font-size: 1.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            :root {
+                --container-padding: 1rem;
+            }
+            
+            .hero-title {
+                font-size: 1.75rem;
+            }
+            
+            .hero-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .categories-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Dark Mode Support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-primary: #1a202c;
+                --bg-secondary: #2d3748;
+                --text-primary: #f7fafc;
+                --text-secondary: #e2e8f0;
+                --text-muted: #a0aec0;
+                --border-color: #4a5568;
+                --border-light: #2d3748;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-gradient);
+            border-radius: var(--radius-full);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-gradient);
+        }
+
+        /* Selection */
+        ::selection {
             background: var(--primary-color);
             color: white;
-            border: none;
-            border-radius: 50%;
-            cursor: pointer;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            box-shadow: var(--shadow);
-            transition: var(--transition);
-            z-index: 1000;
         }
 
-        .scroll-top:hover {
-            background: var(--primary-hover);
-            transform: translateY(-3px);
+        /* Focus Styles */
+        *:focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
         }
 
-        .scroll-top.show {
-            display: flex;
-        }
-
-        /* Breadcrumb */
-        .breadcrumb {
-            background: var(--card-bg);
-            padding: 15px 0;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .breadcrumb-container {
-            max-width: var(--max-width);
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        .breadcrumb-list {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 14px;
-            color: var(--text-secondary);
-        }
-
-        .breadcrumb-list a {
-            color: var(--accent-color);
-            text-decoration: none;
-        }
-
-        .breadcrumb-list a:hover {
-            text-decoration: underline;
-        }
-
-        /* Promotional Banner */
-        .promo-banner {
-            background: linear-gradient(45deg, var(--primary-color), var(--primary-hover));
-            color: white;
-            padding: 15px 0;
-            text-align: center;
-            font-weight: 600;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .promo-banner::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-            animation: shine 3s infinite;
-        }
-
-        @keyframes shine {
-            0% { left: -100%; }
-            100% { left: 100%; }
-        }
-
-        /* Trust Badges */
-        .trust-badges {
-            display: flex;
-            justify-content: center;
-            gap: 30px;
-            margin: 30px 0;
-            flex-wrap: wrap;
-        }
-
-        .trust-badge {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: var(--text-secondary);
-            font-size: 14px;
-        }
-
-        .trust-badge i {
-            color: var(--success-color);
-            font-size: 18px;
-        }
-
-        /* Dark mode styles */
-        body.dark-mode, body.dark-mode * {
-            color: #fff !important;
-        }
-        body.dark-mode input, body.dark-mode textarea, body.dark-mode select {
-            background: #222 !important;
-            color: #fff !important;
-        }
-        body.dark-mode ::placeholder {
-            color: #fff !important;
-            opacity: 1 !important;
+        /* Print Styles */
+        @media print {
+            .header,
+            .nav,
+            .footer,
+            .scroll-top {
+                display: none;
+            }
         }
     </style>
 </head>
 <body>
-    <!-- Promotional Banner -->
-    <div class="promo-banner">
-        🎉 عرض خاص: خصم 25% على جميع المنتجات + شحن مجاني! استخدم كود: SAVE25
-    </div>
-
     <!-- Header -->
     <header class="header">
         <!-- Header Top -->
         <div class="header-top">
             <div class="header-top-container">
                 <div class="header-top-left">
-                    <span>مرحباً بك في باي زون</span>
-                    <span>|</span>
-                    <span>خدمة العملاء: 966-50-123-4567</span>
+                    <span><i class="fas fa-phone"></i> خدمة العملاء: 966-50-123-4567</span>
+                    <span><i class="fas fa-envelope"></i> info@buyzone.com</span>
                 </div>
                 <div class="header-top-right">
-                    <span>شحن مجاني للطلبات فوق 200 ريال</span>
+                    <span><i class="fas fa-truck"></i> شحن مجاني للطلبات فوق 200 ريال</span>
+                    <span><i class="fas fa-shield-alt"></i> ضمان الجودة 100%</span>
                 </div>
             </div>
         </div>
@@ -1067,11 +1435,13 @@ while ($row = $res->fetch_assoc()) {
         <div class="header-main">
             <div class="header-container">
                 <a href="index.php" class="logo">
-                    <i class="fas fa-store"></i>
-                    باي زون
+                    <div class="logo-icon">
+                        <i class="fas fa-store"></i>
+                    </div>
+                    <span>باي زون</span>
                 </a>
 
-                <!-- Search Bar (Dynamic Categories) -->
+                <!-- Search Bar -->
                 <div class="search-container">
                     <select class="search-dropdown">
                         <option value="">جميع الأقسام</option>
@@ -1093,7 +1463,7 @@ while ($row = $res->fetch_assoc()) {
                         </a>
                     <?php else: ?>
                         <a href="profile.php" class="header-link">
-                            <i class="fas fa-user"></i>
+                            <i class="fas fa-user-circle"></i>
                             <span>حسابي</span>
                         </a>
                     <?php endif; ?>
@@ -1101,19 +1471,19 @@ while ($row = $res->fetch_assoc()) {
                     <a href="wishlist.php" class="header-link">
                         <i class="fas fa-heart"></i>
                         <span>المفضلة</span>
-                        <span class="wishlist-badge" style="display: none;">0</span>
+                        <span class="badge wishlist-badge" style="display: none;">0</span>
                     </a>
 
                     <a href="compare.php" class="header-link">
                         <i class="fas fa-balance-scale"></i>
                         <span>المقارنة</span>
-                        <span class="comparison-badge" style="display: none;">0</span>
+                        <span class="badge comparison-badge" style="display: none;">0</span>
                     </a>
 
                     <a href="cart.php" class="header-link cart-link">
                         <i class="fas fa-shopping-cart"></i>
                         <span>السلة</span>
-                        <span class="cart-badge">0</span>
+                        <span class="badge cart-badge">0</span>
                     </a>
                 </div>
             </div>
@@ -1124,94 +1494,133 @@ while ($row = $res->fetch_assoc()) {
             <div class="nav-container">
                 <div class="nav-categories">
                     <i class="fas fa-bars"></i>
-                    جميع التصنيفات
+                    <span>جميع التصنيفات</span>
+                    <i class="fas fa-chevron-down"></i>
                 </div>
-                <a href="index.php" class="nav-link">الرئيسية</a>
+                <a href="index.php" class="nav-link active">الرئيسية</a>
                 <a href="products.php" class="nav-link">المنتجات</a>
                 <a href="deals.php" class="nav-link">العروض الخاصة</a>
                 <a href="brands.php" class="nav-link">العلامات التجارية</a>
-                <a href="new-arrivals.php" class="nav-link">وصل حديثاً</a>
                 <a href="about.php" class="nav-link">من نحن</a>
                 <a href="contact.php" class="nav-link">اتصل بنا</a>
             </div>
         </nav>
     </header>
 
-    <!-- Breadcrumb -->
-    <div class="breadcrumb">
-        <div class="breadcrumb-container">
-            <div class="breadcrumb-list">
-                <a href="index.php">الرئيسية</a>
-                <i class="fas fa-chevron-left"></i>
-                <span>الصفحة الرئيسية</span>
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-content" data-aos="fade-right">
+                <div class="hero-badge">
+                    <i class="fas fa-fire"></i>
+                    <span>عروض حصرية لفترة محدودة</span>
+                </div>
+                <h1 class="hero-title">اكتشف عالماً من المنتجات المميزة</h1>
+                <p class="hero-subtitle">
+                    تسوق من أكبر مجموعة من المنتجات عالية الجودة بأفضل الأسعار. 
+                    شحن مجاني، ضمان الجودة، وخدمة عملاء استثنائية.
+                </p>
+                <div class="hero-actions">
+                    <a href="products.php" class="btn btn-primary">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>تسوق الآن</span>
+                    </a>
+                    <a href="deals.php" class="btn btn-outline">
+                        <i class="fas fa-tags"></i>
+                        <span>اكتشف العروض</span>
+                    </a>
+                </div>
             </div>
-        </div>
-    </div>
-
-    <!-- Hero Banner -->
-    <section class="hero-banner">
-        <div class="hero-content">
-            <h1>أهلاً وسهلاً بك في باي زون</h1>
-            <p>اكتشف آلاف المنتجات بأفضل الأسعار وأعلى جودة مع ضمان الرضا التام</p>
-            <a href="products.php" class="hero-btn">تسوق الآن واستمتع بالعروض</a>
+            <div class="hero-visual" data-aos="fade-left">
+                <img src="https://images.pexels.com/photos/230544/pexels-photo-230544.jpeg?auto=compress&cs=tinysrgb&w=600" alt="تسوق عبر الإنترنت" class="hero-image">
+                <div class="floating-element">
+                    <i class="fas fa-truck"></i>
+                    <span>شحن سريع</span>
+                </div>
+                <div class="floating-element">
+                    <i class="fas fa-shield-check"></i>
+                    <span>ضمان الجودة</span>
+                </div>
+                <div class="floating-element">
+                    <i class="fas fa-headset"></i>
+                    <span>دعم 24/7</span>
+                </div>
+            </div>
         </div>
     </section>
 
     <!-- Main Content -->
     <main class="main-content">
-        <!-- Trust Badges -->
-        <div class="trust-badges">
-            <div class="trust-badge">
-                <i class="fas fa-shield-check"></i>
-                <span>منتجات أصلية 100%</span>
+        <!-- Trust Section -->
+        <section class="trust-section" data-aos="fade-up">
+            <div class="trust-grid">
+                <div class="trust-item">
+                    <div class="trust-icon">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <div class="trust-content">
+                        <h3>شحن سريع ومجاني</h3>
+                        <p>توصيل مجاني للطلبات فوق 200 ريال خلال 24 ساعة</p>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <div class="trust-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="trust-content">
+                        <h3>ضمان الجودة</h3>
+                        <p>منتجات أصلية 100% مع ضمان الاستبدال والإرجاع</p>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <div class="trust-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <div class="trust-content">
+                        <h3>دعم فني متميز</h3>
+                        <p>خدمة عملاء متاحة على مدار الساعة لمساعدتك</p>
+                    </div>
+                </div>
+                <div class="trust-item">
+                    <div class="trust-icon">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <div class="trust-content">
+                        <h3>دفع آمن</h3>
+                        <p>طرق دفع متعددة وآمنة مع حماية كاملة للبيانات</p>
+                    </div>
+                </div>
             </div>
-            <div class="trust-badge">
-                <i class="fas fa-truck"></i>
-                <span>شحن سريع ومجاني</span>
-            </div>
-            <div class="trust-badge">
-                <i class="fas fa-undo"></i>
-                <span>إرجاع مجاني خلال 30 يوم</span>
-            </div>
-            <div class="trust-badge">
-                <i class="fas fa-headset"></i>
-                <span>دعم فني 24/7</span>
-            </div>
-        </div>
+        </section>
 
-        <!-- Categories Section (Dynamic) -->
+        <!-- Categories Section -->
         <?php if (!empty($categories)): ?>
-        <section class="categories-section">
-            <h2 class="section-title">تسوق حسب التصنيف</h2>
+        <section class="section" data-aos="fade-up">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">
+                        <i class="fas fa-th-large"></i>
+                        تسوق حسب التصنيف
+                    </h2>
+                    <p class="section-subtitle">اكتشف مجموعة واسعة من المنتجات في جميع الفئات</p>
+                </div>
+                <a href="categories.php" class="view-all-btn">
+                    <span>عرض الكل</span>
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+            </div>
             <div class="categories-grid">
                 <?php foreach ($categories as $category): ?>
-                <a href="category.php?id=<?php echo $category['id']; ?>" class="category-card" data-aos="fade-up">
+                <a href="category.php?id=<?php echo $category['id']; ?>" class="category-card" data-aos="fade-up" data-aos-delay="100">
                     <?php if ($category['images']): ?>
-                        <img src="./admin/uploads/categories/<?php echo htmlspecialchars($category['images']); ?>" alt="<?php echo htmlspecialchars($category['name']); ?>" style="width:60px;height:60px;object-fit:cover;border-radius:50%;margin-bottom:10px;">
+                        <img src="./admin/uploads/categories/<?php echo htmlspecialchars($category['images']); ?>" alt="<?php echo htmlspecialchars($category['name']); ?>" class="category-image">
                     <?php else: ?>
-                        <div class="category-icon"><i class="fas fa-box"></i></div>
+                        <div class="category-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
                     <?php endif; ?>
                     <div class="category-name"><?php echo htmlspecialchars($category['name']); ?></div>
                 </a>
-                <?php endforeach; ?>
-            </div>
-        </section>
-        <?php endif; ?>
-
-        <!-- Brands Section (Dynamic) -->
-        <?php if (!empty($brands)): ?>
-        <section class="brands-section" data-aos="fade-up">
-            <h2 class="section-title">أفضل العلامات التجارية</h2>
-            <div class="categories-grid">
-                <?php foreach ($brands as $brand): ?>
-                <div class="category-card" data-aos="fade-up">
-                    <?php if ($brand['image']): ?>
-                        <img src="./admin/uploads/<?php echo htmlspecialchars($brand['image']); ?>" alt="<?php echo htmlspecialchars($brand['name']); ?>" style="width:60px;height:60px;object-fit:cover;border-radius:50%;margin-bottom:10px;">
-                    <?php else: ?>
-                        <div class="category-icon"><i class="fas fa-tag"></i></div>
-                    <?php endif; ?>
-                    <div class="category-name"><?php echo htmlspecialchars($brand['name']); ?></div>
-                </div>
                 <?php endforeach; ?>
             </div>
         </section>
@@ -1221,33 +1630,47 @@ while ($row = $res->fetch_assoc()) {
         <?php if (!empty($deals)): ?>
         <section class="deals-section" data-aos="fade-up">
             <div class="deals-header">
-                <div>
-                    <h2 class="deals-title">
-                        <i class="fas fa-fire"></i>
-                        عروض اليوم الحارقة
-                        <span class="deals-timer">ينتهي خلال: 23:45:12</span>
-                    </h2>
+                <h2 class="deals-title">
+                    <i class="fas fa-fire"></i>
+                    عروض اليوم الحارقة
+                </h2>
+                <div class="deals-timer">
+                    <div class="timer-unit">
+                        <span class="timer-number" id="hours">23</span>
+                        <span class="timer-label">ساعة</span>
+                    </div>
+                    <span>:</span>
+                    <div class="timer-unit">
+                        <span class="timer-number" id="minutes">45</span>
+                        <span class="timer-label">دقيقة</span>
+                    </div>
+                    <span>:</span>
+                    <div class="timer-unit">
+                        <span class="timer-number" id="seconds">12</span>
+                        <span class="timer-label">ثانية</span>
+                    </div>
                 </div>
-                <a href="deals.php" class="view-all-link">عرض جميع العروض <i class="fas fa-arrow-left"></i></a>
             </div>
-            <div class="deals-grid">
+            <div class="products-grid">
                 <?php foreach ($deals as $deal): ?>
                 <div class="product-card" data-product-id="<?php echo $deal['id']; ?>" data-aos="fade-up" data-aos-delay="100">
-                    <div class="product-image">
+                    <div class="product-image-container">
                         <?php if ($deal['images']): ?>
-                            <img src="./admin/uploads/products/<?php echo htmlspecialchars($deal['images']); ?>" alt="<?php echo htmlspecialchars($deal['name']); ?>">
+                            <img src="./admin/uploads/products/<?php echo htmlspecialchars($deal['images']); ?>" alt="<?php echo htmlspecialchars($deal['name']); ?>" class="product-image">
                         <?php else: ?>
-                            <i class="fas fa-image" style="font-size: 48px; color: #ccc;"></i>
+                            <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: var(--bg-secondary);">
+                                <i class="fas fa-image" style="font-size: 3rem; color: var(--text-muted);"></i>
+                            </div>
                         <?php endif; ?>
                         <div class="product-badge">عرض خاص</div>
                         <div class="product-overlay">
-                            <button class="quick-view-btn" title="عرض سريع">
+                            <button class="overlay-btn" title="عرض سريع">
                                 <i class="fas fa-eye"></i>
                             </button>
-                            <button class="wishlist-btn" title="أضف للمفضلة" onclick="ecommerce.toggleWishlist(<?php echo $deal['id']; ?>)">
+                            <button class="overlay-btn" title="أضف للمفضلة" onclick="toggleWishlist(<?php echo $deal['id']; ?>)">
                                 <i class="far fa-heart"></i>
                             </button>
-                            <button class="compare-btn" title="أضف للمقارنة" onclick="ecommerce.toggleComparison(<?php echo $deal['id']; ?>)">
+                            <button class="overlay-btn" title="أضف للمقارنة" onclick="toggleComparison(<?php echo $deal['id']; ?>)">
                                 <i class="fas fa-balance-scale"></i>
                             </button>
                         </div>
@@ -1262,16 +1685,16 @@ while ($row = $res->fetch_assoc()) {
                                 <i class="fas fa-star"></i>
                                 <i class="far fa-star"></i>
                             </div>
-                            <span class="rating-count">(<?php echo rand(50, 300); ?>)</span>
+                            <span class="rating-text">(<?php echo rand(50, 300); ?> تقييم)</span>
                         </div>
                         <div class="product-price">
-                            <?php echo number_format($deal['price'], 2); ?> جنيه
-                            <span class="old-price"><?php echo number_format($deal['price'] * 1.4, 2); ?> جنيه</span>
-                            <span class="discount-percentage">30% خصم</span>
+                            <span class="current-price"><?php echo number_format($deal['price'], 2); ?> ريال</span>
+                            <span class="original-price"><?php echo number_format($deal['price'] * 1.4, 2); ?> ريال</span>
+                            <span class="discount-badge">30% خصم</span>
                         </div>
-                        <button class="add-to-cart" onclick="ecommerce.addToCart(<?php echo $deal['id']; ?>)">
+                        <button class="add-to-cart-btn" onclick="addToCart(<?php echo $deal['id']; ?>)">
                             <i class="fas fa-cart-plus"></i>
-                            أضف للسلة
+                            <span>أضف للسلة</span>
                         </button>
                     </div>
                 </div>
@@ -1282,25 +1705,39 @@ while ($row = $res->fetch_assoc()) {
 
         <!-- Featured Products -->
         <?php if (!empty($featured_products)): ?>
-        <section class="products-section" data-aos="fade-up">
-            <h2 class="section-title">المنتجات المميزة</h2>
+        <section class="section" data-aos="fade-up">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">
+                        <i class="fas fa-star"></i>
+                        المنتجات المميزة
+                    </h2>
+                    <p class="section-subtitle">اكتشف أفضل المنتجات المختارة خصيصاً لك</p>
+                </div>
+                <a href="products.php" class="view-all-btn">
+                    <span>عرض الكل</span>
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+            </div>
             <div class="products-grid">
                 <?php foreach ($featured_products as $product): ?>
                 <div class="product-card" data-product-id="<?php echo $product['id']; ?>" data-aos="fade-up" data-aos-delay="100">
-                    <div class="product-image">
+                    <div class="product-image-container">
                         <?php if ($product['images']): ?>
-                            <img src="./admin/uploads/products/<?php echo htmlspecialchars($product['images']); ?>" alt="<?php echo htmlspecialchars($product['name']); ?>">
+                            <img src="./admin/uploads/products/<?php echo htmlspecialchars($product['images']); ?>" alt="<?php echo htmlspecialchars($product['name']); ?>" class="product-image">
                         <?php else: ?>
-                            <i class="fas fa-image" style="font-size: 48px; color: #ccc;"></i>
+                            <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: var(--bg-secondary);">
+                                <i class="fas fa-image" style="font-size: 3rem; color: var(--text-muted);"></i>
+                            </div>
                         <?php endif; ?>
                         <div class="product-overlay">
-                            <button class="quick-view-btn" title="عرض سريع">
+                            <button class="overlay-btn" title="عرض سريع">
                                 <i class="fas fa-eye"></i>
                             </button>
-                            <button class="wishlist-btn" title="أضف للمفضلة" onclick="ecommerce.toggleWishlist(<?php echo $product['id']; ?>)">
+                            <button class="overlay-btn" title="أضف للمفضلة" onclick="toggleWishlist(<?php echo $product['id']; ?>)">
                                 <i class="far fa-heart"></i>
                             </button>
-                            <button class="compare-btn" title="أضف للمقارنة" onclick="ecommerce.toggleComparison(<?php echo $product['id']; ?>)">
+                            <button class="overlay-btn" title="أضف للمقارنة" onclick="toggleComparison(<?php echo $product['id']; ?>)">
                                 <i class="fas fa-balance-scale"></i>
                             </button>
                         </div>
@@ -1315,14 +1752,14 @@ while ($row = $res->fetch_assoc()) {
                                 <i class="fas fa-star"></i>
                                 <i class="far fa-star"></i>
                             </div>
-                            <span class="rating-count">(<?php echo rand(50, 300); ?>)</span>
+                            <span class="rating-text">(<?php echo rand(50, 300); ?> تقييم)</span>
                         </div>
                         <div class="product-price">
-                            <?php echo number_format($product['price'], 2); ?> جنيه
+                            <span class="current-price"><?php echo number_format($product['price'], 2); ?> ريال</span>
                         </div>
-                        <button class="add-to-cart" onclick="ecommerce.addToCart(<?php echo $product['id']; ?>)">
+                        <button class="add-to-cart-btn" onclick="addToCart(<?php echo $product['id']; ?>)">
                             <i class="fas fa-cart-plus"></i>
-                            أضف للسلة
+                            <span>أضف للسلة</span>
                         </button>
                     </div>
                 </div>
@@ -1331,79 +1768,52 @@ while ($row = $res->fetch_assoc()) {
         </section>
         <?php endif; ?>
 
-        <!-- Trending Products -->
-        <?php if (!empty($trending_products)): ?>
-        <section class="trending-section" data-aos="fade-up">
-            <h2 class="section-title">المنتجات الرائجة</h2>
-            <div class="trending-grid">
-                <?php foreach ($trending_products as $trending): ?>
-                <div class="trending-item" data-aos="fade-up" data-aos-delay="100">
-                    <?php if ($trending['images']): ?>
-                        <img src="./admin/uploads/products/<?php echo htmlspecialchars($trending['images']); ?>" alt="<?php echo htmlspecialchars($trending['name']); ?>">
+        <!-- Brands Section -->
+        <?php if (!empty($brands)): ?>
+        <section class="section" data-aos="fade-up">
+            <div class="section-header">
+                <div>
+                    <h2 class="section-title">
+                        <i class="fas fa-award"></i>
+                        أفضل العلامات التجارية
+                    </h2>
+                    <p class="section-subtitle">تسوق من أشهر العلامات التجارية العالمية</p>
+                </div>
+                <a href="brands.php" class="view-all-btn">
+                    <span>عرض الكل</span>
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+            </div>
+            <div class="categories-grid">
+                <?php foreach ($brands as $brand): ?>
+                <div class="category-card" data-aos="fade-up" data-aos-delay="100">
+                    <?php if ($brand['image']): ?>
+                        <img src="./admin/uploads/<?php echo htmlspecialchars($brand['image']); ?>" alt="<?php echo htmlspecialchars($brand['name']); ?>" class="category-image">
                     <?php else: ?>
-                        <div style="width: 80px; height: 80px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px;">
-                            <i class="fas fa-image" style="font-size: 24px;"></i>
+                        <div class="category-icon">
+                            <i class="fas fa-tag"></i>
                         </div>
                     <?php endif; ?>
-                    <h3><?php echo htmlspecialchars($trending['name']); ?></h3>
-                    <div class="price"><?php echo number_format($trending['price'], 2); ?> جنيه</div>
+                    <div class="category-name"><?php echo htmlspecialchars($brand['name']); ?></div>
                 </div>
                 <?php endforeach; ?>
             </div>
         </section>
         <?php endif; ?>
 
-        <!-- Features Section -->
-        <section class="features-section" data-aos="fade-up">
-            <h2 class="section-title">لماذا تختار افاق ستور؟</h2>
-            <div class="features-grid">
-                <div class="feature-item" data-aos="fade-up" data-aos-delay="100">
-                    <div class="feature-icon">
-                        <i class="fas fa-shipping-fast"></i>
-                    </div>
-                    <div class="feature-content">
-                        <h3>شحن سريع ومجاني</h3>
-                        <p>شحن مجاني للطلبات فوق 200 جنيه مع التوصيل خلال 24 ساعة</p>
-                    </div>
-                </div>
-                <div class="feature-item" data-aos="fade-up" data-aos-delay="200">
-                    <div class="feature-icon">
-                        <i class="fas fa-shield-alt"></i>
-                    </div>
-                    <div class="feature-content">
-                        <h3>ضمان الجودة</h3>
-                        <p>منتجات أصلية 100% مع ضمان الاستبدال والإرجاع</p>
-                    </div>
-                </div>
-                <div class="feature-item" data-aos="fade-up" data-aos-delay="300">
-                    <div class="feature-icon">
-                        <i class="fas fa-headset"></i>
-                    </div>
-                    <div class="feature-content">
-                        <h3>دعم فني 24/7</h3>
-                        <p>خدمة عملاء متاحة على مدار الساعة لمساعدتك</p>
-                    </div>
-                </div>
-                <div class="feature-item" data-aos="fade-up" data-aos-delay="400">
-                    <div class="feature-icon">
-                        <i class="fas fa-credit-card"></i>
-                    </div>
-                    <div class="feature-content">
-                        <h3>دفع آمن</h3>
-                        <p>طرق دفع متعددة وآمنة مع حماية كاملة للبيانات</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
         <!-- Newsletter -->
         <section class="newsletter-section" data-aos="fade-up">
-            <h2 class="newsletter-title">اشترك في النشرة الإخبارية</h2>
-            <p class="newsletter-subtitle">احصل على أحدث العروض والمنتجات الجديدة مباشرة في بريدك الإلكتروني</p>
-            <form class="newsletter-form" id="newsletterForm">
-                <input type="email" class="newsletter-input" placeholder="أدخل بريدك الإلكتروني" required>
-                <button type="submit" class="newsletter-btn">اشتراك</button>
-            </form>
+            <div class="newsletter-content">
+                <h2 class="newsletter-title">اشترك في النشرة الإخبارية</h2>
+                <p class="newsletter-subtitle">احصل على أحدث العروض والمنتجات الجديدة مباشرة في بريدك الإلكتروني</p>
+                <form class="newsletter-form" id="newsletterForm">
+                    <input type="email" class="newsletter-input" placeholder="أدخل بريدك الإلكتروني" required>
+                    <button type="submit" class="newsletter-btn">
+                        <i class="fas fa-paper-plane"></i>
+                        اشتراك
+                    </button>
+                </form>
+            </div>
         </section>
     </main>
 
@@ -1412,8 +1822,15 @@ while ($row = $res->fetch_assoc()) {
         <div class="footer-container">
             <div class="footer-grid">
                 <div class="footer-section">
-                <h3>باي زون</h3>
-                <p>متجرك الإلكتروني المتميز الذي يوفر أفضل المنتجات بأعلى جودة وأفضل الأسعار في مصر. نحن نسعى لتقديم تجربة تسوق استثنائية لعملائنا الكرام في جميع أنحاء الجمهورية.</p>
+                    <h3>باي زون</h3>
+                    <p>متجرك الإلكتروني المتميز الذي يوفر أفضل المنتجات بأعلى جودة وأفضل الأسعار. نحن نسعى لتقديم تجربة تسوق استثنائية لعملائنا الكرام.</p>
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
                 </div>
                 <div class="footer-section">
                     <h3>روابط سريعة</h3>
@@ -1421,42 +1838,30 @@ while ($row = $res->fetch_assoc()) {
                     <a href="products.php">المنتجات</a>
                     <a href="deals.php">العروض</a>
                     <a href="brands.php">العلامات التجارية</a>
-                    <?php foreach ($categories as $cat): ?>
-                        <a href="category.php?id=<?php echo $cat['id']; ?>"><?php echo htmlspecialchars($cat['name']); ?></a>
-                    <?php endforeach; ?>
+                    <a href="about.php">من نحن</a>
+                    <a href="contact.php">اتصل بنا</a>
+                    <a href="privacy.php">سياسة الخصوصية</a>
+                    <a href="terms.php">الشروط والأحكام</a>
                 </div>
                 <div class="footer-section">
-                    <h3>أحدث المنتجات</h3>
-                    <?php foreach ($latest_products as $prod): ?>
-                        <div style="display:flex;align-items:center;margin-bottom:10px;">
-                            <?php if ($prod['images']): ?>
-                                <img src="./admin/uploads/products/<?php echo htmlspecialchars($prod['images']); ?>" alt="<?php echo htmlspecialchars($prod['name']); ?>" style="width:40px;height:40px;object-fit:cover;border-radius:6px;margin-left:8px;">
-                            <?php endif; ?>
-                            <div>
-                                <div style="font-size:13px;"><?php echo htmlspecialchars($prod['name']); ?></div>
-                                <div style="font-size:12px;color:#FF9500;font-weight:600;">
-                                    <?php echo number_format($prod['price'],2); ?> جنيه
-                                </div>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
+                    <h3>خدمة العملاء</h3>
+                    <a href="help.php">مركز المساعدة</a>
+                    <a href="shipping.php">معلومات الشحن</a>
+                    <a href="returns.php">الإرجاع والاستبدال</a>
+                    <a href="warranty.php">الضمان</a>
+                    <a href="faq.php">الأسئلة الشائعة</a>
+                    <a href="track-order.php">تتبع الطلب</a>
                 </div>
                 <div class="footer-section">
                     <h3>تواصل معنا</h3>
-                    <p><i class="fas fa-phone"></i> +20 10 28857766</p>
-                    <p><i class="fas fa-envelope"></i> info@afaqstore.com</p>
-                    <p><i class="fas fa-map-marker-alt"></i> القاهرة، جمهورية مصر العربية</p>
-                    <div style="margin-top: 15px;">
-                        <a href="#" style="display: inline-block; margin-left: 10px; color: var(--primary-color);"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#" style="display: inline-block; margin-left: 10px; color: var(--primary-color);"><i class="fab fa-twitter"></i></a>
-                        <a href="#" style="display: inline-block; margin-left: 10px; color: var(--primary-color);"><i class="fab fa-instagram"></i></a>
-                        <a href="#" style="display: inline-block; margin-left: 10px; color: var(--primary-color);"><i class="fab fa-linkedin-in"></i></a>
-                        <a href="#" style="display: inline-block; margin-left: 10px; color: var(--primary-color);"><i class="fab fa-youtube"></i></a>
-                    </div>
+                    <p><i class="fas fa-map-marker-alt"></i> الرياض، المملكة العربية السعودية</p>
+                    <p><i class="fas fa-phone"></i> +966 50 123 4567</p>
+                    <p><i class="fas fa-envelope"></i> info@buyzone.com</p>
+                    <p><i class="fas fa-clock"></i> الأحد - الخميس: 9:00 ص - 10:00 م</p>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; <?php echo date("Y");?> باي زون. جميع الحقوق محفوظة. | تصميم وتطوير بواسطة فريق افاق ستور</p>
+                <p>&copy; <?php echo date("Y"); ?> باي زون. جميع الحقوق محفوظة. | تصميم وتطوير بواسطة فريق باي زون</p>
             </div>
         </div>
     </footer>
@@ -1468,19 +1873,21 @@ while ($row = $res->fetch_assoc()) {
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
-    <script src="enhanced_features.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    
     <script>
         // Initialize AOS
         AOS.init({
-            duration: 600,
-            easing: 'ease-in-out',
-            once: true
+            duration: 800,
+            easing: 'ease-in-out-cubic',
+            once: true,
+            offset: 100
         });
 
         // Scroll to top functionality
         const scrollTopBtn = document.getElementById('scrollTop');
         window.addEventListener('scroll', function() {
-            if (window.scrollY > 300) {
+            if (window.scrollY > 500) {
                 scrollTopBtn.classList.add('show');
             } else {
                 scrollTopBtn.classList.remove('show');
@@ -1502,14 +1909,14 @@ while ($row = $res->fetch_assoc()) {
             
             // Show loading
             const btn = this.querySelector('button');
-            const originalText = btn.textContent;
-            btn.innerHTML = '<span class="loading"></span>';
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> جاري الاشتراك...';
             btn.disabled = true;
 
             // Simulate API call
             setTimeout(() => {
                 alert('تم الاشتراك بنجاح! سنرسل لك أحدث العروض والمنتجات.');
-                btn.textContent = originalText;
+                btn.innerHTML = originalHTML;
                 btn.disabled = false;
                 this.reset();
             }, 2000);
@@ -1540,9 +1947,6 @@ while ($row = $res->fetch_assoc()) {
 
         // Deals timer countdown
         function updateDealsTimer() {
-            const timer = document.querySelector('.deals-timer');
-            if (!timer) return;
-
             const now = new Date().getTime();
             const endOfDay = new Date();
             endOfDay.setHours(23, 59, 59, 999);
@@ -1552,16 +1956,160 @@ while ($row = $res->fetch_assoc()) {
             const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
             const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-            timer.textContent = `ينتهي خلال: ${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            const hoursEl = document.getElementById('hours');
+            const minutesEl = document.getElementById('minutes');
+            const secondsEl = document.getElementById('seconds');
+
+            if (hoursEl) hoursEl.textContent = hours.toString().padStart(2, '0');
+            if (minutesEl) minutesEl.textContent = minutes.toString().padStart(2, '0');
+            if (secondsEl) secondsEl.textContent = seconds.toString().padStart(2, '0');
 
             if (distance < 0) {
-                timer.textContent = "انتهى العرض!";
+                if (hoursEl) hoursEl.textContent = '00';
+                if (minutesEl) minutesEl.textContent = '00';
+                if (secondsEl) secondsEl.textContent = '00';
             }
         }
 
         // Update timer every second
         setInterval(updateDealsTimer, 1000);
         updateDealsTimer();
+
+        // Cart functionality
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let wishlist = JSON.parse(localStorage.getItem('wishlist')) || [];
+        let comparison = JSON.parse(localStorage.getItem('comparison')) || [];
+
+        function updateCartBadge() {
+            const cartBadge = document.querySelector('.cart-badge');
+            if (cartBadge) {
+                cartBadge.textContent = cart.length;
+                cartBadge.style.display = cart.length > 0 ? 'flex' : 'none';
+            }
+        }
+
+        function updateWishlistBadge() {
+            const wishlistBadge = document.querySelector('.wishlist-badge');
+            if (wishlistBadge) {
+                wishlistBadge.textContent = wishlist.length;
+                wishlistBadge.style.display = wishlist.length > 0 ? 'flex' : 'none';
+            }
+        }
+
+        function updateComparisonBadge() {
+            const comparisonBadge = document.querySelector('.comparison-badge');
+            if (comparisonBadge) {
+                comparisonBadge.textContent = comparison.length;
+                comparisonBadge.style.display = comparison.length > 0 ? 'flex' : 'none';
+            }
+        }
+
+        function addToCart(productId) {
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                cart.push({ id: productId, quantity: 1 });
+            }
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartBadge();
+            
+            // Show success message
+            showNotification('تم إضافة المنتج إلى السلة بنجاح!', 'success');
+        }
+
+        function toggleWishlist(productId) {
+            const index = wishlist.indexOf(productId);
+            if (index > -1) {
+                wishlist.splice(index, 1);
+                showNotification('تم إزالة المنتج من المفضلة', 'info');
+            } else {
+                wishlist.push(productId);
+                showNotification('تم إضافة المنتج إلى المفضلة!', 'success');
+            }
+            localStorage.setItem('wishlist', JSON.stringify(wishlist));
+            updateWishlistBadge();
+        }
+
+        function toggleComparison(productId) {
+            const index = comparison.indexOf(productId);
+            if (index > -1) {
+                comparison.splice(index, 1);
+                showNotification('تم إزالة المنتج من المقارنة', 'info');
+            } else {
+                if (comparison.length >= 4) {
+                    showNotification('يمكنك مقارنة 4 منتجات كحد أقصى', 'warning');
+                    return;
+                }
+                comparison.push(productId);
+                showNotification('تم إضافة المنتج للمقارنة!', 'success');
+            }
+            localStorage.setItem('comparison', JSON.stringify(comparison));
+            updateComparisonBadge();
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification notification-${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            // Add notification styles
+            notification.style.cssText = `
+                position: fixed;
+                top: 100px;
+                right: 20px;
+                background: ${type === 'success' ? '#10b981' : type === 'warning' ? '#f59e0b' : '#3b82f6'};
+                color: white;
+                padding: 1rem 1.5rem;
+                border-radius: 0.75rem;
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+                z-index: 10000;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-weight: 600;
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Animate in
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Initialize badges
+        updateCartBadge();
+        updateWishlistBadge();
+        updateComparisonBadge();
+
+        // Add loading states to buttons
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('add-to-cart-btn') || e.target.closest('.add-to-cart-btn')) {
+                const btn = e.target.classList.contains('add-to-cart-btn') ? e.target : e.target.closest('.add-to-cart-btn');
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = '<span class="loading"></span> جاري الإضافة...';
+                btn.disabled = true;
+
+                setTimeout(() => {
+                    btn.innerHTML = originalHTML;
+                    btn.disabled = false;
+                }, 1000);
+            }
+        });
 
         // Smooth scrolling for anchor links
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -1583,24 +2131,53 @@ while ($row = $res->fetch_assoc()) {
             categoriesBtn.addEventListener('click', function() {
                 // Toggle categories dropdown
                 console.log('Categories dropdown clicked');
+                // You can implement dropdown functionality here
             });
         }
 
-        // Add loading states to buttons
-        document.addEventListener('click', function(e) {
-            if (e.target.classList.contains('add-to-cart')) {
-                const btn = e.target;
-                const originalText = btn.innerHTML;
-                btn.innerHTML = '<span class="loading"></span> جاري الإضافة...';
-                btn.disabled = true;
-
-                setTimeout(() => {
-                    btn.innerHTML = originalText;
-                    btn.disabled = false;
-                }, 1000);
-            }
+        // Lazy loading for images
+        const images = document.querySelectorAll('img[data-src]');
+        const imageObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const img = entry.target;
+                    img.src = img.dataset.src;
+                    img.classList.remove('lazy');
+                    imageObserver.unobserve(img);
+                }
+            });
         });
+
+        images.forEach(img => imageObserver.observe(img));
+
+        // Performance optimization: Debounce scroll events
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Optimized scroll handler
+        const optimizedScrollHandler = debounce(() => {
+            if (window.scrollY > 500) {
+                scrollTopBtn.classList.add('show');
+            } else {
+                scrollTopBtn.classList.remove('show');
+            }
+        }, 10);
+
+        window.addEventListener('scroll', optimizedScrollHandler);
+
+        // Add to window for global access
+        window.addToCart = addToCart;
+        window.toggleWishlist = toggleWishlist;
+        window.toggleComparison = toggleComparison;
     </script>
 </body>
 </html>
-
