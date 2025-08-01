@@ -1,4 +1,79 @@
 <?php
+require_once 'includes/header.php';
+?>
+<h1>سلة التسوق</h1>
+<p>هنا يمكنك استعراض المنتجات التي أضفتها إلى سلة التسوق.</p>
+<?php
+require_once 'includes/footer.php';
+?>
+$cart = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
+$products = [];
+if (!empty($cart)) {
+    $ids = implode(',', array_map('intval', array_keys($cart)));
+    $result = $conn->query("SELECT id, name, price, images, description FROM products WHERE id IN ($ids)");
+    while ($row = $result->fetch_assoc()) {
+        $row['qty'] = $cart[$row['id']];
+        $products[] = $row;
+    }
+}
+?>
+<main class="main-content">
+    <section class="section" data-aos="fade-up">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">
+                    <i class="fas fa-shopping-cart"></i>
+                    سلة التسوق
+                </h2>
+                <p class="section-subtitle">كل المنتجات التي أضفتها للسلة في مكان واحد</p>
+            </div>
+        </div>
+        <div class="cart-grid">
+            <?php if ($products): $total = 0; foreach ($products as $product): $total += $product['price'] * $product['qty']; ?>
+            <div class="cart-item" data-product-id="<?php echo $product['id']; ?>" data-aos="fade-up" data-aos-delay="100">
+                <div class="cart-item-image">
+                    <?php if ($product['images']): ?>
+                        <img src="./admin/uploads/products/<?php echo htmlspecialchars($product['images']); ?>" alt="<?php echo htmlspecialchars($product['name']); ?>">
+                    <?php else: ?>
+                        <div style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; background: var(--bg-secondary);">
+                            <i class="fas fa-image" style="font-size: 2rem; color: var(--text-muted);"></i>
+                        </div>
+                    <?php endif; ?>
+                </div>
+                <div class="cart-item-info">
+                    <h3 class="cart-item-title"><?php echo htmlspecialchars($product['name']); ?></h3>
+                    <div class="cart-item-price">
+                        <span><?php echo number_format($product['price'], 2); ?> ريال</span>
+                    </div>
+                    <div class="cart-item-qty">
+                        <button onclick="updateCartQty(<?php echo $product['id']; ?>, -1)">-</button>
+                        <span><?php echo $product['qty']; ?></span>
+                        <button onclick="updateCartQty(<?php echo $product['id']; ?>, 1)">+</button>
+                    </div>
+                    <button class="remove-from-cart-btn" onclick="removeFromCart(<?php echo $product['id']; ?>)">
+                        <i class="fas fa-trash"></i> إزالة
+                    </button>
+                </div>
+            </div>
+            <?php endforeach; ?>
+            <div class="cart-total">
+                <span>الإجمالي:</span>
+                <span><?php echo number_format($total, 2); ?> ريال</span>
+                <a href="checkout.php" class="checkout-btn">إتمام الشراء <i class="fas fa-credit-card"></i></a>
+            </div>
+            <?php else: ?>
+                <div class="empty-state">
+                    <i class="fas fa-shopping-cart" style="font-size: 4rem; color: var(--text-muted);"></i>
+                    <p>لا توجد منتجات في سلة التسوق بعد.</p>
+                </div>
+            <?php endif; ?>
+        </div>
+    </section>
+</main>
+<?php
+require_once 'includes/footer.php';
+?>
+<?php
 // إعدادات الكوكيز للسيشن
 $cookieParams = session_get_cookie_params();
 session_set_cookie_params([
