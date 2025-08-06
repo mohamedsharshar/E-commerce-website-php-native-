@@ -1,4 +1,5 @@
-<?php 
+<?php
+// بدء الجلسة مع إعدادات أمان محسنة
 $cookieParams = session_get_cookie_params();
 session_set_cookie_params([
     'lifetime' => $cookieParams['lifetime'],
@@ -9,139 +10,148 @@ session_set_cookie_params([
     'samesite' => 'Strict'
 ]);
 session_name('user_session');
+session_start();
 
-session_start(); ?>
+require_once 'config.php';
+
+// الحصول على عنوان IP
+$ip_address = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['HTTP_X_REAL_IP'] ?? $_SERVER['REMOTE_ADDR'];
+?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>استرجاع كلمة المرور</title>
-    <style>
-        :root {
-            --primary-color: #1DD1A1;
-            --secondary-color: #8B5CF6;
-            --accent-color: #3B82F6;
-            --main-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --card-bg: #FFFFFF;
-            --text-primary: #2D3748;
-            --text-secondary: #718096;
-            --border-color: #E2E8F0;
-            --border-focus: #1DD1A1;
-            --error-color: #E53E3E;
-            --success-color: #38A169;
-            --warning-color: #DD6B20;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-            --shadow-hover: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-        }
-        body {
-            min-height: 100vh;
-            background: var(--main-bg);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Cairo', Arial, sans-serif;
-        }
-        .forgot-card {
-            background: var(--card-bg);
-            box-shadow: var(--shadow-lg);
-            border-radius: 16px;
-            padding: 2.5rem 2rem;
-            width: 100%;
-            max-width: 370px;
-            text-align: center;
-        }
-        .forgot-card h2 {
-            color: var(--primary-color);
-            margin-bottom: 1.5rem;
-        }
-        .forgot-card form {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-        .forgot-card input[type="email"] {
-            padding: 0.75rem 1rem;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 1rem;
-            color: var(--text-primary);
-            background: #f9f9f9;
-            transition: border 0.2s;
-        }
-        .forgot-card input:focus {
-            border-color: var(--border-focus);
-            outline: none;
-        }
-        .forgot-card button {
-            background: var(--primary-color);
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 0.75rem;
-            font-size: 1.1rem;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: var(--shadow);
-            transition: background 0.2s;
-        }
-        .forgot-card button:hover {
-            background: var(--secondary-color);
-        }
-        .forgot-card .links {
-            margin-top: 1rem;
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.95rem;
-        }
-        .forgot-card .links a {
-            color: var(--accent-color);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-        .forgot-card .links a:hover {
-            color: var(--secondary-color);
-        }
-        .error {
-            color: var(--error-color);
-            margin-bottom: 1rem;
-        }
-        .success {
-            color: var(--success-color);
-            margin-bottom: 1rem;
-        }
-        /* Dark mode styles */
-        body.dark-mode, body.dark-mode * {
-            color: #fff !important;
-        }
-        body.dark-mode input, body.dark-mode textarea, body.dark-mode select {
-            background: #222 !important;
-            color: #fff !important;
-        }
-        body.dark-mode ::placeholder {
-            color: #fff !important;
-            opacity: 1 !important;
-        }
-    </style>
+    <meta name="robots" content="noindex, nofollow">
+    <title>استرجاع كلمة المرور - نظام إدارة المستخدمين</title>
+    
+    <!-- Preload critical resources -->
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" as="style">
+    
+    <!-- Stylesheets -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/forgot-password.css">
+    
+    <!-- Security headers -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline';">
+    <link rel="preload" href="./css/forgot-password.css">
 </head>
 <body>
-    <div class="forgot-card">
-        <h2>استرجاع كلمة المرور</h2>
-        <?php if (isset($_SESSION['forgot_error'])): ?>
-            <div class="error"><?php echo $_SESSION['forgot_error']; unset($_SESSION['forgot_error']); ?></div>
-        <?php endif; ?>
-        <?php if (isset($_SESSION['forgot_success'])): ?>
-            <div class="success"><?php echo $_SESSION['forgot_success']; unset($_SESSION['forgot_success']); ?></div>
-        <?php endif; ?>
-        <form action="forgot_password_process.php" method="POST">
-            <input type="email" name="email" placeholder="البريد الإلكتروني" required autofocus>
-            <button type="submit">إرسال رابط الاسترجاع</button>
-        </form>
-        <div class="links">
-            <a href="login.php">تسجيل الدخول</a>
-            <a href="register.php">إنشاء حساب جديد</a>
-        </div>
+    <!-- Background decorations -->
+    <div class="background-decoration">
+        <div class="decoration-circle decoration-circle-1"></div>
+        <div class="decoration-circle decoration-circle-2"></div>
+        <div class="decoration-circle decoration-circle-3"></div>
+        <div class="decoration-wave decoration-wave-1"></div>
+        <div class="decoration-wave decoration-wave-2"></div>
     </div>
+
+    <main class="forgot-container">
+        <div class="forgot-card">
+            <!-- Header -->
+            <header class="forgot-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                            <polyline points="22,6 12,13 2,6"></polyline>
+                        </svg>
+                    </div>
+                </div>
+                <h1 class="forgot-title">استرجاع كلمة المرور</h1>
+                <p class="forgot-subtitle">أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة تعيين كلمة المرور</p>
+            </header>
+
+            <!-- Messages -->
+            <?php if (isset($_SESSION['forgot_error'])): ?>
+                <div class="alert alert-error" role="alert">
+                    <div class="alert-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="15" y1="9" x2="9" y2="15"></line>
+                            <line x1="9" y1="9" x2="15" y2="15"></line>
+                        </svg>
+                    </div>
+                    <span><?php echo htmlspecialchars($_SESSION['forgot_error']); unset($_SESSION['forgot_error']); ?></span>
+                </div>
+            <?php endif; ?>
+
+            <?php if (isset($_SESSION['forgot_success'])): ?>
+                <div class="alert alert-success" role="alert">
+                    <div class="alert-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20,6 9,17 4,12"></polyline>
+                        </svg>
+                    </div>
+                    <span><?php echo htmlspecialchars($_SESSION['forgot_success']); unset($_SESSION['forgot_success']); ?></span>
+                </div>
+            <?php endif; ?>
+
+            <!-- Form -->
+            <form class="forgot-form" action="forgot_password_process.php" method="POST" novalidate>
+                <div class="form-group">
+                    <label class="form-label" for="email">
+                        <span>البريد الإلكتروني</span>
+                        <span class="required">*</span>
+                    </label>
+                    <div class="input-container">
+                        <input 
+                            type="email" 
+                            class="form-control" 
+                            name="email" 
+                            id="email" 
+                            placeholder="أدخل بريدك الإلكتروني" 
+                            required 
+                            autocomplete="email"
+                            aria-describedby="email-help"
+                            autofocus
+                        >
+                        <div class="input-icon">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                <polyline points="22,6 12,13 2,6"></polyline>
+                            </svg>
+                        </div>
+                    </div>
+                    <small id="email-help" class="form-help">
+                        سنرسل رابط إعادة تعيين كلمة المرور إلى هذا البريد الإلكتروني
+                    </small>
+                </div>
+
+                <button type="submit" class="forgot-btn" id="submit-btn">
+                    <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                        <polyline points="22,6 12,13 2,6"></polyline>
+                    </svg>
+                    <span>إرسال رابط الاسترجاع</span>
+                </button>
+            </form>
+
+            <!-- Footer -->
+            <footer class="forgot-footer">
+                <div class="footer-links">
+                    <a href="login.php" class="footer-link">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                            <polyline points="10,17 15,12 10,7"></polyline>
+                            <line x1="15" y1="12" x2="3" y2="12"></line>
+                        </svg>
+                        تسجيل الدخول
+                    </a>
+                    <a href="register.php" class="footer-link">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="8.5" cy="7" r="4"></circle>
+                            <line x1="20" y1="8" x2="20" y2="14"></line>
+                            <line x1="23" y1="11" x2="17" y2="11"></line>
+                        </svg>
+                        إنشاء حساب جديد
+                    </a>
+                </div>
+            </footer>
+        </div>
+    </main>
+
+    <script src="js/forgot-password.js"></script>
 </body>
-</html> 
+</html>

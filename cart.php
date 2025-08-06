@@ -1,11 +1,68 @@
 <?php
 require_once 'includes/header.php';
+// إعدادات الكوكيز للسيشن
+// $cookieParams = session_get_cookie_params();
+// session_set_cookie_params([
+//     'lifetime' => $cookieParams['lifetime'],
+//     'path' => $cookieParams['path'],
+//     'domain' => $cookieParams['domain'],
+//     'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
+//     'httponly' => true,
+//     'samesite' => 'Strict'
+// ]);
+// session_name('user_session');
+// session_start();
 ?>
 <h1>سلة التسوق</h1>
 <p>هنا يمكنك استعراض المنتجات التي أضفتها إلى سلة التسوق.</p>
+
 <?php
-require_once 'includes/footer.php';
+
+
+// Initialize cart if not set
+if (!isset($_SESSION['cart'])) {
+    $_SESSION['cart'] = [];
+}
+
+// Handle update quantity
+if (isset($_POST['update_cart'])) {
+    foreach ($_POST['quantities'] as $productId => $quantity) {
+        $quantity = intval($quantity);
+        if ($quantity <= 0) {
+            // Remove item if quantity is zero or less
+            unset($_SESSION['cart'][$productId]);
+        } else {
+            // Update quantity
+            if (isset($_SESSION['cart'][$productId])) {
+                $_SESSION['cart'][$productId]['quantity'] = $quantity;
+            }
+        }
+    }
+    header("Location: cart.php");
+    exit();
+}
+
+// Handle remove item
+if (isset($_POST['remove_item'])) {
+    $productId = $_POST['remove_item'];
+    if (isset($_SESSION['cart'][$productId])) {
+        unset($_SESSION['cart'][$productId]);
+    }
+    header("Location: cart.php");
+    exit();
+}
+
+// Get cart items
+$cart = $_SESSION['cart'];
+
+// Calculate total
+$total = 0;
+foreach ($cart as $item) {
+    $total += $item['price'] * $item['quantity'];
+}
 ?>
+<?php
+
 $cart = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
 $products = [];
 if (!empty($cart)) {
@@ -73,63 +130,7 @@ if (!empty($cart)) {
 <?php
 require_once 'includes/footer.php';
 ?>
-<?php
-// إعدادات الكوكيز للسيشن
-$cookieParams = session_get_cookie_params();
-session_set_cookie_params([
-    'lifetime' => $cookieParams['lifetime'],
-    'path' => $cookieParams['path'],
-    'domain' => $cookieParams['domain'],
-    'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
-    'httponly' => true,
-    'samesite' => 'Strict'
-]);
-session_name('user_session');
-session_start();
-include 'config.php';
 
-// Initialize cart if not set
-if (!isset($_SESSION['cart'])) {
-    $_SESSION['cart'] = [];
-}
-
-// Handle update quantity
-if (isset($_POST['update_cart'])) {
-    foreach ($_POST['quantities'] as $productId => $quantity) {
-        $quantity = intval($quantity);
-        if ($quantity <= 0) {
-            // Remove item if quantity is zero or less
-            unset($_SESSION['cart'][$productId]);
-        } else {
-            // Update quantity
-            if (isset($_SESSION['cart'][$productId])) {
-                $_SESSION['cart'][$productId]['quantity'] = $quantity;
-            }
-        }
-    }
-    header("Location: cart.php");
-    exit();
-}
-
-// Handle remove item
-if (isset($_POST['remove_item'])) {
-    $productId = $_POST['remove_item'];
-    if (isset($_SESSION['cart'][$productId])) {
-        unset($_SESSION['cart'][$productId]);
-    }
-    header("Location: cart.php");
-    exit();
-}
-
-// Get cart items
-$cart = $_SESSION['cart'];
-
-// Calculate total
-$total = 0;
-foreach ($cart as $item) {
-    $total += $item['price'] * $item['quantity'];
-}
-?>
 <!DOCTYPE html>
 <html lang="ar">
 <head>

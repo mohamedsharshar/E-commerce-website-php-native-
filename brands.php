@@ -1,6 +1,6 @@
 <?php
+
 require_once 'includes/header.php';
-// جلب العلامات التجارية من قاعدة البيانات
 $brands = [];
 $res = $conn->query("SELECT id, name, image FROM brands ORDER BY id DESC");
 while ($row = $res->fetch_assoc()) {
@@ -17,7 +17,23 @@ $ratingQuery = $conn->query("SELECT AVG(rating) as avg_rating FROM reviews"); //
 $customerSatisfaction = $ratingQuery->fetch_assoc()['avg_rating'] ?? 98;
 $customerSatisfaction = round($customerSatisfaction);
 ?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <title>الماركات</title>
+</head>
+<body>
+    
+</body>
+</html>
 <link rel="stylesheet" href="./css/brands.css">
+<link rel="stylesheet" href="./css/header.css">
 <main class="main-content">
     <!-- Hero Section -->
     <section class="hero-section">
@@ -79,6 +95,26 @@ $customerSatisfaction = round($customerSatisfaction);
         </div>
     </div>
 </div>
+
+    <!-- Brands Grid Section -->
+    <section class="brands-grid-section" data-aos="fade-up" data-aos-delay="750">
+        <div class="container">
+            <div class="brands-grid" style="display: flex; flex-wrap: wrap; gap: 2rem; justify-content: center;">
+                <?php foreach ($brands as $brand): ?>
+                    <div class="brand-card" style="width:220px; background:var(--bg-card); border-radius:var(--radius); box-shadow:var(--shadow); padding:1rem; text-align:center; cursor:pointer; border:1px solid var(--border-light); transition:var(--transition);">
+                        <div class="brand-image-container" style="height:120px; display:flex; align-items:center; justify-content:center; margin-bottom:1rem;">
+                            <?php if (!empty($brand['image']) && file_exists('uploads/' . $brand['image'])): ?>
+                                <img src="./admin/uploads/brands<?= htmlspecialchars($brand['image']) ?>" alt="<?= htmlspecialchars($brand['name']) ?>" class="brand-image" style="max-width:100%; max-height:100px; border-radius:var(--radius); background:#f7fafc;" loading="lazy">
+                            <?php else: ?>
+                                <div class="brand-placeholder"><i class="fas fa-tag"></i></div>
+                            <?php endif; ?>
+                        </div>
+                        <div class="brand-name" style="font-weight:bold; color:var(--text-primary); font-size:1.1rem; margin-bottom:0.5rem;"> <?= htmlspecialchars($brand['name']) ?> </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
 
     <!-- CTA Section -->
     <section class="cta-section" data-aos="fade-up" data-aos-delay="800">
@@ -194,7 +230,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
-
 <?php
 require_once 'includes/footer.php';
 ?>

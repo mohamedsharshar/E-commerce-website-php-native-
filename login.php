@@ -12,140 +12,178 @@ session_set_cookie_params([
 session_name('user_session');
 
 session_start();
- ?>
+?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل الدخول</title>
-    <style>
-        :root {
-            --primary-color: #1DD1A1;
-            --secondary-color: #8B5CF6;
-            --accent-color: #3B82F6;
-            --main-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --card-bg: #FFFFFF;
-            --text-primary: #2D3748;
-            --text-secondary: #718096;
-            --border-color: #E2E8F0;
-            --border-focus: #1DD1A1;
-            --error-color: #E53E3E;
-            --success-color: #38A169;
-            --warning-color: #DD6B20;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-            --shadow-hover: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-        }
-        body {
-            min-height: 100vh;
-            background: var(--main-bg);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Cairo', Arial, sans-serif;
-        }
-        .login-card {
-            background: var(--card-bg);
-            box-shadow: var(--shadow-lg);
-            border-radius: 16px;
-            padding: 2.5rem 2rem;
-            width: 100%;
-            max-width: 370px;
-            text-align: center;
-        }
-        .login-card h2 {
-            color: var(--primary-color);
-            margin-bottom: 1.5rem;
-        }
-        .login-card form {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-        .login-card input[type="email"],
-        .login-card input[type="password"] {
-            padding: 0.75rem 1rem;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 1rem;
-            color: var(--text-primary);
-            background: #f9f9f9;
-            transition: border 0.2s;
-        }
-        .login-card input:focus {
-            border-color: var(--border-focus);
-            outline: none;
-        }
-        .login-card button {
-            background: var(--primary-color);
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 0.75rem;
-            font-size: 1.1rem;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: var(--shadow);
-            transition: background 0.2s;
-        }
-        .login-card button:hover {
-            background: var(--secondary-color);
-        }
-        .login-card .links {
-            margin-top: 1rem;
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.95rem;
-        }
-        .login-card .links a {
-            color: var(--accent-color);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-        .login-card .links a:hover {
-            color: var(--secondary-color);
-        }
-        .error {
-            color: var(--error-color);
-            margin-bottom: 1rem;
-        }
-        .success {
-            color: var(--success-color);
-            margin-bottom: 1rem;
-        }
-        /* Dark mode styles */
-        body.dark-mode, body.dark-mode * {
-            color: #fff !important;
-        }
-        body.dark-mode input, body.dark-mode textarea, body.dark-mode select {
-            background: #222 !important;
-            color: #fff !important;
-        }
-        body.dark-mode ::placeholder {
-            color: #fff !important;
-            opacity: 1 !important;
-        }
-    </style>
+    <title>تسجيل الدخول - BuyZone</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="./css/login.css">
 </head>
 <body>
-    <div class="login-card">
-        <h2>تسجيل الدخول</h2>
-        <?php if (isset($_SESSION['login_error'])): ?>
-            <div class="error"><?php echo $_SESSION['login_error']; unset($_SESSION['login_error']); ?></div>
-        <?php endif; ?>
-        <?php if (isset($_SESSION['register_success'])): ?>
-            <div class="success"><?php echo $_SESSION['register_success']; unset($_SESSION['register_success']); ?></div>
-        <?php endif; ?>
-        <form action="login_process.php" method="POST">
-            <input type="email" name="email" placeholder="البريد الإلكتروني" required autofocus>
-            <input type="password" name="password" placeholder="كلمة المرور" required>
-            <button type="submit">دخول</button>
-        </form>
-        <div class="links">
-            <a href="register.php">إنشاء حساب جديد</a>
-            <a href="forgot_password.php">نسيت كلمة المرور؟</a>
+    <div class="login-container">
+        <!-- Background Decoration -->
+        <div class="background-decoration">
+            <div class="decoration-circle decoration-circle-1"></div>
+            <div class="decoration-circle decoration-circle-2"></div>
+            <div class="decoration-circle decoration-circle-3"></div>
+            <div class="decoration-circle decoration-circle-4"></div>
+        </div>
+
+        <!-- Login Card -->
+        <div class="login-card" data-aos="fade-up">
+            <!-- Header -->
+            <div class="login-header">
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <i class="fas fa-shopping-bag"></i>
+                    </div>
+                    <h1 class="brand-name">BuyZone</h1>
+                </div>
+                <h2 class="login-title">مرحباً بك مرة أخرى</h2>
+                <p class="login-subtitle">سجل دخولك للوصول إلى حسابك</p>
+            </div>
+
+            <!-- Alerts -->
+            <?php if (isset($_SESSION['login_error'])): ?>
+                <div class="alert alert-error">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span><?php echo $_SESSION['login_error']; unset($_SESSION['login_error']); ?></span>
+                </div>
+            <?php endif; ?>
+
+            <?php if (isset($_SESSION['register_success'])): ?>
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <span><?php echo $_SESSION['register_success']; unset($_SESSION['register_success']); ?></span>
+                </div>
+            <?php endif; ?>
+
+            <!-- Login Form -->
+            <form action="login_process.php" method="POST" class="login-form" id="loginForm">
+                <div class="form-group">
+                    <label for="email" class="form-label">
+                        <i class="fas fa-envelope"></i>
+                        البريد الإلكتروني
+                    </label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email" 
+                        class="form-control" 
+                        placeholder="أدخل بريدك الإلكتروني"
+                        required 
+                        autofocus
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">
+                        <i class="fas fa-lock"></i>
+                        كلمة المرور
+                    </label>
+                    <div class="password-input-container">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            class="form-control" 
+                            placeholder="أدخل كلمة المرور"
+                            required
+                        >
+                        <button type="button" class="password-toggle" id="passwordToggle">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox" name="remember_me" id="rememberMe">
+                        <span class="checkmark"></span>
+                        تذكرني
+                    </label>
+                    <a href="forgot_password.php" class="forgot-password">نسيت كلمة المرور؟</a>
+                </div>
+
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <span class="btn-text">تسجيل الدخول</span>
+                    <span class="btn-icon"><i class="fas fa-sign-in-alt"></i></span>
+                    <div class="loading-spinner"></div>
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="divider">
+                <span>أو</span>
+            </div>
+
+            <!-- Social Login -->
+            <div class="social-login">
+                <button type="button" class="social-btn google-btn">
+                    <i class="fab fa-google"></i>
+                    <span>تسجيل الدخول بـ Google</span>
+                </button>
+                <button type="button" class="social-btn facebook-btn">
+                    <i class="fab fa-facebook-f"></i>
+                    <span>تسجيل الدخول بـ Facebook</span>
+                </button>
+            </div>
+
+            <!-- Footer -->
+            <div class="login-footer">
+                <p>ليس لديك حساب؟ <a href="register.php" class="register-link">إنشاء حساب جديد</a></p>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features-section" data-aos="fade-up" data-aos-delay="200">
+            <h3 class="features-title">لماذا تختار BuyZone؟</h3>
+            <div class="features-list">
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h4>شحن سريع</h4>
+                        <p>توصيل مجاني خلال 24 ساعة</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h4>دفع آمن</h4>
+                        <p>حماية كاملة لبياناتك المالية</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <div class="feature-content">
+                        <h4>دعم 24/7</h4>
+                        <p>خدمة عملاء متاحة طوال الوقت</p>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
+
+    <script src="./js/login.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script>
+        AOS.init({
+            duration: 800,
+            easing: 'ease-in-out',
+            once: true
+        });
+    </script>
 </body>
 </html>
