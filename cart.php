@@ -1,27 +1,15 @@
 <?php
 require_once 'includes/header.php';
-// إعدادات الكوكيز للسيشن
-// $cookieParams = session_get_cookie_params();
-// session_set_cookie_params([
-//     'lifetime' => $cookieParams['lifetime'],
-//     'path' => $cookieParams['path'],
-//     'domain' => $cookieParams['domain'],
-//     'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
-//     'httponly' => true,
-//     'samesite' => 'Strict'
-// ]);
-// session_name('user_session');
-// session_start();
-?>
-<h1>سلة التسوق</h1>
-<p>هنا يمكنك استعراض المنتجات التي أضفتها إلى سلة التسوق.</p>
-
-<?php
-
 
 // Initialize cart if not set
 if (!isset($_SESSION['cart'])) {
     $_SESSION['cart'] = [];
+}
+
+// Redirect to checkout if cart has items and not coming from checkout
+if (!empty($_SESSION['cart']) && !isset($_GET['from']) && basename($_SERVER['HTTP_REFERER'] ?? '') !== 'checkout.php') {
+    header("Location: checkout.php");
+    exit();
 }
 
 // Handle update quantity
@@ -29,16 +17,14 @@ if (isset($_POST['update_cart'])) {
     foreach ($_POST['quantities'] as $productId => $quantity) {
         $quantity = intval($quantity);
         if ($quantity <= 0) {
-            // Remove item if quantity is zero or less
             unset($_SESSION['cart'][$productId]);
         } else {
-            // Update quantity
             if (isset($_SESSION['cart'][$productId])) {
                 $_SESSION['cart'][$productId]['quantity'] = $quantity;
             }
         }
     }
-    header("Location: cart.php");
+    header("Location: cart.php?from=cart");
     exit();
 }
 
@@ -48,18 +34,34 @@ if (isset($_POST['remove_item'])) {
     if (isset($_SESSION['cart'][$productId])) {
         unset($_SESSION['cart'][$productId]);
     }
-    header("Location: cart.php");
+    header("Location: cart.php?from=cart");
     exit();
 }
 
 // Get cart items
 $cart = $_SESSION['cart'];
 
-// Calculate total
+// Calculate totals
+$subtotal = 0;
+$tax = 0;
+$shipping = 50; // Fixed shipping rate
 $total = 0;
+
 foreach ($cart as $item) {
-    $total += $item['price'] * $item['quantity'];
+    $subtotal += $item['price'] * $item['quantity'];
 }
+
+// Calculate tax (14% VAT)
+$tax = $subtotal * 0.14;
+$total = $subtotal + $tax + $shipping;
+
+// Store totals in session for checkout
+$_SESSION['cart_totals'] = [
+    'subtotal' => $subtotal,
+    'tax' => $tax,
+    'shipping' => $shipping,
+    'total' => $total
+];
 ?>
 <?php
 
@@ -74,62 +76,8 @@ if (!empty($cart)) {
     }
 }
 ?>
-<main class="main-content">
-    <section class="section" data-aos="fade-up">
-        <div class="section-header">
-            <div>
-                <h2 class="section-title">
-                    <i class="fas fa-shopping-cart"></i>
-                    سلة التسوق
-                </h2>
-                <p class="section-subtitle">كل المنتجات التي أضفتها للسلة في مكان واحد</p>
-            </div>
-        </div>
-        <div class="cart-grid">
-            <?php if ($products): $total = 0; foreach ($products as $product): $total += $product['price'] * $product['qty']; ?>
-            <div class="cart-item" data-product-id="<?php echo $product['id']; ?>" data-aos="fade-up" data-aos-delay="100">
-                <div class="cart-item-image">
-                    <?php if ($product['images']): ?>
-                        <img src="./admin/uploads/products/<?php echo htmlspecialchars($product['images']); ?>" alt="<?php echo htmlspecialchars($product['name']); ?>">
-                    <?php else: ?>
-                        <div style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; background: var(--bg-secondary);">
-                            <i class="fas fa-image" style="font-size: 2rem; color: var(--text-muted);"></i>
-                        </div>
-                    <?php endif; ?>
-                </div>
-                <div class="cart-item-info">
-                    <h3 class="cart-item-title"><?php echo htmlspecialchars($product['name']); ?></h3>
-                    <div class="cart-item-price">
-                        <span><?php echo number_format($product['price'], 2); ?> ريال</span>
-                    </div>
-                    <div class="cart-item-qty">
-                        <button onclick="updateCartQty(<?php echo $product['id']; ?>, -1)">-</button>
-                        <span><?php echo $product['qty']; ?></span>
-                        <button onclick="updateCartQty(<?php echo $product['id']; ?>, 1)">+</button>
-                    </div>
-                    <button class="remove-from-cart-btn" onclick="removeFromCart(<?php echo $product['id']; ?>)">
-                        <i class="fas fa-trash"></i> إزالة
-                    </button>
-                </div>
-            </div>
-            <?php endforeach; ?>
-            <div class="cart-total">
-                <span>الإجمالي:</span>
-                <span><?php echo number_format($total, 2); ?> ريال</span>
-                <a href="checkout.php" class="checkout-btn">إتمام الشراء <i class="fas fa-credit-card"></i></a>
-            </div>
-            <?php else: ?>
-                <div class="empty-state">
-                    <i class="fas fa-shopping-cart" style="font-size: 4rem; color: var(--text-muted);"></i>
-                    <p>لا توجد منتجات في سلة التسوق بعد.</p>
-                </div>
-            <?php endif; ?>
-        </div>
-    </section>
-</main>
-<?php
-require_once 'includes/footer.php';
-?>
+
+
 
 <!DOCTYPE html>
 <html lang="ar">
@@ -137,15 +85,7 @@ require_once 'includes/footer.php';
     <meta charset="UTF-8">
     <title>سلة التسوق</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body { background: #f6f7fb; }
-        .cart-container { max-width: 800px; margin: 40px auto; background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 24px rgba(44,62,80,0.08); }
-        table { width: 100%; }
-        th, td { text-align: center; vertical-align: middle; }
-        .product-name { text-align: right; }
-        .quantity-input { width: 60px; }
-        .empty-cart { text-align: center; padding: 40px 0; font-size: 1.2rem; color: #666; }
-    </style>
+    <link rel="stylesheet" href="./css/cart.css">
 </head>
 <body>
 <div class="cart-container">
@@ -179,17 +119,34 @@ require_once 'includes/footer.php';
                 </tr>
                 <?php endforeach; ?>
                 <tr>
+                    <td colspan="3" class="text-end">المجموع الفرعي</td>
+                    <td colspan="2"><?= number_format($subtotal, 2) ?> ج.م</td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="text-end">الضريبة (14%)</td>
+                    <td colspan="2"><?= number_format($tax, 2) ?> ج.م</td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="text-end">الشحن</td>
+                    <td colspan="2"><?= number_format($shipping, 2) ?> ج.م</td>
+                </tr>
+                <tr>
                     <td colspan="3" class="text-end fw-bold">الإجمالي الكلي</td>
-                    <td colspan="2" class="fw-bold"><?= number_format($total, 2) ?> ج.م</td>
+                    <td colspan="2" class="fw-bold text-success"><?= number_format($total, 2) ?> ج.م</td>
                 </tr>
             </tbody>
         </table>
         <div class="d-flex justify-content-between">
             <button type="submit" name="update_cart" class="btn btn-primary">تحديث السلة</button>
-            <a href="checkout.php" class="btn btn-success">المتابعة إلى الدفع</a>
+            <a href="checkout.php" class="btn btn-success btn-lg">المتابعة إلى الدفع</a>
         </div>
     </form>
     <?php endif; ?>
 </div>
+
+
+<?php
+require_once 'includes/footer.php';
+?>
 </body>
 </html>

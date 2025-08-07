@@ -451,3 +451,65 @@ window.ProductsPage = {
     quickView: handleQuickView,
     showToast: showToast
 };
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".add-to-cart-btn").forEach(button => {
+        button.addEventListener("click", async (e) => {
+            const productId = button.getAttribute("data-product-id");
+
+            // إظهار لودر صغير
+            button.classList.add("loading");
+
+            try {
+                const res = await fetch("add_to_cart.php", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: `product_id=${productId}`
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    showToast(data.message, "success");
+
+                    // تحديث عداد السلة في الهيدر
+                    updateCartCount(data.total_items);
+
+                    // تحديث سلة التسوق إذا المستخدم في صفحة cart.php
+                    if (window.location.pathname.includes("cart.php")) {
+                        location.reload(); // نعمل reload عشان نعرض المنتج الجديد
+                    }
+
+                } else {
+                    showToast(data.error, "error");
+                }
+
+            } catch (err) {
+                console.error(err);
+                showToast("حدث خطأ أثناء إضافة المنتج", "error");
+            } finally {
+                button.classList.remove("loading");
+            }
+        });
+    });
+});
+
+// دالة لتحديث عدد المنتجات في السلة (لو فيه عداد في الهيدر)
+function updateCartCount(count) {
+    const cartCount = document.getElementById("cart-count");
+    if (cartCount) {
+        cartCount.textContent = count;
+    }
+}
+
+// دالة إظهار التنبيه (تقدر تخصص التصميم براحتك)
+function showToast(message, type = "success") {
+    const toastContainer = document.getElementById("toastContainer");
+    const toast = document.createElement("div");
+    toast.className = `toast toast-${type}`;
+    toast.innerText = message;
+    toastContainer.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+
