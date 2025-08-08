@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Jul 28, 2025 at 12:35 PM
+-- Generation Time: Aug 08, 2025 at 02:51 PM
 -- Server version: 8.4.3
 -- PHP Version: 8.3.16
 
@@ -44,7 +44,7 @@ CREATE TABLE `admins` (
 
 INSERT INTO `admins` (`id`, `name`, `email`, `password`, `role`, `is_active`, `created_at`, `updated_at`) VALUES
 (1, 'Admin two', 'admin2@email.com', '$2y$10$/GF6BH4KCASOC1QcpVgTQO324d2Fyb.QbbILtagOpxOnQMvxnhkLO', 'admin', 1, '2025-06-25 14:49:53', '2025-07-26 06:42:36'),
-(2, 'Super Admin2', 'superadmin@email.com', '$2y$10$X3pjcnwGeueBKr.UGDZ1cOLL7/HbMc7X9YOAuA4ghE/8cUabUpA/q', 'superadmin', 1, '2025-06-25 14:49:53', '2025-07-26 05:33:42');
+(2, 'Super Admin1', 'superadmin@email.com', '$2y$10$X3pjcnwGeueBKr.UGDZ1cOLL7/HbMc7X9YOAuA4ghE/8cUabUpA/q', 'superadmin', 1, '2025-06-25 14:49:53', '2025-07-28 20:35:45');
 
 -- --------------------------------------------------------
 
@@ -74,6 +74,53 @@ INSERT INTO `brands` (`id`, `name`, `image`, `created_at`) VALUES
 (41, '9', NULL, '2025-07-25 12:48:51'),
 (44, '12', 'brand_68837d524faf9.png', '2025-07-25 12:48:51'),
 (45, 'von', 'brand_68837d4060113.png', '2025-07-25 12:48:51');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `cart`
+--
+
+CREATE TABLE `cart` (
+  `id` int NOT NULL,
+  `user_id` int DEFAULT NULL,
+  `session_id` varchar(128) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `product_id` int NOT NULL,
+  `quantity` int NOT NULL DEFAULT '1',
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `cart`
+--
+
+INSERT INTO `cart` (`id`, `user_id`, `session_id`, `product_id`, `quantity`, `created_at`, `updated_at`) VALUES
+(1, 1, 'fil23tbr48c4n6a9j5tcm11u59', 1503, 11, '2025-08-08 09:40:10', '2025-08-08 14:49:43'),
+(2, 1, 'b4qbv59fvidq7ojuu2568al27q', 1502, 4, '2025-08-08 09:45:44', '2025-08-08 09:45:44'),
+(22, 1, NULL, 1497, 1, '2025-08-08 09:51:11', '2025-08-08 09:51:11'),
+(23, 1, NULL, 1497, 1, '2025-08-08 09:51:21', '2025-08-08 09:51:21'),
+(24, 1, NULL, 1496, 1, '2025-08-08 11:14:52', '2025-08-08 11:14:52'),
+(25, 1, NULL, 1497, 1, '2025-08-08 11:17:56', '2025-08-08 11:17:56'),
+(26, 1, NULL, 1497, 1, '2025-08-08 11:17:58', '2025-08-08 11:17:58'),
+(27, 1, NULL, 1497, 1, '2025-08-08 11:17:58', '2025-08-08 11:17:58'),
+(28, 1, NULL, 1497, 1, '2025-08-08 11:17:58', '2025-08-08 11:17:58'),
+(29, 1, NULL, 1502, 1, '2025-08-08 11:18:20', '2025-08-08 11:18:20'),
+(30, 1, NULL, 1502, 1, '2025-08-08 11:18:20', '2025-08-08 11:18:20'),
+(31, 1, NULL, 1502, 1, '2025-08-08 11:18:20', '2025-08-08 11:18:20'),
+(32, 1, NULL, 1503, 1, '2025-08-08 11:18:48', '2025-08-08 11:18:48'),
+(33, 1, NULL, 1503, 1, '2025-08-08 11:18:48', '2025-08-08 11:18:48'),
+(34, 1, NULL, 1503, 1, '2025-08-08 11:18:48', '2025-08-08 11:18:48'),
+(35, 1, NULL, 1503, 1, '2025-08-08 11:18:59', '2025-08-08 11:18:59'),
+(36, 1, NULL, 1503, 1, '2025-08-08 11:18:59', '2025-08-08 11:18:59'),
+(37, 1, NULL, 1503, 1, '2025-08-08 11:18:59', '2025-08-08 11:18:59'),
+(38, 1, NULL, 1502, 1, '2025-08-08 11:21:42', '2025-08-08 11:21:42'),
+(39, 1, NULL, 1502, 1, '2025-08-08 11:21:42', '2025-08-08 11:21:42'),
+(40, 1, NULL, 1503, 1, '2025-08-08 11:21:51', '2025-08-08 11:21:51'),
+(41, 1, NULL, 1503, 1, '2025-08-08 11:21:51', '2025-08-08 11:21:51'),
+(42, 1, NULL, 1503, 1, '2025-08-08 11:21:51', '2025-08-08 11:21:51'),
+(43, 1, NULL, 1503, 1, '2025-08-08 11:22:16', '2025-08-08 11:22:16'),
+(44, 1, NULL, 1503, 1, '2025-08-08 11:22:16', '2025-08-08 11:22:16');
 
 -- --------------------------------------------------------
 
@@ -122,7 +169,8 @@ INSERT INTO `categories` (`id`, `name`, `description`, `images`, `created_at`, `
 (147, '17', 'Sample Product 17', 'This is a description for Sample Product 17.', '2025-07-24 12:25:23', '2025-07-24 12:25:23'),
 (148, '18', 'Sample Product 18', 'This is a description for Sample Product 18.', '2025-07-24 12:25:23', '2025-07-24 12:25:23'),
 (149, '19', 'Sample Product 19', 'This is a description for Sample Product 19.', '2025-07-24 12:25:23', '2025-07-24 12:25:23'),
-(150, '20', 'Sample Product 20', 'cat_68822640e67562.04236438.png', '2025-07-24 12:25:23', '2025-07-24 12:25:36');
+(150, '20', 'Sample Product 20', 'cat_68822640e67562.04236438.png', '2025-07-24 12:25:23', '2025-07-24 12:25:36'),
+(151, 'sad', 'asd', 'cat_6887df41f02f3.png', '2025-07-28 20:36:17', '2025-07-28 20:36:17');
 
 -- --------------------------------------------------------
 
@@ -177,17 +225,6 @@ CREATE TABLE `notifications` (
   `created_at` datetime DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Dumping data for table `notifications`
---
-
-INSERT INTO `notifications` (`id`, `type`, `message`, `is_read`, `created_at`) VALUES
-(1, 'general', 'Welcome to our platform!', 0, '2025-07-28 09:00:00'),
-(2, 'order', 'Your order #12345 has been shipped.', 0, '2025-07-27 14:32:00'),
-(3, 'user', 'New login from Chrome browser.', 1, '2025-07-26 08:45:00'),
-(4, 'review', 'You have a new review on your product.', 0, '2025-07-25 16:20:00'),
-(5, 'order', 'Payment completed successfully.', 1, '2025-07-24 12:10:00');
-
 -- --------------------------------------------------------
 
 --
@@ -214,19 +251,15 @@ INSERT INTO `orders` (`id`, `user_id`, `address`, `product_name`, `quantity`, `p
 (10, 1, 'تلا', 'iPhone X, Sony WH-1000XM4', 3, 2349.97, 'جديد', 2349.97, '2025-07-01 10:00:00'),
 (11, 2, 'تلا', 'Samsung Galaxy S21', 1, 799.00, 'قيد المعالجة', 799.00, '2025-07-02 12:30:00'),
 (12, 3, 'تلا', 'LG OLED TV, Huawei P30', 3, 1899.49, 'تم الشحن', 1899.49, '2025-07-03 09:15:00'),
-(13, 4, 'تلا', 'Microsoft Surface Pro', 2, 2398.00, 'تم التسليم', 2398.00, '2025-07-04 14:20:00'),
 (14, 1, 'تلا', 'Xiaomi Mi 11, Dell XPS 13', 4, 2898.99, 'جديد', 2898.99, '2025-07-05 16:45:00'),
 (15, 2, NULL, 'HP Spectre x360', 1, 1249.00, 'ملغي', 1249.00, '2025-07-06 11:10:00'),
 (16, 3, NULL, 'Google Pixel 5, Nokia 3310', 3, 819.97, 'قيد المعالجة', 819.97, '2025-07-07 13:25:00'),
-(17, 4, NULL, 'Panasonic Lumix G7', 2, 995.98, 'تم الشحن', 995.98, '2025-07-08 08:50:00'),
 (18, 1, NULL, 'Nike Air Max 90, iPhone X', 3, 1119.99, 'جديد', 1119.99, '2025-07-09 15:30:00'),
 (19, 2, NULL, 'samsung', 1, 10000.00, 'تم التسليم', 10000.00, '2025-07-10 10:05:00'),
 (20, 3, NULL, 'Sony WH-1000XM4, Samsung Galaxy S21', 4, 2298.99, 'جديد', 2298.99, '2025-07-11 17:40:00'),
-(21, 4, NULL, 'LG OLED TV', 1, 1299.50, 'قيد المعالجة', 1299.50, '2025-07-12 12:15:00'),
 (22, 1, NULL, 'Huawei P30, Xiaomi Mi 11', 3, 1298.99, 'تم الشحن', 1298.99, '2025-07-13 09:00:00'),
 (23, 2, NULL, 'Dell XPS 13', 2, 2199.98, 'تم التسليم', 2199.98, '2025-07-14 14:25:00'),
 (24, 3, NULL, 'HP Spectre x360, Google Pixel 5', 3, 2648.99, 'جديد', 2648.99, '2025-07-15 16:50:00'),
-(25, 4, NULL, 'Nokia 3310', 5, 299.95, 'ملغي', 299.95, '2025-07-16 11:30:00'),
 (26, 1, NULL, 'Panasonic Lumix G7, Nike Air Max 90', 3, 737.98, 'قيد المعالجة', 737.98, '2025-07-17 13:45:00'),
 (27, 2, NULL, 'iPhone X', 1, 999.99, 'تم الشحن', 999.99, '2025-07-18 10:20:00');
 
@@ -254,24 +287,20 @@ INSERT INTO `order_items` (`id`, `order_id`, `product_id`, `quantity`, `price`) 
 (34, 11, 7, 1, 799.00),
 (35, 12, 1490, 1, 1299.50),
 (36, 12, 1492, 2, 299.99),
-(37, 13, 1491, 2, 1199.00),
 (38, 14, 1493, 3, 699.00),
 (39, 14, 1494, 1, 1099.99),
 (40, 15, 1495, 1, 1249.00),
 (41, 16, 1496, 2, 699.99),
 (42, 16, 1497, 1, 59.99),
-(43, 17, 1498, 2, 497.99),
 (45, 18, 5, 1, 999.99),
 (46, 19, 1502, 1, 10000.00),
 (47, 20, 6, 2, 349.99),
 (48, 20, 7, 2, 799.00),
-(49, 21, 1490, 1, 1299.50),
 (50, 22, 1492, 1, 599.99),
 (51, 22, 1493, 2, 349.50),
 (52, 23, 1494, 2, 1099.99),
 (53, 24, 1495, 1, 1249.00),
 (54, 24, 1496, 2, 699.99),
-(55, 25, 1497, 5, 59.99),
 (56, 26, 1498, 1, 497.99),
 (58, 27, 5, 1, 999.99),
 (63, 10, 5, 2, 999.99),
@@ -279,26 +308,46 @@ INSERT INTO `order_items` (`id`, `order_id`, `product_id`, `quantity`, `price`) 
 (65, 11, 7, 1, 799.00),
 (66, 12, 1490, 1, 1299.50),
 (67, 12, 1492, 2, 299.99),
-(68, 13, 1491, 2, 1199.00),
 (69, 14, 1493, 3, 699.00),
 (70, 14, 1494, 1, 1099.99),
 (71, 15, 1495, 1, 1249.00),
 (72, 16, 1496, 2, 699.99),
 (73, 16, 1497, 1, 59.99),
-(74, 17, 1498, 2, 497.99),
 (76, 18, 5, 1, 999.99),
 (77, 19, 1502, 1, 10000.00),
 (78, 20, 6, 2, 349.99),
 (79, 20, 7, 2, 799.00),
-(80, 21, 1490, 1, 1299.50),
 (81, 22, 1492, 1, 599.99),
 (82, 22, 1493, 2, 349.50),
 (83, 23, 1494, 2, 1099.99),
 (84, 24, 1495, 1, 1249.00),
 (85, 24, 1496, 2, 699.99),
-(86, 25, 1497, 5, 59.99),
 (87, 26, 1498, 1, 497.99),
 (89, 27, 5, 1, 999.99);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `partners_requests`
+--
+
+CREATE TABLE `partners_requests` (
+  `id` int NOT NULL,
+  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `email` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `brand` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `message` text COLLATE utf8mb4_unicode_ci,
+  `submitted_at` datetime DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `partners_requests`
+--
+
+INSERT INTO `partners_requests` (`id`, `name`, `email`, `brand`, `message`, `submitted_at`) VALUES
+(1, 'mohamed waleed sharshar', 'mmshsh05@gmail.com', 'laravel', 'nice to meet you', '2025-08-01 22:21:07'),
+(2, 'Mohamed Waleed sharshar', 'mmshsh05@gmail.com', 'سشي', 'سشي', '2025-08-01 22:35:07'),
+(3, 'mohamed sharshar', 'mmshsh05@gmail.com', 'sad', 'asd', '2025-08-01 22:35:28');
 
 -- --------------------------------------------------------
 
@@ -372,8 +421,7 @@ CREATE TABLE `reviews` (
 INSERT INTO `reviews` (`id`, `user_id`, `product_id`, `rating`, `created_at`) VALUES
 (1, 1, 5, 4, '2025-07-01 10:15:00'),
 (2, 2, 6, 4, '2025-07-02 14:30:00'),
-(3, 3, 7, 3, '2025-07-03 12:20:00'),
-(4, 4, 5, 2, '2025-07-04 16:45:00');
+(3, 3, 7, 3, '2025-07-03 12:20:00');
 
 -- --------------------------------------------------------
 
@@ -403,11 +451,12 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `last_name`, `nationality`, `birthdate`, `gender`, `email`, `phone`, `address`, `avatar`, `password`, `is_active`, `created_at`, `updated_at`) VALUES
-(1, 'Mohamed Test', 'sharshar', 'مصري', '2004-04-29', 'ذكر', 'test1@example.com', '01003831471', 'تلا', NULL, '$2y$10$f0W5akQA5Ymto2SjV9oNK.PA0Od3fdgUJ4HJtS0X2olGYP78RRslW', 1, '2025-07-13 11:45:33', '2025-07-28 11:48:32'),
+(1, '11Mohamed Test', 'sharshar', 'مصري', '2004-04-29', 'ذكر', 'test1@example.com', '01003831471', 'تلا', '1_1754664517.jpeg', '$2y$10$QMqwRO/cPPlPNw84UBuL9e/MfbKyXTMqxDrLJ9NE9Wbzaqr0/.8Za', 1, '2025-07-13 11:45:33', '2025-08-08 14:49:21'),
 (2, 'mohamed sharshar', NULL, NULL, NULL, NULL, 'user1@gmail.com', '01097002270', 'تلا', NULL, '$2y$10$XgcsakCcxgobfntCxp91Bu0.H/Rt2cCO873Jg2v62/AjxoPSVa/hq', 1, '2025-07-14 06:33:00', '2025-07-28 11:53:10'),
 (3, 'Sharshar', NULL, NULL, NULL, NULL, 'sharshar@gmail.com', '01006370238', 'تلا', NULL, '$2y$10$yx/jfDlaPS2RTOlIwVgmuOHC3NH02C0Pg6.WP/D67Yqy0ohIWUPSi', 1, '2025-07-14 11:15:33', '2025-07-28 11:53:16'),
-(4, 'shsh', 'sharshar', 'مصري', NULL, 'ذكر', 'mmshsh05@gmail.com', '01003831471', 'تلا', 'avatar_4_1752496250.jpeg', '$2y$10$Lm9ugYcSIyqd0uOASisVDe7cilf68x8INm3r9mOosNX.gTmkzI56S', 1, '2025-07-14 11:16:16', '2025-07-28 11:52:58'),
-(5, 'khaled', '', 'مصري', '2004-06-09', 'ذكر', 'khaled@gmail.com', '01003831471', 'تلا', 'avatar_6_1753513409.jpeg', '$2y$10$WhHg.OWN5EJqUuvTHs8zMeG7Wt9x6qzMoOLDFbY6gm85oiHWb1sOe', 1, '2025-07-25 11:45:31', '2025-07-28 11:53:00');
+(5, 'khaled', '', 'مصري', '2004-06-09', 'ذكر', 'khaled@gmail.com', '01003831471', 'تلا', 'avatar_6_1753513409.jpeg', '$2y$10$WhHg.OWN5EJqUuvTHs8zMeG7Wt9x6qzMoOLDFbY6gm85oiHWb1sOe', 1, '2025-07-25 11:45:31', '2025-07-28 11:53:00'),
+(8, 'Mohamed Waleed sharshar', NULL, NULL, NULL, NULL, 'mmshsh05@gmail.com', NULL, NULL, NULL, '$2y$10$TfoxINRmaBYVQo71b5JxVej4v71TpCgJAgnMdeo4vMIUDptgOSwCy', 1, '2025-08-03 08:03:35', '2025-08-03 08:03:35'),
+(9, 'Mohamed Waleed sharshar', NULL, NULL, NULL, NULL, 'mmshsh005@gmail.com', '01003831471', NULL, NULL, '$2y$10$DcGQyD5u1vmp.V.3LquFhOpXmkelDHevSUswu.sifq2m/gzf5GpQi', 1, '2025-08-06 13:48:52', '2025-08-06 13:48:52');
 
 --
 -- Indexes for dumped tables
@@ -425,6 +474,15 @@ ALTER TABLE `admins`
 --
 ALTER TABLE `brands`
   ADD PRIMARY KEY (`id`);
+
+--
+-- Indexes for table `cart`
+--
+ALTER TABLE `cart`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `unique_cart_item` (`user_id`,`session_id`,`product_id`),
+  ADD KEY `user_id` (`user_id`),
+  ADD KEY `product_id` (`product_id`);
 
 --
 -- Indexes for table `categories`
@@ -467,6 +525,12 @@ ALTER TABLE `order_items`
   ADD PRIMARY KEY (`id`),
   ADD KEY `fk_order_items_order` (`order_id`),
   ADD KEY `fk_order_items_product` (`product_id`);
+
+--
+-- Indexes for table `partners_requests`
+--
+ALTER TABLE `partners_requests`
+  ADD PRIMARY KEY (`id`);
 
 --
 -- Indexes for table `products`
@@ -515,10 +579,16 @@ ALTER TABLE `brands`
   MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=46;
 
 --
+-- AUTO_INCREMENT for table `cart`
+--
+ALTER TABLE `cart`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=78;
+
+--
 -- AUTO_INCREMENT for table `categories`
 --
 ALTER TABLE `categories`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=151;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=152;
 
 --
 -- AUTO_INCREMENT for table `coupons`
@@ -551,6 +621,12 @@ ALTER TABLE `order_items`
   MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=94;
 
 --
+-- AUTO_INCREMENT for table `partners_requests`
+--
+ALTER TABLE `partners_requests`
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+--
 -- AUTO_INCREMENT for table `products`
 --
 ALTER TABLE `products`
@@ -572,11 +648,18 @@ ALTER TABLE `reviews`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
 
 --
 -- Constraints for dumped tables
 --
+
+--
+-- Constraints for table `cart`
+--
+ALTER TABLE `cart`
+  ADD CONSTRAINT `cart_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `cart_ibfk_2` FOREIGN KEY (`product_id`) REFERENCES `products` (`id`) ON DELETE CASCADE;
 
 --
 -- Constraints for table `coupon_user`

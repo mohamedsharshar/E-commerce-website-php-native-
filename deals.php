@@ -24,6 +24,7 @@ if ($stmt) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/toast.css">
 </head>
 <body>
     <main class="main-content">
@@ -170,13 +171,18 @@ if ($stmt) {
                                 <span class="original-price"><?php echo number_format($deal['price'] * 1.4, 2); ?> ريال</span>
                             </div>
                             
-                            <button class="add-to-cart-btn" onclick="addToCart(<?php echo $deal['id']; ?>)">
-                                <i class="fas fa-cart-plus"></i>
-                                <span>أضف للسلة</span>
-                                <div class="btn-loader">
-                                    <i class="fas fa-spinner fa-spin"></i>
-                                </div>
-                            </button>
+                            <form method="post" action="add_to_cart.php" class="d-inline">
+                                <input type="hidden" name="product_id" value="<?php echo (int)$deal['id']; ?>">
+                                <input type="hidden" name="quantity" value="1">
+                                <input type="hidden" name="return_to" value="<?php echo htmlspecialchars($_SERVER['REQUEST_URI']); ?>">
+                                <button type="submit" class="add-to-cart-btn">
+                                    <i class="fas fa-cart-plus"></i>
+                                    <span>أضف للسلة</span>
+                                    <div class="btn-loader">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                    </div>
+                                </button>
+                            </form>
                         </div>
                     </div>
                     <?php endforeach; ?>
@@ -233,6 +239,19 @@ if ($stmt) {
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
     <script src="./js/deals.js"></script>
+    <script src="./js/cart-toast.js"></script>
+    <script>
+        // إظهار رسائل النجاح والخطأ
+        <?php if (isset($_SESSION['cart_success'])): ?>
+            showCartToast('<?php echo addslashes($_SESSION['cart_success']); ?>', 'success');
+            <?php unset($_SESSION['cart_success']); ?>
+        <?php endif; ?>
+        
+        <?php if (isset($_SESSION['cart_error'])): ?>
+            showCartToast('<?php echo addslashes($_SESSION['cart_error']); ?>', 'error');
+            <?php unset($_SESSION['cart_error']); ?>
+        <?php endif; ?>
+    </script>
 </body>
 </html>
 

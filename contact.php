@@ -173,8 +173,8 @@ require_once 'includes/header.php';
                                 </div>
                                 <div class="info-content">
                                     <h3>العنوان</h3>
-                                    <p>الرياض، المملكة العربية السعودية<br>
-                                    شارع الملك فهد، حي العليا</p>
+                                    <p>المنوفية، جمهورية مصر العربية<br>
+                                    شارع الجمهورية، حي وسط البلد</p>
                                 </div>
                             </div>
 
@@ -184,8 +184,8 @@ require_once 'includes/header.php';
                                 </div>
                                 <div class="info-content">
                                     <h3>الهاتف</h3>
-                                    <p>+966 50 123 4567<br>
-                                    +966 11 234 5678</p>
+                                    <p>+20 100 383 1471<br>
+                                    +20 48 234 5678</p>
                                 </div>
                             </div>
 

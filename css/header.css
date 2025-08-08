@@ -118,11 +118,11 @@
     font-size: 1rem;
     outline: none;
     background: transparent;
-    color: var(--text-primary);
+    color: #fff;
 }
 
 .search-input::placeholder {
-    color: var(--text-muted);
+    color: #fff;
 }
 
 .search-btn {

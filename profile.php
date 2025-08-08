@@ -15,271 +15,593 @@ if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
     exit;
 }
+
 require_once 'config.php';
+
+// التحقق من الاتصال بقاعدة البيانات
+if (!$conn) {
+    die("فشل الاتصال بقاعدة البيانات: " . mysqli_connect_error());
+}
+
 $user_id = $_SESSION['user_id'];
+
 // جلب بيانات المستخدم من قاعدة البيانات
-$stmt = $conn->prepare('SELECT name, last_name, email, avatar, phone, nationality, birthdate, gender FROM users WHERE id = ?');
-$stmt->bind_param('i', $user_id);
-$stmt->execute();
-$stmt->bind_result($name, $last_name, $email, $avatar, $phone, $nationality, $birthdate, $gender);
-$stmt->fetch();
-$stmt->close();
-$avatar_url = $avatar ? 'uploads/avatars/' . $avatar : 'https://ui-avatars.com/api/?name=' . urlencode($name) . '&background=1DD1A1&color=fff&size=128&rounded=true';
+$user = null;
+$sql = "SELECT name, email, phone, avatar, created_at FROM users WHERE id = ?";
+$stmt = $conn->prepare($sql);
+if ($stmt) {
+    $stmt->bind_param("i", $user_id);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result->fetch_assoc();
+    $stmt->close();
+    
+    if (!$user) {
+        $error_message = 'لم يتم العثور على بيانات المستخدم';
+    }
+} else {
+    $error_message = 'خطأ في جلب بيانات المستخدم: ' . $conn->error;
+}
+
+// التحقق من وجود خطأ قبل عرض الصفحة
+if (isset($error_message)) {
+    echo "<div class='error-message'>$error_message</div>";
+    exit;
+}
+
+$avatar_url = !empty($user['avatar']) ? 'uploads/avatars/' . $user['avatar'] : 'https://ui-avatars.com/api/?name=' . urlencode($user['name']) . '&background=667eea&color=fff&size=128&rounded=true';
+
+// Fetch products for the profile page
+$products = [];
+$stmt = $conn->prepare('SELECT id, name, price, images, description FROM products ORDER BY id DESC LIMIT 8');
+if ($stmt) {
+    $stmt->execute();
+    $result = $stmt->get_result();
+    while ($row = $result->fetch_assoc()) {
+        $products[] = $row;
+    }
+    $stmt->close();
+}
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>الملف الشخصي</title>
+    <title>الملف الشخصي - باي زون</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="./css/profile.css">
+    <link rel="stylesheet" href="./css/header.css">
+    <link rel="stylesheet" href="./css/toast.css">
     <style>
-        :root {
-            --primary-color: #1DD1A1;
-            --secondary-color: #8B5CF6;
-            --accent-color: #3B82F6;
-            --main-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            --card-bg: #FFFFFF;
-            --text-primary: #2D3748;
-            --text-secondary: #718096;
-            --border-color: #E2E8F0;
-            --border-focus: #1DD1A1;
-            --error-color: #E53E3E;
-            --success-color: #38A169;
-            --warning-color: #DD6B20;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-            --shadow-hover: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        input::placeholder{
+            color:#fff;
         }
         body {
-            background: #f6f8fa;
-            font-family: 'Cairo', Arial, sans-serif;
-            margin: 0;
-        }
-        /* Dark mode styles */
-        body.dark-mode, body.dark-mode * {
-            color: #fff !important;
-        }
-        body.dark-mode input, body.dark-mode textarea, body.dark-mode select {
-            background: #222 !important;
-            color: #fff !important;
-        }
-        body.dark-mode ::placeholder {
-            color: #fff !important;
-            opacity: 1 !important;
-        }
-        .profile-layout {
-            display: flex;
-            gap: 2rem;
-            max-width: 1100px;
-            margin: 40px auto;
-            padding: 0 1rem;
-        }
-        .sidebar {
-            background: var(--card-bg);
-            border-radius: 16px;
-            box-shadow: var(--shadow);
-            min-width: 220px;
-            max-width: 250px;
-            padding: 2rem 1.2rem 1.2rem 1.2rem;
-            height: fit-content;
-        }
-        .sidebar .avatar-big {
-            width: 90px;
-            height: 90px;
-            border-radius: 50%;
-            object-fit: cover;
-            margin: 0 auto 1rem auto;
-            display: block;
-            border: 3px solid var(--primary-color);
-            box-shadow: var(--shadow);
-        }
-        .sidebar .user-email {
-            color: var(--text-secondary);
-            font-size: 1rem;
-            text-align: center;
-            margin-bottom: 1.2rem;
-        }
-        .sidebar .side-menu {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-        .sidebar .side-menu li {
-            margin-bottom: 1.1rem;
-        }
-        .sidebar .side-menu a {
-            color: var(--accent-color);
-            text-decoration: none;
-            font-size: 1.08rem;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            transition: color 0.2s;
-        }
-        .sidebar .side-menu a:hover {
-            color: var(--secondary-color);
-        }
-        .main-content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 2rem;
-        }
-        .profile-card {
-            background: var(--card-bg);
-            box-shadow: var(--shadow-lg);
-            border-radius: 16px;
-            padding: 2.5rem 2rem 2rem 2rem;
-            margin-bottom: 1.5rem;
-        }
-        .profile-card h2 {
-            color: var(--primary-color);
-            margin-bottom: 1.5rem;
-            font-size: 1.4rem;
-            text-align: right;
-        }
-        .profile-form {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.2rem 2rem;
-        }
-        .profile-form label {
-            color: var(--text-secondary);
-            font-size: 0.98rem;
-            margin-bottom: 0.3rem;
-            display: block;
-            text-align: right;
-        }
-        .profile-form input[type="text"],
-        .profile-form input[type="email"],
-        .profile-form input[type="file"],
-        .profile-form select,
-        .profile-form input[type="date"] {
-            width: 100%;
-            padding: 0.7rem 1rem;
-            border: 1px solid var(--border-color);
-            border-radius: 8px;
-            font-size: 1rem;
-            color: var(--text-primary);
-            background: #f9f9f9;
-            transition: border 0.2s;
-        }
-        .profile-form input:focus,
-        .profile-form select:focus {
-            border-color: var(--border-focus);
-            outline: none;
-        }
-        .profile-form input[type="file"] {
-            padding: 0.3rem 0.5rem;
-        }
-        .profile-form .full-row {
-            grid-column: 1 / 3;
-        }
-        .profile-card .actions {
-            text-align: left;
-            margin-top: 1.5rem;
-        }
-        .profile-card button {
-            background: var(--primary-color);
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 0.7rem 2.2rem;
-            font-size: 1.1rem;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: var(--shadow);
-            transition: background 0.2s;
-        }
-        .profile-card button:hover {
-            background: var(--secondary-color);
-        }
-        .error {
-            color: var(--error-color);
-            margin-bottom: 1rem;
-        }
-        .success {
-            color: var(--success-color);
-            margin-bottom: 1rem;
-        }
-        @media (max-width: 900px) {
-            .profile-layout { flex-direction: column; gap: 0; }
-            .sidebar { max-width: 100%; margin-bottom: 2rem; }
-            .main-content { gap: 1.2rem; }
-        }
-        @media (max-width: 600px) {
-            .profile-card { padding: 1.2rem 0.5rem; }
-            .profile-form { grid-template-columns: 1fr; }
-            .profile-form .full-row { grid-column: 1 / 2; }
+            background: var(--primary-gradient);
+            min-height: 100vh;
         }
     </style>
 </head>
 <body>
-    <div class="profile-layout">
-        <aside class="sidebar">
-            <img src="<?php echo htmlspecialchars($avatar_url); ?>" alt="Avatar" class="avatar-big">
-            <div class="user-email"><?php echo htmlspecialchars($email); ?></div>
-            <ul class="side-menu">
-                <li><a href="#"><span>حسابي</span></a></li>
-                <li><a href="#"><span>الطلبات</span></a></li>
-                <li><a href="#"><span>الإرجاع</span></a></li>
-                <li><a href="#"><span>المفضلة</span></a></li>
-                <li><a href="#"><span>رصيدك</span></a></li>
-                <li><a href="logout.php"><span>تسجيل الخروج</span></a></li>
-            </ul>
-        </aside>
-        <main class="main-content">
-            <div class="profile-card">
-                <h2>معلومات التواصل والشخصية</h2>
-                <?php if (isset($_SESSION['profile_error'])): ?>
-                    <div class="error"><?php echo $_SESSION['profile_error']; unset($_SESSION['profile_error']); ?></div>
-                <?php endif; ?>
-                <?php if (isset($_SESSION['profile_success'])): ?>
-                    <div class="success"><?php echo $_SESSION['profile_success']; unset($_SESSION['profile_success']); ?></div>
-                <?php endif; ?>
-                <form action="profile_update.php" method="POST" enctype="multipart/form-data" class="profile-form">
-                    <div>
-                        <label for="name">الاسم الأول</label>
-                        <input type="text" name="name" id="name" value="<?php echo htmlspecialchars($name ?? ''); ?>" required>
+    <?php include 'includes/header.php'; ?>
+    
+    <?php if (isset($error_message)): ?>
+        <div class="error-message"><?php echo $error_message; ?></div>
+    <?php else: ?>
+        <!-- Background Decoration -->
+        <div class="background-decoration">
+            <div class="decoration-circle decoration-circle-1"></div>
+            <div class="decoration-circle decoration-circle-2"></div>
+            <div class="decoration-circle decoration-circle-3"></div>
+            <div class="decoration-circle decoration-circle-4"></div>
+        </div>
+
+        <div class="profile-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div class="avatar-container">
+                        <img src="<?php echo htmlspecialchars($avatar_url); ?>" alt="Avatar" class="avatar-big" id="avatarPreview">
+                        <div class="avatar-overlay">
+                            <i class="fas fa-camera"></i>
+                        </div>
                     </div>
-                    <div>
-                        <label for="last_name">اسم العائلة</label>
-                        <input type="text" name="last_name" id="last_name" value="<?php echo htmlspecialchars($last_name ?? ''); ?>">
+                    <div class="user-info">
+                        <h3 class="user-name"><?php echo htmlspecialchars($user['name']); ?></h3>
+                        <div class="user-email"><?php echo htmlspecialchars($user['email']); ?></div>
+                        <div class="user-since">
+                            <i class="fas fa-calendar-alt"></i>
+                            عضو منذ <?php echo date('Y', strtotime($user['created_at'])); ?>
+                        </div>
                     </div>
-                    <div>
-                        <label for="email">البريد الإلكتروني</label>
-                        <input type="email" name="email" id="email" value="<?php echo htmlspecialchars($email ?? ''); ?>" required>
+                </div>
+                
+                <nav class="sidebar-nav">
+                    <ul class="side-menu">
+                        <li class="active">
+                            <a href="#profile" data-tab="profile">
+                                <i class="fas fa-user"></i>
+                                <span>حسابي</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#orders" data-tab="orders">
+                                <i class="fas fa-shopping-bag"></i>
+                                <span>طلباتي</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#wishlist" data-tab="wishlist">
+                                <i class="fas fa-heart"></i>
+                                <span>المفضلة</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#addresses" data-tab="addresses">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>العناوين</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#security" data-tab="security">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>الأمان</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#notifications" data-tab="notifications">
+                                <i class="fas fa-bell"></i>
+                                <span>الإشعارات</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#products" data-tab="products">
+                                <i class="fas fa-box-open"></i>
+                                <span>المنتجات</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="index.php" class="home-link">
+                                <i class="fas fa-home"></i>
+                                <span>الرئيسية</span>
+                            </a>
+                        </li>
+                        <li class="divider"></li>
+                        <li>
+                            <a href="logout.php" class="logout-link">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>تسجيل الخروج</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <!-- Profile Tab -->
+                <div class="tab-content active" id="profile">
+                    <div class="content-header">
+                        <h1 class="page-title">
+                            <i class="fas fa-user"></i>
+                            معلومات الحساب الشخصية
+                        </h1>
+                        <p class="page-subtitle">قم بتحديث معلوماتك الشخصية وبيانات التواصل لتسهيل عملية التسوق</p>
                     </div>
-                    <div>
-                        <label for="avatar">الصورة الشخصية</label>
-                        <input type="file" name="avatar" id="avatar" accept="image/*">
+
+                    <!-- Alert Messages -->
+                    <div id="alert-container">
+                        <?php if (isset($_SESSION['profile_error'])): ?>
+                            <div class="alert alert-error">
+                                <i class="fas fa-exclamation-circle"></i>
+                                <?php echo htmlspecialchars($_SESSION['profile_error']); unset($_SESSION['profile_error']); ?>
+                            </div>
+                        <?php endif; ?>
+                        
+                        <?php if (isset($_SESSION['profile_success'])): ?>
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle"></i>
+                                <?php echo htmlspecialchars($_SESSION['profile_success']); unset($_SESSION['profile_success']); ?>
+                            </div>
+                        <?php endif; ?>
                     </div>
-                    <div>
-                        <label for="phone">رقم الجوال</label>
-                        <input type="text" name="phone" id="phone" value="<?php echo htmlspecialchars($phone ?? ''); ?>">
+
+                    <div class="profile-card">
+                        <form action="profile_update.php" method="POST" enctype="multipart/form-data" class="profile-form" id="profileForm">
+                            <div class="form-section">
+                                <h3 class="section-title">
+                                    <i class="fas fa-user-edit"></i>
+                                    المعلومات الأساسية
+                                </h3>
+                                
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="name" class="form-label">
+                                            <i class="fas fa-user"></i>
+                                            الاسم الكامل
+                                        </label>
+                                        <input type="text" name="name" id="name" class="form-control" 
+                                               value="<?php echo htmlspecialchars($user['name'] ?? ''); ?>" 
+                                               placeholder="أدخل اسمك الكامل" required>
+                                        <div class="error-message" id="name-error"></div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="email" class="form-label">
+                                            <i class="fas fa-envelope"></i>
+                                            البريد الإلكتروني
+                                        </label>
+                                        <input type="email" name="email" id="email" class="form-control" 
+                                               value="<?php echo htmlspecialchars($user['email'] ?? ''); ?>" 
+                                               placeholder="example@domain.com" required>
+                                        <div class="error-message" id="email-error"></div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="phone" class="form-label">
+                                            <i class="fas fa-phone"></i>
+                                            رقم الجوال
+                                        </label>
+                                        <input type="tel" name="phone" id="phone" class="form-control" 
+                                               value="<?php echo htmlspecialchars($user['phone'] ?? ''); ?>" 
+                                               placeholder="+20 10 XXX XXXX">
+                                        <div class="error-message" id="phone-error"></div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="birthdate" class="form-label">
+                                            <i class="fas fa-calendar-alt"></i>
+                                            تاريخ الميلاد
+                                        </label>
+                                        <input type="date" name="birthdate" id="birthdate" class="form-control">
+                                        <div class="error-message" id="birthdate-error"></div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="gender" class="form-label">
+                                            <i class="fas fa-venus-mars"></i>
+                                            الجنس
+                                        </label>
+                                        <select name="gender" id="gender" class="form-control">
+                                            <option value="">اختر الجنس</option>
+                                            <option value="male">ذكر</option>
+                                            <option value="female">أنثى</option>
+                                        </select>
+                                        <div class="error-message" id="gender-error"></div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="nationality" class="form-label">
+                                            <i class="fas fa-flag"></i>
+                                            الجنسية
+                                        </label>
+                                        <input type="text" name="nationality" id="nationality" class="form-control" 
+                                               placeholder="أدخل جنسيتك">
+                                        <div class="error-message" id="nationality-error"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-section">
+                                <h3 class="section-title">
+                                    <i class="fas fa-image"></i>
+                                    الصورة الشخصية
+                                </h3>
+                                
+                                <div class="avatar-upload-section">
+                                    <div class="current-avatar">
+                                        <img src="<?php echo htmlspecialchars($avatar_url); ?>" alt="Current Avatar" id="currentAvatar">
+                                    </div>
+                                    <div class="upload-controls">
+                                        <input type="file" name="avatar" id="avatar" accept="image/*" class="file-input">
+                                        <label for="avatar" class="upload-btn">
+                                            <i class="fas fa-upload"></i>
+                                            اختر صورة جديدة
+                                        </label>
+                                        <p class="upload-hint">الحد الأقصى: 2MB | الأنواع المدعومة: JPG, PNG, GIF</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary" id="updateBtn">
+                                    <span class="btn-text">
+                                        <i class="fas fa-save"></i>
+                                        تحديث الحساب
+                                    </span>
+                                    <div class="loading-spinner"></div>
+                                </button>
+                                <button type="reset" class="btn btn-secondary">
+                                    <i class="fas fa-undo"></i>
+                                    إعادة تعيين
+                                </button>
+                            </div>
+                        </form>
                     </div>
-                    <div>
-                        <label for="nationality">الجنسية</label>
-                        <input type="text" name="nationality" id="nationality" value="<?php echo htmlspecialchars($nationality ?? ''); ?>">
+                </div>
+
+                <!-- Security Tab -->
+                <div class="tab-content" id="security">
+                    <div class="content-header">
+                        <h1 class="page-title">
+                            <i class="fas fa-shield-alt"></i>
+                            إعدادات الأمان
+                        </h1>
+                        <p class="page-subtitle">قم بتحديث كلمة المرور وإعدادات الأمان</p>
                     </div>
-                    <div>
-                        <label for="birthdate">تاريخ الميلاد</label>
-                        <input type="date" name="birthdate" id="birthdate" value="<?php echo htmlspecialchars($birthdate ?? ''); ?>">
+
+                    <div class="profile-card">
+                        <form action="update_password.php" method="POST" class="security-form" id="securityForm">
+                            <div class="form-section">
+                                <h3 class="section-title">
+                                    <i class="fas fa-key"></i>
+                                    تغيير كلمة المرور
+                                </h3>
+                                
+                                <div class="form-grid">
+                                    <div class="form-group">
+                                        <label for="current_password" class="form-label">
+                                            <i class="fas fa-lock"></i>
+                                            كلمة المرور الحالية
+                                        </label>
+                                        <div class="password-input-container">
+                                            <input type="password" name="current_password" id="current_password" class="form-control" 
+                                                   placeholder="أدخل كلمة المرور الحالية" required>
+                                            <button type="button" class="password-toggle" onclick="togglePassword('current_password')">
+                                                <i class="fas fa-eye" id="current_password-eye"></i>
+                                            </button>
+                                        </div>
+                                        <div class="error-message" id="current_password-error"></div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="new_password" class="form-label">
+                                            <i class="fas fa-lock"></i>
+                                            كلمة المرور الجديدة
+                                        </label>
+                                        <div class="password-input-container">
+                                            <input type="password" name="new_password" id="new_password" class="form-control" 
+                                                   placeholder="أدخل كلمة مرور جديدة" required>
+                                            <button type="button" class="password-toggle" onclick="togglePassword('new_password')">
+                                                <i class="fas fa-eye" id="new_password-eye"></i>
+                                            </button>
+                                        </div>
+                                        <div class="password-strength" id="password-strength"></div>
+                                        <div class="error-message" id="new_password-error"></div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="confirm_new_password" class="form-label">
+                                            <i class="fas fa-lock"></i>
+                                            تأكيد كلمة المرور الجديدة
+                                        </label>
+                                        <div class="password-input-container">
+                                            <input type="password" name="confirm_new_password" id="confirm_new_password" class="form-control" 
+                                                   placeholder="أعد إدخال كلمة المرور الجديدة" required>
+                                            <button type="button" class="password-toggle" onclick="togglePassword('confirm_new_password')">
+                                                <i class="fas fa-eye" id="confirm_new_password-eye"></i>
+                                            </button>
+                                        </div>
+                                        <div class="error-message" id="confirm_new_password-error"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-shield-alt"></i>
+                                    تحديث كلمة المرور
+                                </button>
+                            </div>
+                        </form>
                     </div>
-                    <div>
-                        <label>الجنس</label>
-                        <select name="gender">
-                            <option value="">اختر</option>
-                            <option value="ذكر" <?php if(($gender ?? '')=="ذكر") echo 'selected'; ?>>ذكر</option>
-                            <option value="أنثى" <?php if(($gender ?? '')=="أنثى") echo 'selected'; ?>>أنثى</option>
-                        </select>
+                </div>
+
+                <!-- Orders Tab -->
+                <div class="tab-content" id="orders">
+                    <div class="content-header">
+                        <h1 class="page-title">
+                            <i class="fas fa-shopping-bag"></i>
+                            طلباتي
+                        </h1>
+                        <p class="page-subtitle">تتبع طلباتك السابقة والحالية</p>
                     </div>
-                    <div class="full-row actions">
-                        <button type="submit">تحديث الحساب</button>
+                    <div class="profile-card">
+                        <div class="empty-state">
+                            <i class="fas fa-shopping-bag"></i>
+                            <h3>لا توجد طلبات بعد</h3>
+                            <p>ابدأ رحلتك التسوقية واستكشف منتجاتنا المتنوعة</p>
+                            <a href="products.php" class="btn btn-primary">تسوق الآن</a>
+                        </div>
                     </div>
-                </form>
-            </div>
-        </main>
-    </div>
+                </div>
+
+                <!-- Wishlist Tab -->
+                <div class="tab-content" id="wishlist">
+                    <div class="content-header">
+                        <h1 class="page-title">
+                            <i class="fas fa-heart"></i>
+                            المفضلة
+                        </h1>
+                        <p class="page-subtitle">المنتجات المحفوظة في المفضلة</p>
+                    </div>
+                    <div class="profile-card">
+                        <div class="empty-state">
+                            <i class="fas fa-heart"></i>
+                            <h3>لا توجد منتجات في المفضلة</h3>
+                            <p>احفظ المنتجات التي تهمك في المفضلة</p>
+                            <a href="products.php" class="btn btn-primary">استكشف المنتجات</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Addresses Tab -->
+                <div class="tab-content" id="addresses">
+                    <div class="content-header">
+                        <h1 class="page-title">
+                            <i class="fas fa-map-marker-alt"></i>
+                            العناوين
+                        </h1>
+                        <p class="page-subtitle">إدارة عناوين الشحن والفوترة</p>
+                    </div>
+                    <div class="profile-card">
+                        <div class="empty-state">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <h3>لا توجد عناوين محفوظة</h3>
+                            <p>أضف عناوين الشحن لتسهيل عملية الطلب</p>
+                            <button class="btn btn-primary">إضافة عنوان جديد</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-content" id="notifications">
+                    <div class="content-header">
+                        <h1 class="page-title">
+                            <i class="fas fa-bell"></i>
+                            إعدادات الإشعارات
+                        </h1>
+                        <p class="page-subtitle">تحكم في الإشعارات التي تتلقاها</p>
+                    </div>
+                    <div class="profile-card">
+                        <div class="notification-settings">
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>إشعارات العروض والخصومات</h4>
+                                    <p>تلقي إشعارات حول العروض الخاصة والخصومات</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>إشعارات المنتجات الجديدة</h4>
+                                    <p>تلقي إشعارات عند إضافة منتجات جديدة</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>إشعارات حالة الطلب</h4>
+                                    <p>تلقي إشعارات حول تحديثات طلباتك</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <h4>إشعارات البريد الإلكتروني</h4>
+                                    <p>تلقي إشعارات عبر البريد الإلكتروني</p>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox">
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                                 </div>
+
+                 <!-- Products Tab -->
+                 <div class="tab-content" id="products">
+                     <div class="content-header">
+                         <h1 class="page-title">
+                             <i class="fas fa-box-open"></i>
+                             المنتجات المميزة
+                         </h1>
+                         <p class="page-subtitle">اكتشف أحدث المنتجات وأضفها إلى سلة التسوق</p>
+                     </div>
+                     <div class="profile-card">
+                         <div class="products-grid">
+                             <?php foreach ($products as $product): ?>
+                                 <div class="product-card">
+                                     <div class="product-image-container">
+                                         <?php if ($product['images']): ?>
+                                             <img src="./admin/uploads/products/<?php echo htmlspecialchars($product['images']); ?>"
+                                                  alt="<?php echo htmlspecialchars($product['name']); ?>"
+                                                  class="product-image">
+                                         <?php else: ?>
+                                             <div class="no-image">
+                                                 <i class="fas fa-image"></i>
+                                                 <span>لا توجد صورة</span>
+                                             </div>
+                                         <?php endif; ?>
+                                         
+                                         <div class="product-overlay">
+                                             <button class="overlay-btn quick-view" title="عرض سريع">
+                                                 <i class="fas fa-eye"></i>
+                                             </button>
+                                             <button class="overlay-btn wishlist-btn" title="أضف للمفضلة">
+                                                 <i class="far fa-heart"></i>
+                                             </button>
+                                         </div>
+                                     </div>
+                                     
+                                     <div class="product-info">
+                                         <h3 class="product-name"><?php echo htmlspecialchars($product['name']); ?></h3>
+                                         <div class="product-price"><?php echo number_format($product['price'], 2); ?> جنيه</div>
+                                         <p class="product-description"><?php echo htmlspecialchars(substr($product['description'], 0, 100)) . '...'; ?></p>
+                                         
+                                         <form action="add_to_cart.php" method="POST" class="add-to-cart-form">
+                                             <input type="hidden" name="product_id" value="<?php echo $product['id']; ?>">
+                                             <input type="hidden" name="quantity" value="1">
+                                             <input type="hidden" name="return_to" value="profile.php">
+                                             <button type="submit" class="btn btn-primary add-to-cart-btn">
+                                                 <i class="fas fa-shopping-cart"></i>
+                                                 أضف للسلة
+                                             </button>
+                                         </form>
+                                     </div>
+                                 </div>
+                             <?php endforeach; ?>
+                         </div>
+                     </div>
+                 </div>
+             </main>
+     <?php endif; ?>
+
+    <script src="./js/profile.js"></script>
+    <script src="./js/cart-toast.js"></script>
+    <script>
+        // التحقق من تحميل JavaScript
+        console.log('تم تحميل ملف JavaScript بنجاح');
+        
+        // التأكد من ظهور المحتوى الرئيسي
+        document.addEventListener('DOMContentLoaded', function() {
+            const mainContent = document.querySelector('.main-content');
+            const firstTab = document.querySelector('.tab-content');
+            
+            if (mainContent) {
+                console.log('Main content found');
+                mainContent.style.display = 'block';
+            }
+            
+            if (firstTab) {
+                console.log('First tab found');
+                firstTab.classList.add('active');
+            }
+        });
+
+        // Show cart toast notifications
+        <?php if (isset($_SESSION['cart_success'])): ?>
+            showCartToast('<?php echo htmlspecialchars($_SESSION['cart_success']); ?>', 'success');
+            <?php unset($_SESSION['cart_success']); ?>
+        <?php endif; ?>
+
+        <?php if (isset($_SESSION['cart_error'])): ?>
+            showCartToast('<?php echo htmlspecialchars($_SESSION['cart_error']); ?>', 'error');
+            <?php unset($_SESSION['cart_error']); ?>
+        <?php endif; ?>
+    </script>
 </body>
-</html> 
+</html>

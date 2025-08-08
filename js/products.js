@@ -27,6 +27,20 @@ document.addEventListener('DOMContentLoaded', function() {
     setupEventListeners();
     updateWishlistUI();
     updateComparisonUI();
+    const productsGrid = document.getElementById('productsGrid');
+    
+    if (productsGrid) {
+        productsGrid.addEventListener('click', (event) => {
+            const addToCartBtn = event.target.closest('.add-to-cart-btn');
+            if (addToCartBtn) {
+                event.preventDefault(); // Prevent form submission
+                const productId = addToCartBtn.dataset.productId;
+                // Assuming quantity is always 1 for now, or can be retrieved from an input field if available
+                const quantity = 1; 
+                handleAddToCart(productId, quantity, addToCartBtn);
+            }
+        });
+    }
 });
 
 // Setup Event Listeners
@@ -162,7 +176,8 @@ function handleProductActions(event) {
     if (!productId) return;
     
     if (target.classList.contains('add-to-cart-btn')) {
-        handleAddToCart(productId, target);
+        const quantity = 1; // Default quantity
+        handleAddToCart(productId, quantity, target);
     } else if (target.classList.contains('buy-now-btn')) {
         handleBuyNow(productId);
     } else if (target.classList.contains('wishlist-btn')) {
@@ -175,29 +190,44 @@ function handleProductActions(event) {
 }
 
 // Add to cart functionality
-function handleAddToCart(productId, button) {
-    // Add loading state
+function handleAddToCart(productId, quantity, button) {
+    // إضافة حالة التحميل
     button.classList.add('loading');
-    
-    // Simulate API call
-    setTimeout(() => {
-        button.classList.remove('loading');
-        
-        // Add to cart logic here
-        addToCart(productId);
-        
-        // Success feedback
-        showToast('تم إضافة المنتج للسلة بنجاح', 'success');
-        
-        // Button animation
-        button.style.transform = 'scale(0.95)';
-        setTimeout(() => {
-            button.style.transform = '';
-        }, 150);
-        
-    }, 1000);
-}
+    button.disabled = true;
 
+    // إرسال طلب AJAX إلى add_to_cart.php
+    fetch('add_to_cart.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `product_id=${productId}&quantity=${quantity}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast(data.message, 'success');
+            updateCartCount(data.total_items);
+        } else {
+            showToast(data.error || 'حدث خطأ أثناء إضافة المنتج', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('حدث خطأ أثناء إضافة المنتج', 'error');
+    })
+    .finally(() => {
+        // إزالة حالة التحميل
+        button.classList.remove('loading');
+        button.disabled = false;
+    });
+}
+function updateCartCount(count) {
+    const cartCounter = document.querySelector('.cart-counter');
+    if (cartCounter) {
+        cartCounter.textContent = count;
+    }
+}
 // Buy now functionality
 function handleBuyNow(productId) {
     showToast('جاري التوجيه لصفحة الدفع...', 'info');
@@ -349,35 +379,21 @@ function addToCart(productId) {
 
 // Toast notification system
 function showToast(message, type = 'info') {
+    const toastContainer = document.getElementById('toastContainer');
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
-    
-    const icon = {
-        success: 'fas fa-check-circle',
-        error: 'fas fa-exclamation-circle',
-        info: 'fas fa-info-circle',
-        warning: 'fas fa-exclamation-triangle'
-    };
-    
-    toast.innerHTML = `
-        <i class="${icon[type]}"></i>
-        <span>${message}</span>
-    `;
-    
+    toast.textContent = message;
     toastContainer.appendChild(toast);
-    
-    // Show toast
-    setTimeout(() => toast.classList.add('show'), 100);
-    
-    // Hide and remove toast
+
     setTimeout(() => {
-        toast.classList.remove('show');
+        toast.classList.add('show');
         setTimeout(() => {
-            if (toast.parentNode) {
-                toast.parentNode.removeChild(toast);
-            }
-        }, 300);
-    }, 4000);
+            toast.classList.remove('show');
+            setTimeout(() => {
+                toastContainer.removeChild(toast);
+            }, 300);
+        }, 3000);
+    }, 100);
 }
 
 // Debounce function for search
@@ -451,65 +467,11 @@ window.ProductsPage = {
     quickView: handleQuickView,
     showToast: showToast
 };
-document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll(".add-to-cart-btn").forEach(button => {
-        button.addEventListener("click", async (e) => {
-            const productId = button.getAttribute("data-product-id");
 
-            // إظهار لودر صغير
-            button.classList.add("loading");
-
-            try {
-                const res = await fetch("add_to_cart.php", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded"
-                    },
-                    body: `product_id=${productId}`
-                });
-
-                const data = await res.json();
-                if (data.success) {
-                    showToast(data.message, "success");
-
-                    // تحديث عداد السلة في الهيدر
-                    updateCartCount(data.total_items);
-
-                    // تحديث سلة التسوق إذا المستخدم في صفحة cart.php
-                    if (window.location.pathname.includes("cart.php")) {
-                        location.reload(); // نعمل reload عشان نعرض المنتج الجديد
-                    }
-
-                } else {
-                    showToast(data.error, "error");
-                }
-
-            } catch (err) {
-                console.error(err);
-                showToast("حدث خطأ أثناء إضافة المنتج", "error");
-            } finally {
-                button.classList.remove("loading");
-            }
-        });
-    });
-});
-
-// دالة لتحديث عدد المنتجات في السلة (لو فيه عداد في الهيدر)
 function updateCartCount(count) {
-    const cartCount = document.getElementById("cart-count");
-    if (cartCount) {
-        cartCount.textContent = count;
+    const cartCounter = document.querySelector('.cart-counter');
+    if (cartCounter) {
+        cartCounter.textContent = count;
     }
 }
-
-// دالة إظهار التنبيه (تقدر تخصص التصميم براحتك)
-function showToast(message, type = "success") {
-    const toastContainer = document.getElementById("toastContainer");
-    const toast = document.createElement("div");
-    toast.className = `toast toast-${type}`;
-    toast.innerText = message;
-    toastContainer.appendChild(toast);
-    setTimeout(() => toast.remove(), 3000);
-}
-
 

@@ -15,7 +15,8 @@ include 'config.php';
 
 // تحقق من تسجيل الدخول
 if (!isset($_SESSION['user_id'])) {
-    die('يجب تسجيل الدخول أولاً لاستخدام الكوبون.');
+    header('Location: login.php');
+    exit();
 }
 $user_id = intval($_SESSION['user_id']);
 
@@ -26,8 +27,34 @@ $customer_name = $user['name'];
 $email = $user['email'];
 $phone = $user['phone'] ?? '';
 
-// جلب بيانات العربة من الجلسة
-$cart = isset($_SESSION['cart']) ? $_SESSION['cart'] : [];
+// جلب بيانات السلة من قاعدة البيانات
+$cart_query = "
+    SELECT c.id as cart_id, c.quantity, p.id as product_id, p.name, p.price, p.images
+    FROM cart c
+    JOIN products p ON c.product_id = p.id
+    WHERE c.user_id = ?
+    ORDER BY c.created_at DESC
+";
+
+$cart_stmt = $conn->prepare($cart_query);
+$cart = [];
+
+if ($cart_stmt) {
+    $cart_stmt->bind_param("i", $user_id);
+    $cart_stmt->execute();
+    $cart_result = $cart_stmt->get_result();
+    
+    while ($item = $cart_result->fetch_assoc()) {
+        $cart[] = $item;
+    }
+    $cart_stmt->close();
+}
+
+// التحقق من أن السلة ليست فارغة
+if (empty($cart)) {
+    header('Location: cart.php');
+    exit();
+}
 
 // حساب الإجمالي الأصلي
 $total = 0;
@@ -185,29 +212,109 @@ if (isset($_POST['apply_coupon'])) {
 <html lang="ar">
 <head>
     <meta charset="UTF-8">
-    <title>الدفع</title>
+    <title>الدفع - باي زون</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/toast.css">
     <style>
-        body { background: #f6f7fb; }
-        .checkout-card { max-width: 500px; margin: 40px auto; border-radius: 16px; box-shadow: 0 4px 24px rgba(44,62,80,0.08); background: #fff; padding: 32px; }
-        .order-summary { background: #f8fafc; border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
-        .order-summary h5 { color: #1DD1A1; font-weight: 700; }
-        .order-summary .row { margin-bottom: 8px; }
-        .coupon-form { margin-bottom: 18px; }
-        .final-total { font-size: 1.3rem; font-weight: bold; color: #3B82F6; }
+        body { 
+            background: #f6f7fb; 
+            font-family: 'Cairo', sans-serif;
+        }
+        .checkout-card { 
+            max-width: 600px; 
+            margin: 40px auto; 
+            border-radius: 16px; 
+            box-shadow: 0 4px 24px rgba(44,62,80,0.08); 
+            background: #fff; 
+            padding: 32px; 
+        }
+        .order-summary { 
+            background: #f8fafc; 
+            border-radius: 12px; 
+            padding: 18px 20px; 
+            margin-bottom: 18px; 
+        }
+        .order-summary h5 { 
+            color: #1DD1A1; 
+            font-weight: 700; 
+        }
+        .order-summary .row { 
+            margin-bottom: 8px; 
+        }
+        .coupon-form { 
+            margin-bottom: 18px; 
+        }
+        .final-total { 
+            font-size: 1.3rem; 
+            font-weight: bold; 
+            color: #3B82F6; 
+        }
+        .cart-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+        .item-image {
+            width: 60px;
+            height: 60px;
+            margin-left: 15px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .item-details {
+            flex: 1;
+        }
+        .item-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .item-price {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        .item-quantity {
+            color: #999;
+            font-size: 0.8rem;
+        }
     </style>
 </head>
 <body>
 <div class="checkout-card">
-    <h4 class="mb-4 text-center">ملخص الطلب</h4>
+    <h4 class="mb-4 text-center">
+        <i class="fas fa-credit-card"></i>
+        ملخص الطلب
+    </h4>
     <div class="order-summary">
         <?php foreach($cart as $item): ?>
-            <div class="row">
-                <div class="col-7">
-                    <?= htmlspecialchars($item['name']) ?> <span class="text-muted">×<?= $item['quantity'] ?></span>
+            <div class="cart-item">
+                <div class="item-image">
+                    <?php if ($item['images']): ?>
+                        <img src="./admin/uploads/products/<?php echo htmlspecialchars($item['images']); ?>" 
+                             alt="<?php echo htmlspecialchars($item['name']); ?>">
+                    <?php else: ?>
+                        <div style="width:100%;height:100%;background:#f0f0f0;display:flex;align-items:center;justify-content:center;">
+                            <i class="fas fa-image" style="color:#ccc;"></i>
+                        </div>
+                    <?php endif; ?>
                 </div>
-                <div class="col-5 text-end">
-                    <?= number_format($item['price'] * $item['quantity'], 2) ?> ج.م
+                <div class="item-details">
+                    <div class="item-name"><?= htmlspecialchars($item['name']) ?></div>
+                    <div class="item-price"><?= number_format($item['price'], 2) ?> ج.م</div>
+                    <div class="item-quantity">الكمية: <?= $item['quantity'] ?></div>
+                </div>
+                <div class="item-total">
+                    <strong><?= number_format($item['price'] * $item['quantity'], 2) ?> ج.م</strong>
                 </div>
             </div>
         <?php endforeach; ?>
@@ -235,8 +342,25 @@ if (isset($_POST['apply_coupon'])) {
     <?php if($coupon_success): ?><div class="alert alert-success py-2"> <?= $coupon_success ?> </div><?php endif; ?>
     <form method="post">
         <input type="hidden" name="coupon_code" value="<?= htmlspecialchars($coupon_code) ?>">
-        <button type="submit" name="pay_now" class="btn btn-success w-100 mt-3" style="font-size:1.1rem;">الدفع الآن</button>
+        <button type="submit" name="pay_now" class="btn btn-success w-100 mt-3" style="font-size:1.1rem;">
+            <i class="fas fa-credit-card"></i>
+            الدفع الآن
+        </button>
     </form>
 </div>
+
+<script src="./js/cart-toast.js"></script>
+<script>
+    // إظهار رسائل النجاح والخطأ
+    <?php if (isset($_SESSION['cart_success'])): ?>
+        showCartToast('<?php echo addslashes($_SESSION['cart_success']); ?>', 'success');
+        <?php unset($_SESSION['cart_success']); ?>
+    <?php endif; ?>
+    
+    <?php if (isset($_SESSION['cart_error'])): ?>
+        showCartToast('<?php echo addslashes($_SESSION['cart_error']); ?>', 'error');
+        <?php unset($_SESSION['cart_error']); ?>
+    <?php endif; ?>
+</script>
 </body>
 </html>

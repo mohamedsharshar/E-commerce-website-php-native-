@@ -58,5 +58,46 @@
         offset: 100
     });
 </script>
+<script>
+    document.addEventListener('click', function(e) {
+    const btn = e.target.closest('.add-to-cart-btn');
+    if (!btn) return;
+
+    const productId = btn.dataset.productId;
+    if (!productId) return;
+
+    const fd = new FormData();
+    fd.append('product_id', productId);
+
+    btn.disabled = true;
+    const spinner = btn.querySelector('.loading-spinner');
+    if (spinner) spinner.style.display = 'inline-block';
+
+    fetch('add_to_cart.php', {
+        method: 'POST',
+        body: fd,
+        credentials: 'same-origin' // << مهم جداً لارسال الكوكيز/الجلسة
+    })
+    .then(res => res.json())
+    .then(data => {
+        btn.disabled = false;
+        if (spinner) spinner.style.display = 'none';
+        if (data.success) {
+            const badge = document.querySelector('#cart-count');
+            if (badge) badge.textContent = data.total_items;
+            // استخدم toast بدل alert لو تحب
+        } else {
+            alert(data.error || data.message || 'حصل خطأ');
+        }
+    })
+    .catch(err => {
+        btn.disabled = false;
+        if (spinner) spinner.style.display = 'none';
+        console.error(err);
+        alert('خطأ في الاتصال');
+    });
+});
+
+</script>
 </body>
 </html>

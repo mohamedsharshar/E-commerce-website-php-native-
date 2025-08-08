@@ -47,10 +47,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (!empty($phone)) {
-        // Basic phone validation for Saudi numbers
+        // Basic phone validation for Egyptian numbers
         $phone_pattern = '/^(\+20|0)?(10|11|12|15)[0-9]{8}$/';
         if (!preg_match($phone_pattern, $phone)) {
-            $errors[] = 'رقم الهاتف غير صحيح';
+            $errors[] = 'رقم الهاتف المصري غير صحيح';
         }
     }
 

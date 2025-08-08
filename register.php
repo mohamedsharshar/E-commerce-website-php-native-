@@ -113,7 +113,7 @@ session_start();
                     <i class="fas fa-phone"></i> رقم الهاتف (اختياري)
                 </label>
                 <input type="tel" id="phone" name="phone" class="form-control"
-                    placeholder="+20 1X XXX XXXX"
+                    placeholder="+20 10 XXX XXXX"
                     pattern="^(\+20|0)?(10|11|12|15)[0-9]{8}$"
                     title="أدخل رقم هاتف مصري صحيح (مثال: 01012345678 أو +201012345678)"
                     value="<?php echo isset($_SESSION['form_data']['phone']) ? htmlspecialchars($_SESSION['form_data']['phone']) : ''; ?>">

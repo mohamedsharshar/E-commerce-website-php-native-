@@ -1,16 +1,5 @@
 <?php
-// إعدادات الكوكيز للسيشن
-$cookieParams = session_get_cookie_params();
-session_set_cookie_params([
-    'lifetime' => $cookieParams['lifetime'],
-    'path' => $cookieParams['path'],
-    'domain' => $cookieParams['domain'],
-    'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on',
-    'httponly' => true,
-    'samesite' => 'Strict'
-]);
-session_name('user_session');
-session_start();
+
 require_once __DIR__ . '/../config.php';
 
 $is_logged_in = isset($_SESSION['user_id']);
@@ -29,8 +18,30 @@ if ($is_logged_in) {
 
 ?>
 <?php
-$totalItems = isset($_SESSION['cart']) ? array_sum(array_column($_SESSION['cart'], 'quantity')) : 0;
+// Get cart count from database
+$totalItems = 0;
+if ($is_logged_in) {
+    $stmt = $conn->prepare('SELECT SUM(quantity) as total FROM cart WHERE user_id = ?');
+    $stmt->bind_param('i', $_SESSION['user_id']);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $row = $result->fetch_assoc();
+    $totalItems = $row['total'] ?? 0;
+    $stmt->close();
+}
 ?>
+<?php if (!empty($_SESSION['flash_success'])): ?>
+    <div class="alert alert-success text-center">
+        <?= htmlspecialchars($_SESSION['flash_success']); ?>
+    </div>
+    <?php unset($_SESSION['flash_success']); endif; ?>
+
+<?php if (!empty($_SESSION['flash_error'])): ?>
+    <div class="alert alert-danger text-center">
+        <?= htmlspecialchars($_SESSION['flash_error']); ?>
+    </div>
+    <?php unset($_SESSION['flash_error']); endif; ?>
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 
@@ -42,7 +53,7 @@ $totalItems = isset($_SESSION['cart']) ? array_sum(array_column($_SESSION['cart'
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-    <link rel="stylesheet" href="../css/header.css" />
+    <link rel="stylesheet" href="./css/header.css" />
 </head>
 
 <body>
@@ -51,7 +62,7 @@ $totalItems = isset($_SESSION['cart']) ? array_sum(array_column($_SESSION['cart'
         <div class="header-top">
             <div class="header-top-container">
                 <div class="header-top-left">
-                    <span><i class="fas fa-phone"></i> خدمة العملاء: 966-50-123-4567</span>
+                    <span><i class="fas fa-phone"></i> خدمة العملاء: +20 100 383 1471</span>
                     <span><i class="fas fa-envelope"></i> info@buyzone.com</span>
                 </div>
                 <div class="header-top-right">
@@ -89,7 +100,7 @@ $totalItems = isset($_SESSION['cart']) ? array_sum(array_column($_SESSION['cart'
                         <span>المقارنة</span>
                     </a>
                     <a href="cart.php" class="cart-icon">
-                        🛒 <span id="cart-count"><?= $totalItems ?></span>
+                    <i class="fas fa-shopping-cart"></i> <span id="cart-count"><?= $totalItems ?></span>
                     </a>
                 </div>
             </div>

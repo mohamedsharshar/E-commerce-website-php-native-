@@ -20,14 +20,23 @@ if ($stmt) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>جميع المنتجات - متجرنا</title>
+    <title>جميع المنتجات - باي زون</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
     <link rel="stylesheet" href="./css/products.css">
+    <link rel="stylesheet" href="./css/header.css">
+    <link rel="stylesheet" href="./css/toast.css">
+    <style>
+        body {
+            background: var(--primary-gradient);
+            min-height: 100vh;
+        }
+    </style>
 </head>
 
 <body>
+    
     <main class="main-content">
         <!-- Filter Section -->
         <section class="filter-section">
@@ -127,17 +136,22 @@ if ($stmt) {
                                     <?php endif; ?>
                                 </div>
 
-                                <form action="add_to_cart.php" method="post" class="product-actions">
-                                    <button class="add-to-cart-btn" data-product-id="<?php echo $product['id']; ?>">
-                                        <i class="fas fa-cart-plus"></i>
-                                        <span>أضف للسلة</span>
-                                        <div class="loading-spinner"></div>
-                                    </button>
+                                <div class="product-actions">
+                                    <form method="post" action="add_to_cart.php" class="d-inline">
+                                        <input type="hidden" name="product_id" value="<?php echo (int)$product['id']; ?>">
+                                        <input type="hidden" name="quantity" value="1">
+                                        <input type="hidden" name="return_to" value="<?php echo htmlspecialchars($_SERVER['REQUEST_URI']); ?>">
+                                        <button type="submit" class="btn add-to-cart-btn">
+                                            <i class="fas fa-cart-plus"></i>
+                                            <span>أضف للسلة</span>
+                                        </button>
+                                    </form>
+
                                     <button class="buy-now-btn" data-product-id="<?php echo $product['id']; ?>">
                                         <i class="fas fa-bolt"></i>
                                         اشتري الآن
                                     </button>
-                                </form>
+                                </div>
                             </div>
                         </div>
                     <?php endforeach; ?>
@@ -170,7 +184,24 @@ if ($stmt) {
     <div class="toast-container" id="toastContainer"></div>
 
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script src="./js/products.js"></script>
+    <script src="./js/cart-toast.js"></script>
+    <script>
+        // تهيئة AOS
+        AOS.init();
+        
+        // إظهار رسائل النجاح والخطأ
+        <?php if (isset($_SESSION['cart_success'])): ?>
+            showCartToast('<?php echo addslashes($_SESSION['cart_success']); ?>', 'success');
+            <?php unset($_SESSION['cart_success']); ?>
+        <?php endif; ?>
+        
+        <?php if (isset($_SESSION['cart_error'])): ?>
+            showCartToast('<?php echo addslashes($_SESSION['cart_error']); ?>', 'error');
+            <?php unset($_SESSION['cart_error']); ?>
+        <?php endif; ?>
+    </script>
+
+
 
 </body>
 

@@ -9,100 +9,129 @@ session_set_cookie_params([
     'samesite' => 'Strict'
 ]);
 session_name('user_session');
-
 session_start();
-require_once 'config.php';
 
+// Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
-    exit;
+    exit();
 }
 
-$user_id = $_SESSION['user_id'];
-$name = trim($_POST['name'] ?? '');
-$last_name = trim($_POST['last_name'] ?? '');
-$email = trim($_POST['email'] ?? '');
-$phone = trim($_POST['phone'] ?? '');
-$nationality = trim($_POST['nationality'] ?? '');
-$birthdate = trim($_POST['birthdate'] ?? '');
-if ($birthdate === '') {
-    $birthdate = null;
-}
-$gender = trim($_POST['gender'] ?? '');
-$errors = [];
-$avatar_filename = null;
+// Include the config file
+require_once 'config.php';
 
-// التحقق من البيانات
-if (empty($name) || empty($email)) {
-    $errors[] = 'يرجى ملء جميع الحقول الإلزامية.';
-}
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    $errors[] = 'البريد الإلكتروني غير صالح.';
-}
-// تحقق من عدم وجود بريد آخر بنفس الإيميل
-$stmt = $conn->prepare('SELECT id FROM users WHERE email = ? AND id != ? LIMIT 1');
-$stmt->bind_param('si', $email, $user_id);
-$stmt->execute();
-$stmt->store_result();
-if ($stmt->num_rows > 0) {
-    $errors[] = 'البريد الإلكتروني مستخدم بالفعل.';
-}
-$stmt->close();
-
-// معالجة رفع الصورة إذا تم رفعها
-if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
-    $allowed_types = ['image/jpeg', 'image/png', 'image/gif'];
-    $file_type = $_FILES['avatar']['type'];
-    $file_size = $_FILES['avatar']['size'];
-    if (!in_array($file_type, $allowed_types)) {
-        $errors[] = 'نوع الصورة غير مدعوم. فقط jpg, png, gif.';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $user_id = $_SESSION['user_id'];
+    
+    // Sanitize and validate input
+    $name = trim($_POST['name'] ?? '');
+    $email = trim($_POST['email'] ?? '');
+    $phone = trim($_POST['phone'] ?? '');
+    $birthdate = $_POST['birthdate'] ?? null;
+    $gender = $_POST['gender'] ?? null;
+    $nationality = trim($_POST['nationality'] ?? '');
+    
+    $errors = [];
+    
+    // Validation
+    if (empty($name)) {
+        $errors[] = 'الاسم الكامل مطلوب';
+    } elseif (strlen($name) < 2) {
+        $errors[] = 'الاسم يجب أن يكون أكثر من حرفين';
+    } elseif (strlen($name) > 100) {
+        $errors[] = 'الاسم طويل جداً';
     }
-    if ($file_size > 2 * 1024 * 1024) { // 2MB
-        $errors[] = 'حجم الصورة يجب أن يكون أقل من 2 ميجابايت.';
+    
+    if (empty($email)) {
+        $errors[] = 'البريد الإلكتروني مطلوب';
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors[] = 'البريد الإلكتروني غير صحيح';
     }
+    
+    if (!empty($phone)) {
+        $phone_pattern = '/^(\+20|20|0)?(10|11|12|15)[0-9]{8}$/';
+        if (!preg_match($phone_pattern, $phone)) {
+            $errors[] = 'رقم الهاتف المصري غير صحيح';
+        }
+    }
+    
+    if (!empty($birthdate)) {
+        $birth_timestamp = strtotime($birthdate);
+        if (!$birth_timestamp || $birth_timestamp > time()) {
+            $errors[] = 'تاريخ الميلاد غير صحيح';
+        }
+    }
+    
+    // Check if email already exists for another user
     if (empty($errors)) {
-        $ext = pathinfo($_FILES['avatar']['name'], PATHINFO_EXTENSION);
-        $avatar_filename = 'avatar_' . $user_id . '_' . time() . '.' . $ext;
+        $query = "SELECT id FROM users WHERE email = '$email' AND id != $user_id";
+        $result = mysqli_query($conn, $query);
+        if (mysqli_num_rows($result) > 0) {
+            $errors[] = 'البريد الإلكتروني مستخدم بالفعل';
+        }
+    }
+    
+    // Handle avatar upload
+    $avatar_filename = null;
+    if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
         $upload_dir = 'uploads/avatars/';
+        
+        // Create directory if it doesn't exist
         if (!is_dir($upload_dir)) {
-            mkdir($upload_dir, 0777, true);
+            mkdir($upload_dir, 0755, true);
         }
-        $dest = $upload_dir . $avatar_filename;
-        move_uploaded_file($_FILES['avatar']['tmp_name'], $dest);
-        // حذف الصورة القديمة إذا كانت موجودة
-        $stmt = $conn->prepare('SELECT avatar FROM users WHERE id = ?');
-        $stmt->bind_param('i', $user_id);
-        $stmt->execute();
-        $stmt->bind_result($old_avatar);
-        $stmt->fetch();
-        $stmt->close();
-        if ($old_avatar && file_exists($upload_dir . $old_avatar)) {
-            unlink($upload_dir . $old_avatar);
+        
+        $file_info = pathinfo($_FILES['avatar']['name']);
+        $allowed_extensions = ['jpg', 'jpeg', 'png', 'gif'];
+        $file_extension = strtolower($file_info['extension']);
+        
+        if (!in_array($file_extension, $allowed_extensions)) {
+            $errors[] = 'نوع الملف غير مدعوم. يرجى اختيار صورة JPG أو PNG أو GIF';
+        } elseif ($_FILES['avatar']['size'] > 2 * 1024 * 1024) {
+            $errors[] = 'حجم الملف كبير جداً. الحد الأقصى 2MB';
+        } else {
+            // Generate unique filename
+            $avatar_filename = $user_id . '_' . time() . '.' . $file_extension;
+            $upload_path = $upload_dir . $avatar_filename;
+            
+            if (!move_uploaded_file($_FILES['avatar']['tmp_name'], $upload_path)) {
+                $errors[] = 'فشل في رفع الصورة';
+                $avatar_filename = null;
+            }
         }
     }
-}
-
-if (empty($errors)) {
-    // تحديث البيانات
+    
+    if (!empty($errors)) {
+        $_SESSION['profile_error'] = implode('<br>', $errors);
+        header('Location: profile.php');
+        exit();
+    }
+    
+    // Update user data
+    $name = mysqli_real_escape_string($conn, $name);
+    $email = mysqli_real_escape_string($conn, $email);
+    $phone = mysqli_real_escape_string($conn, $phone);
+    
+    $sql = "UPDATE users SET name = '$name', email = '$email', phone = '$phone'";
+    
     if ($avatar_filename) {
-        $stmt = $conn->prepare('UPDATE users SET name = ?, last_name = ?, email = ?, phone = ?, nationality = ?, birthdate = ?, gender = ?, avatar = ? WHERE id = ?');
-        $stmt->bind_param('ssssssssi', $name, $last_name, $email, $phone, $nationality, $birthdate, $gender, $avatar_filename, $user_id);
-        $_SESSION['user_avatar'] = $avatar_filename;
-    } else {
-        $stmt = $conn->prepare('UPDATE users SET name = ?, last_name = ?, email = ?, phone = ?, nationality = ?, birthdate = ?, gender = ? WHERE id = ?');
-        $stmt->bind_param('sssssssi', $name, $last_name, $email, $phone, $nationality, $birthdate, $gender, $user_id);
+        $avatar_filename = mysqli_real_escape_string($conn, $avatar_filename);
+        $sql .= ", avatar = '$avatar_filename'";
     }
-    if ($stmt->execute()) {
-        $_SESSION['user_name'] = $name;
-        $_SESSION['user_email'] = $email;
-        $_SESSION['profile_success'] = 'تم تحديث البيانات بنجاح!';
+    
+    $sql .= ", updated_at = NOW() WHERE id = $user_id";
+    
+    if (mysqli_query($conn, $sql)) {
+        $_SESSION['profile_success'] = 'تم تحديث الملف الشخصي بنجاح';
+        header('Location: profile.php');
+        exit();
     } else {
-        $errors[] = 'حدث خطأ أثناء تحديث البيانات.';
+        $_SESSION['profile_error'] = 'خطأ في تحديث البيانات، حاول مرة أخرى';
+        header('Location: profile.php');
+        exit();
     }
-    $stmt->close();
+} else {
+    header('Location: profile.php');
+    exit();
 }
-if (!empty($errors)) {
-    $_SESSION['profile_error'] = implode('<br>', $errors);
-}
-header('Location: profile.php');
-exit; 
+?>

@@ -97,9 +97,9 @@ function validateField(field) {
             
         case 'phone':
             if (value) {
-                const phoneRegex = /^(\+966|966|0)?[5][0-9]{8}$/;
+                const phoneRegex = /^(\+20|20|0)?(10|11|12|15)[0-9]{8}$/;
                 if (!phoneRegex.test(value)) {
-                    showError(fieldId, 'رقم الهاتف غير صحيح');
+                    showError(fieldId, 'رقم الهاتف المصري غير صحيح');
                     isValid = false;
                 }
             }
@@ -258,16 +258,18 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-// Phone number formatting
+// Phone number formatting for Egyptian numbers
 document.getElementById('phone')?.addEventListener('input', function(e) {
     let value = e.target.value.replace(/\D/g, '');
     
-    if (value.startsWith('966')) {
+    if (value.startsWith('20')) {
         value = '+' + value;
-    } else if (value.startsWith('5') && value.length === 9) {
-        value = '+966' + value;
-    } else if (value.startsWith('05')) {
-        value = '+966' + value.substring(1);
+    } else if (value.startsWith('10') || value.startsWith('11') || value.startsWith('12') || value.startsWith('15')) {
+        if (value.length === 10) {
+            value = '+20' + value;
+        }
+    } else if (value.startsWith('010') || value.startsWith('011') || value.startsWith('012') || value.startsWith('015')) {
+        value = '+20' + value.substring(1);
     }
     
     e.target.value = value;
