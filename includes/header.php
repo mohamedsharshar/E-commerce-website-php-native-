@@ -53,7 +53,12 @@ if ($is_logged_in) {
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
-    <link rel="stylesheet" href="./css/header.css" />
+    <link rel="stylesheet" href="./css/header-updated.css" />
+    <style>
+        .header-top{
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+        }
+    </style>
 </head>
 
 <body>

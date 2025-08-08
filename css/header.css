@@ -1,5 +1,7 @@
+/* ===== HEADER STYLES - UNIFIED COLOR SYSTEM ===== */
+@import url('color-system.css');
 
-/* ===== HEADER STYLES ===== */
+/* Header Container */
 .header {
     position: sticky;
     top: 0;
@@ -10,9 +12,10 @@
     border-bottom: 1px solid var(--border-light);
 }
 
+/* Header Top Section */
 .header-top {
     background: var(--dark-gradient);
-    color: white;
+    color: var(--text-white);
     padding: 0.75rem 0;
     font-size: 0.875rem;
 }
@@ -38,6 +41,7 @@
     align-items: center;
 }
 
+/* Header Main Section */
 .header-main {
     padding: 1rem 0;
     background: var(--bg-primary);
@@ -53,6 +57,7 @@
     align-items: center;
 }
 
+/* Logo Styles */
 .logo {
     display: flex;
     align-items: center;
@@ -76,11 +81,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
+    color: var(--text-white);
     font-size: 1.5rem;
     box-shadow: var(--shadow-lg);
 }
 
+/* Search Container */
 .search-container {
     max-width: 600px;
     width: 100%;
@@ -95,7 +101,7 @@
 }
 
 .search-container:focus-within {
-    border-color: var(--primary-color);
+    border-color: var(--border-focus);
     box-shadow: var(--shadow-lg);
     transform: translateY(-2px);
 }
@@ -118,18 +124,18 @@
     font-size: 1rem;
     outline: none;
     background: transparent;
-    color: #fff;
+    color: var(--text-primary);
 }
 
 .search-input::placeholder {
-    color: #fff;
+    color: var(--text-muted);
 }
 
 .search-btn {
     background: var(--primary-gradient);
     border: none;
     padding: 1rem 1.5rem;
-    color: white;
+    color: var(--text-white);
     cursor: pointer;
     transition: var(--transition);
     display: flex;
@@ -143,6 +149,7 @@
     box-shadow: var(--shadow-lg);
 }
 
+/* Header Actions */
 .header-actions {
     display: flex;
     gap: 1.5rem;
@@ -181,7 +188,7 @@
     top: 0.25rem;
     right: 0.25rem;
     background: var(--danger-color);
-    color: white;
+    color: var(--text-white);
     border-radius: var(--radius-full);
     width: 1.25rem;
     height: 1.25rem;
@@ -216,7 +223,7 @@
 
 .nav-categories {
     background: var(--primary-gradient);
-    color: white;
+    color: var(--text-white);
     padding: 0.75rem 1.5rem;
     border-radius: var(--radius-lg);
     display: flex;
@@ -252,5 +259,5 @@
 
 .nav-link.active {
     background: var(--primary-gradient);
-    color: white;
+    color: var(--text-white);
 }

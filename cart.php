@@ -106,9 +106,7 @@ $_SESSION['cart_totals'] = [
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="./css/toast.css">
     <link rel="stylesheet" href="./css/cart.css">
-    <style>
-       
-    </style>
+  
 </head>
 
 <body>
@@ -229,7 +227,6 @@ $_SESSION['cart_totals'] = [
         <?php endif; ?>
     </div>
 
-    <?php require_once 'includes/footer.php'; ?>
     
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="./js/cart-toast.js"></script>
